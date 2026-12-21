@@ -1,0 +1,6 @@
+---
+// Strona aplikacji to gotowy, samodzielny dokument HTML.
+// Astro wstawia go bez zmian; skrypty i dane leżą w katalogu public/.
+import page from '../app/index.html?raw';
+---
+<Fragment set:html={page} />
