@@ -100,7 +100,7 @@ $('aiMic').onclick=()=>{if(!dict)return;
 (async()=>{
  try{sample=await window.claude?.use?.('sample')}catch(e){}
  if(!sample)return;
- $('aiFab').classList.remove('hide');
+ $('aiFab').classList.remove('hide');document.body.classList.add('hasai');
  try{lim=await sample.limits()}catch(e){}
  if(lim&&lim.webSearch)$('aiWebL').classList.remove('hide');
  try{dict=await window.claude?.use?.('dictation')}catch(e){}
