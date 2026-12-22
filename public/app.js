@@ -351,19 +351,29 @@ function showCase(){
 }
 
 /* ---------- konto i synchronizacja ---------- */
+/* Logowanie poza claude.ai: Firebase (Google). Konfiguracja w firebase-config.js. */
+const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+ const init=()=>P||(P=(async()=>{const C=window.INDUKCJA_FIREBASE;if(!C||!C.apiKey||window.claude)return null;
+  try{for(const m of ['app','auth','firestore'])await load(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}-compat.js`);
+   const app=firebase.initializeApp(C),auth=firebase.auth(),db=firebase.firestore();
+   const user=await new Promise(r=>{const un=auth.onAuthStateChanged(x=>{un();r(x)})});fb={auth,db,user};return fb}catch(e){return null}})());
+ return {init,on:()=>!!(window.INDUKCJA_FIREBASE&&window.INDUKCJA_FIREBASE.apiKey&&!window.claude),
+  login:async()=>{const f=await init();if(!f)return false;try{await f.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());location.reload();return true}catch(e){if(e&&e.code==='auth/popup-blocked'){await f.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider())}return false}},
+  logout:async()=>{const f=await init();if(f){await f.auth.signOut();location.reload()}},user:()=>fb&&fb.user}})();
 (async()=>{
  const acc=$('acct');
  const set=(t,c)=>{acc.querySelector('span').textContent=t;acc.dataset.state=c};
  set('Gość','guest');
- let user,db;
+ let user,db,id,name='',ref;
  try{[user,db]=await Promise.all([window.claude?.use?.('user'),window.claude?.use?.('db')])}catch(e){}
- if(!user||!db){set('Gość','guest');return}
- let id;try{id=await user.id()}catch(e){}
- if(!id){set('Gość','guest');return}
- let name='';try{const ps=await user.profiles([id]);name=(ps[id]&&ps[id].name)||''}catch(e){}
+ if(user&&db){try{id=await user.id()}catch(e){}
+  if(id){try{const ps=await user.profiles([id]);name=(ps[id]&&ps[id].name)||''}catch(e){}try{ref=db.doc('data/users/'+id+'/progress')}catch(e){set('Tylko ta przeglądarka','local');return}}}
+ if(!ref){const fb=await FBA.init();if(!fb){set('Gość','guest');return}
+  if(!fb.user){set('Zaloguj się','login');acc.title='Zaloguj się, żeby zapisywać postęp na koncie';return}
+  id=fb.user.uid;name=fb.user.displayName||fb.user.email||'';const d=fb.db.doc('users/'+id);
+  ref={get:()=>d.get({source:'server'}),set:o=>d.set(o)}}
  const nm=()=>name?name.split(' ')[0]:'Twoje konto';
  set(nm(),'sync');acc.title='Synchronizacja…';
- let ref;try{ref=db.doc('data/users/'+id+'/progress')}catch(e){set('Tylko ta przeglądarka','local');return}
  const newer=(v,l)=>{if(!l)return true;if((v.t||0)!==(l.t||0))return (v.t||0)>(l.t||0);if((v.n||0)!==(l.n||0))return (v.n||0)>(l.n||0);return (v.d||0)>(l.d||0)};
  const merge=r=>{if(!r)return false;r=JSON.parse(JSON.stringify(r));const before=JSON.stringify([st.prog,st.days,st.path,st.cases,st.own,st.lek,st.goal,st.g]);if(window.GAME)GAME.merge(r.g);
   for(const [k,v] of Object.entries(r.prog||{}))if(newer(v,st.prog[k]))st.prog[k]=v;
@@ -398,7 +408,13 @@ function showCase(){
  addEventListener('focus',refresh);setInterval(refresh,60000);
  addEventListener('pagehide',()=>{if(tm){clearTimeout(tm);push()}});
 })();
-$('acct').onclick=()=>{const s=$('acct').dataset.state;$('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg('gcs')}</div><div><small>Konto</small><h2>${s==='sync'?'Postęp zapisuje się na Twoim koncie':'Postęp w tej przeglądarce'}</h2></div></div><p class="mlead">${s==='sync'?'Jesteś zalogowany przez konto Claude. Twoje fiszki, ścieżka nauki, wyniki testów i przypadków synchronizują się automatycznie – otworzysz je na każdym urządzeniu, na którym zalogujesz się tym samym kontem. Dane są prywatne: widzisz je tylko Ty.':'Postęp zapisuje się tylko w tej przeglądarce. Synchronizacja między urządzeniami działa, gdy otworzysz aplikację zalogowany na koncie Claude, które ma do niej dostęp z prawem zapisu. Możesz też przenieść postęp ręcznie: zakładka „Własne” → „Kopia zapasowa”.'}</p><div class="panel" style="margin-top:14px"><b>Tryb edycji treści</b><p class="note" style="margin:0">Pozwala poprawiać fiszki i sekcje „Pogłęb”. Zmiany właściciela aplikacji widzą wszyscy użytkownicy; zmiany innych osób zapisują się tylko w ich przeglądarce.</p><div class="row"><button class="pri" id="editOn">${editMode?'Wyłącz tryb edycji':'Włącz tryb edycji'}</button></div></div>`;$('editOn').onclick=()=>{editMode=!editMode;closeModal();drawEditBar();route()};$('modal').classList.remove('hide');$('mClose').focus()};
+$('acct').onclick=()=>{const s=$('acct').dataset.state;
+ if(FBA.on()){const u=FBA.user();$('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg('gcs')}</div><div><small>Konto</small><h2>${u?'Postęp zapisuje się na Twoim koncie':'Zaloguj się do Indukcji'}</h2></div></div>
+  <p class="mlead">${u?`Zalogowano jako <b>${esc(u.displayName||u.email||'')}</b>. Fiszki, ścieżka nauki, wyniki testów, poziom i seria dni synchronizują się automatycznie na każdym urządzeniu, na którym się zalogujesz.`:'Zaloguj się kontem Google – Twój postęp (fiszki, ścieżka, testy, poziom i seria dni) zapisze się na koncie i będzie dostępny na każdym urządzeniu. To, co zrobiłeś do tej pory w tej przeglądarce, zostanie dołączone.'}</p>
+  <div class="row" style="margin-top:14px">${u?'<button class="sec" id="fbOut" type="button">Wyloguj się</button>':'<button class="pri" id="fbIn" type="button">Zaloguj się przez Google</button>'}</div><p class="note" id="fbMsg"></p>`;
+  $('modal').classList.remove('hide');document.body.style.overflow='hidden';
+  if($('fbIn'))$('fbIn').onclick=async()=>{$('fbMsg').textContent='Otwieram okno logowania…';const ok=await FBA.login();if(!ok)$('fbMsg').textContent='Logowanie nie powiodło się. Sprawdź, czy przeglądarka nie blokuje wyskakujących okien.'};
+  if($('fbOut'))$('fbOut').onclick=()=>FBA.logout();return}$('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg('gcs')}</div><div><small>Konto</small><h2>${s==='sync'?'Postęp zapisuje się na Twoim koncie':'Postęp w tej przeglądarce'}</h2></div></div><p class="mlead">${s==='sync'?'Jesteś zalogowany przez konto Claude. Twoje fiszki, ścieżka nauki, wyniki testów i przypadków synchronizują się automatycznie – otworzysz je na każdym urządzeniu, na którym zalogujesz się tym samym kontem. Dane są prywatne: widzisz je tylko Ty.':'Postęp zapisuje się tylko w tej przeglądarce. Synchronizacja między urządzeniami działa, gdy otworzysz aplikację zalogowany na koncie Claude, które ma do niej dostęp z prawem zapisu. Możesz też przenieść postęp ręcznie: zakładka „Własne” → „Kopia zapasowa”.'}</p><div class="panel" style="margin-top:14px"><b>Tryb edycji treści</b><p class="note" style="margin:0">Pozwala poprawiać fiszki i sekcje „Pogłęb”. Zmiany właściciela aplikacji widzą wszyscy użytkownicy; zmiany innych osób zapisują się tylko w ich przeglądarce.</p><div class="row"><button class="pri" id="editOn">${editMode?'Wyłącz tryb edycji':'Włącz tryb edycji'}</button></div></div>`;$('editOn').onclick=()=>{editMode=!editMode;closeModal();drawEditBar();route()};$('modal').classList.remove('hide');$('mClose').focus()};
 
 /* ---------- klawiatura ---------- */
 document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.tagName==='DIV'){e.preventDefault();e.stopPropagation();t.click()}},true);

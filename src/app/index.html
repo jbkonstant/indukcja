@@ -397,7 +397,7 @@ footer{background:var(--d);color:#a9cfc9;padding:22px 0;font-size:13px}
 </style>
 <style>
 .acct{flex:none;display:flex;gap:6px;align-items:center;background:#ffffff14;border:0;color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
-.acct i{font-style:normal;color:#9fb3ae;font-size:10px}.acct[data-state=sync] i{color:#6fdca5}.acct[data-state=local] i{color:var(--y)}
+.acct i{font-style:normal;color:#9fb3ae;font-size:10px}.acct[data-state=sync] i{color:#6fdca5}.acct[data-state=local] i{color:var(--y)}.acct[data-state=login]{background:var(--y);color:#10201f;font-weight:700}.acct[data-state=login] i{display:none}.acct[data-state=login] span{display:inline!important;opacity:1}
 @media(max-width:820px){.acct{margin-left:auto}.streak{margin-left:0}}
 .mod{cursor:pointer;transition:transform .15s,box-shadow .15s}.mod:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgb(0 0 0/.06),0 14px 30px rgb(7 58 62/.14)}
 .modal{position:fixed;inset:0;z-index:70;background:rgb(4 30 32/.55);display:grid;place-items:center;padding:16px;backdrop-filter:blur(3px)}
@@ -566,6 +566,7 @@ body.onhome #acct{margin-left:auto}
 <script src="fmt-laryng2.js"></script>
 <script src="anest-extra.js"></script>
 <script src="graph.js"></script>
+<script src="firebase-config.js"></script>
 <script src="game.js"></script>
 <script src="ekg.js"></script>
 <script src="app.js"></script>
