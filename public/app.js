@@ -356,12 +356,15 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
  const init=()=>P||(P=(async()=>{const C=window.INDUKCJA_FIREBASE;if(!C||!C.apiKey||window.claude)return null;
   try{for(const m of ['app','auth','firestore'])await load(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}-compat.js`);
    const app=firebase.initializeApp(C),auth=firebase.auth(),db=firebase.firestore();
-   const user=await new Promise(r=>{const un=auth.onAuthStateChanged(x=>{un();r(x)})});fb={auth,db,user};return fb}catch(e){return null}})());
- return {init,on:()=>!!(window.INDUKCJA_FIREBASE&&window.INDUKCJA_FIREBASE.apiKey&&!window.claude),
+   const user=await new Promise(r=>{const un=auth.onAuthStateChanged(x=>{un();r(x)})});auth.getRedirectResult().catch(()=>{});
+   fb={auth,db,user,unv:!!(user&&!user.emailVerified&&user.providerData.some(p=>p.providerId==='password'))};return fb}catch(e){return null}})());
+ const VURL=()=>({url:location.origin+location.pathname});
+ return {init,unv:()=>fb&&fb.unv,resend:()=>fb.auth.currentUser.sendEmailVerification(VURL()).then(()=>'Wysłałem nowy link na '+fb.auth.currentUser.email+'.').catch(e=>e&&e.code==='auth/too-many-requests'?'Link był wysłany przed chwilą – sprawdź skrzynkę (także spam).':'Nie udało się wysłać linku.'),
+  check:()=>fb.auth.currentUser.reload().then(()=>{if(fb.auth.currentUser.emailVerified){location.reload();return ''}return 'Konto nie jest jeszcze potwierdzone – kliknij link w mailu (sprawdź też folder spam).'}),on:()=>!!(window.INDUKCJA_FIREBASE&&window.INDUKCJA_FIREBASE.apiKey&&!window.claude),
   login:()=>{if(!fb)return Promise.resolve('Logowanie jeszcze się nie wczytało – spróbuj za chwilę.');const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
    return fb.auth.signInWithPopup(pr).then(()=>{location.reload();return ''}).catch(e=>{console.warn('login',e);const c=(e&&e.code)||'';return c==='auth/popup-blocked'?'Przeglądarka zablokowała okno logowania – zezwól na wyskakujące okna dla tej strony i spróbuj ponownie.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Okno logowania zostało zamknięte.':c==='auth/unauthorized-domain'?'Ta domena nie jest dopisana w Firebase (Authentication → Settings → Authorized domains).':c==='auth/operation-not-allowed'?'Logowanie Google nie jest włączone w Firebase (Authentication → Sign-in method).':'Logowanie nie powiodło się ('+(c||(e&&e.message)||'nieznany błąd')+').'})},
   email:(mode,em,pw)=>{if(!fb)return Promise.resolve('Logowanie jeszcze się nie wczytało – spróbuj za chwilę.');const a=fb.auth;
-   const p=mode==='new'?a.createUserWithEmailAndPassword(em,pw):mode==='reset'?a.sendPasswordResetEmail(em).then(()=>'sent'):a.signInWithEmailAndPassword(em,pw);
+   const p=mode==='new'?a.createUserWithEmailAndPassword(em,pw).then(c=>c.user.sendEmailVerification(VURL())):mode==='reset'?a.sendPasswordResetEmail(em).then(()=>'sent'):a.signInWithEmailAndPassword(em,pw);
    return p.then(r=>{if(r==='sent')return 'Wysłałem link do ustawienia nowego hasła na '+em+'.';location.reload();return ''}).catch(e=>{const c=(e&&e.code)||'';return ({'auth/invalid-email':'Niepoprawny adres e-mail.','auth/missing-password':'Wpisz hasło.','auth/weak-password':'Hasło musi mieć co najmniej 6 znaków.','auth/email-already-in-use':'To konto już istnieje – zaloguj się.','auth/invalid-credential':'Zły e-mail lub hasło.','auth/wrong-password':'Złe hasło.','auth/user-not-found':'Nie ma takiego konta – załóż je.','auth/too-many-requests':'Za dużo prób – spróbuj za kilka minut.','auth/operation-not-allowed':'Logowanie e-mailem nie jest jeszcze włączone w Firebase.'})[c]||('Nie udało się ('+(c||'nieznany błąd')+').')})},
   logout:async()=>{const f=await init();if(f){await f.auth.signOut();location.reload()}},user:()=>fb&&fb.user}})();
 (async()=>{
@@ -374,6 +377,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
   if(id){try{const ps=await user.profiles([id]);name=(ps[id]&&ps[id].name)||''}catch(e){}try{ref=db.doc('data/users/'+id+'/progress')}catch(e){set('Tylko ta przeglądarka','local');return}}}
  if(!ref){const fb=await FBA.init();if(!fb){set('Gość','guest');return}
   if(!fb.user){set('Zaloguj się','login');acc.title='Zaloguj się, żeby zapisywać postęp na koncie';return}
+  if(fb.unv){set('Potwierdź e-mail','login');acc.title='Kliknij link w mailu, żeby potwierdzić konto';try{if(!sessionStorage.getItem('ind-v')){sessionStorage.setItem('ind-v','1');setTimeout(()=>acc.click(),400)}}catch(e){}return}
   id=fb.user.uid;name=fb.user.displayName||fb.user.email||'';const d=fb.db.doc('users/'+id);
   ref={get:()=>d.get({source:'server'}),set:o=>d.set(o)}}
  const nm=()=>name?name.split(' ')[0]:'Twoje konto';
@@ -404,7 +408,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
  syncPush=()=>{clearTimeout(tm);tm=setTimeout(push,1500)};
  const start=async()=>{const to=setTimeout(()=>{if(!ready)set('Łączenie…','local')},10000);
   try{const ch=await pull();clearTimeout(to);ready=true;if(ch)redraw();push()}
-  catch(e){clearTimeout(to);set('Łączenie…','local');acc.title='Nie udało się połączyć z kontem – spróbuję ponownie';setTimeout(start,15000)}};
+  catch(e){clearTimeout(to);window.__syncErr=(e&&(e.code||e.message))||'?';set('Łączenie…','local');acc.title='Nie udało się połączyć z kontem – spróbuję ponownie';setTimeout(start,15000)}};
  start();
  /* po powrocie do karty lub co minutę sprawdza, czy inne urządzenie czegoś nie zapisało */
  const refresh=async()=>{if(!ready||busy||document.hidden)return;try{const s=await ref.get();if(s.metadata&&s.metadata.fromCache)return;if(s.exists){const r=s.data();if((r.at||0)>lastAt){lastAt=r.at||0;if(merge(r)){keepLocal();redraw()}}}}catch(e){}};
@@ -413,8 +417,10 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
  addEventListener('pagehide',()=>{if(tm){clearTimeout(tm);push()}});
 })();
 $('acct').onclick=()=>{const s=$('acct').dataset.state;
- if(FBA.on()){const u=FBA.user();$('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg('gcs')}</div><div><small>Konto</small><h2>${u?'Postęp zapisuje się na Twoim koncie':'Zaloguj się do Indukcji'}</h2></div></div>
-  <p class="mlead">${u?`Zalogowano jako <b>${esc(u.displayName||u.email||'')}</b>. Fiszki, ścieżka nauki, wyniki testów, poziom i seria dni synchronizują się automatycznie na każdym urządzeniu, na którym się zalogujesz.`:'Zaloguj się kontem Google – Twój postęp (fiszki, ścieżka, testy, poziom i seria dni) zapisze się na koncie i będzie dostępny na każdym urządzeniu. To, co zrobiłeś do tej pory w tej przeglądarce, zostanie dołączone.'}</p>
+ if(FBA.on()){const u=FBA.user();if(u&&FBA.unv()){$('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg('gcs')}</div><div><small>Konto</small><h2>Potwierdź swój e-mail</h2></div></div><p class="mlead">Wysłałem link potwierdzający na <b>${esc(u.email||'')}</b>. Kliknij go w mailu (sprawdź też folder spam), a potem wróć tutaj. Dopiero potwierdzone konto zapisuje postęp.</p><div class="row" style="margin-top:14px"><button class="pri" id="fbChk" type="button">Potwierdziłem</button><button class="sec" id="fbRes" type="button">Wyślij link ponownie</button><button class="lnk" id="fbOut" type="button">Wyloguj się</button></div><p class="note" id="fbMsg"></p>`;
+  $('modal').classList.remove('hide');document.body.style.overflow='hidden';$('fbChk').onclick=()=>{$('fbMsg').textContent='Sprawdzam…';FBA.check().then(t=>{if(t)$('fbMsg').textContent=t})};$('fbRes').onclick=()=>FBA.resend().then(t=>$('fbMsg').textContent=t);$('fbOut').onclick=()=>FBA.logout();return}
+  $('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg('gcs')}</div><div><small>Konto</small><h2>${u?'Postęp zapisuje się na Twoim koncie':'Zaloguj się do Indukcji'}</h2></div></div>
+  <p class="mlead">${u?`Zalogowano jako <b>${esc(u.displayName||u.email||'')}</b>. Fiszki, ścieżka nauki, wyniki testów, poziom i seria dni synchronizują się automatycznie na każdym urządzeniu, na którym się zalogujesz.${window.__syncErr?`<br><br><b>Nie mogę połączyć się z bazą</b> (${esc(window.__syncErr)}). ${String(window.__syncErr).includes('permission')?'Sprawdź reguły Firestore – wygląda na to, że nie zostały opublikowane.':''}`:''}`:'Zaloguj się kontem Google – Twój postęp (fiszki, ścieżka, testy, poziom i seria dni) zapisze się na koncie i będzie dostępny na każdym urządzeniu. To, co zrobiłeś do tej pory w tej przeglądarce, zostanie dołączone.'}</p>
   <div class="row" style="margin-top:14px">${u?'<button class="sec" id="fbOut" type="button">Wyloguj się</button>':'<button class="pri" id="fbIn" type="button">Zaloguj się przez Google</button>'}</div><p class="note" id="fbMsg"></p>
   ${u?'':`<details class="fbem"><summary>albo zaloguj się e-mailem</summary><form id="fbForm" class="form2" style="margin-top:10px"><label>E-mail<input type="email" id="fbE" autocomplete="email" required></label><label>Hasło (min. 6 znaków)<input type="password" id="fbP" autocomplete="current-password"></label></form>
   <div class="row" style="margin-top:10px"><button class="pri" type="button" data-fbm="in">Zaloguj się</button><button class="sec" type="button" data-fbm="new">Załóż konto</button><button class="lnk" type="button" data-fbm="reset">Nie pamiętam hasła</button></div></details>`}`;
