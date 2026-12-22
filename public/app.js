@@ -356,7 +356,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
  const init=()=>P||(P=(async()=>{const C=window.INDUKCJA_FIREBASE;if(!C||!C.apiKey||window.claude)return null;
   try{for(const m of ['app','auth','firestore'])await load(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}-compat.js`);
    const app=firebase.initializeApp(C),auth=firebase.auth(),db=firebase.firestore();
-   const user=await new Promise(r=>{const un=auth.onAuthStateChanged(x=>{un();r(x)})});auth.getRedirectResult().catch(()=>{});
+   const user=await new Promise(r=>{const un=auth.onAuthStateChanged(x=>{un();r(x)})});auth.getRedirectResult().catch(()=>{});if(user&&user.emailVerified){try{await user.getIdToken(true)}catch(e){}}
    fb={auth,db,user,unv:!!(user&&!user.emailVerified&&user.providerData.some(p=>p.providerId==='password'))};return fb}catch(e){return null}})());
  const VURL=()=>({url:location.origin+location.pathname});
  return {init,unv:()=>fb&&fb.unv,resend:()=>fb.auth.currentUser.sendEmailVerification(VURL()).then(()=>'Wysłałem nowy link na '+fb.auth.currentUser.email+'.').catch(e=>e&&e.code==='auth/too-many-requests'?'Link był wysłany przed chwilą – sprawdź skrzynkę (także spam).':'Nie udało się wysłać linku.'),
@@ -408,7 +408,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
  syncPush=()=>{clearTimeout(tm);tm=setTimeout(push,1500)};
  const start=async()=>{const to=setTimeout(()=>{if(!ready)set('Łączenie…','local')},10000);
   try{const ch=await pull();clearTimeout(to);ready=true;if(ch)redraw();push()}
-  catch(e){clearTimeout(to);window.__syncErr=(e&&(e.code||e.message))||'?';set('Łączenie…','local');acc.title='Nie udało się połączyć z kontem – spróbuję ponownie';setTimeout(start,15000)}};
+  catch(e){clearTimeout(to);window.__syncErr=(e&&(e.code||e.message))||'?';if(!start.re&&/permission/.test(window.__syncErr)&&window.firebase&&firebase.auth&&firebase.auth().currentUser){start.re=1;try{await firebase.auth().currentUser.getIdToken(true)}catch(_){}return start()}set(/permission/.test(window.__syncErr)?'Brak dostępu do bazy':'Łączenie…','local');acc.title='Nie udało się połączyć z kontem – spróbuję ponownie';setTimeout(start,15000)}};
  start();
  /* po powrocie do karty lub co minutę sprawdza, czy inne urządzenie czegoś nie zapisało */
  const refresh=async()=>{if(!ready||busy||document.hidden)return;try{const s=await ref.get();if(s.metadata&&s.metadata.fromCache)return;if(s.exists){const r=s.data();if((r.at||0)>lastAt){lastAt=r.at||0;if(merge(r)){keepLocal();redraw()}}}}catch(e){}};
