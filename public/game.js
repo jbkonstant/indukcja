@@ -145,7 +145,7 @@ function toast(b){const t=document.createElement('div');t.className='gtoast';t.s
 
 /* ---------- HUD w nagłówku ---------- */
 function hud(){const el=$('gHud');if(!el||!A)return;const lv=lvOf(xpTotal());
- el.innerHTML=`<span class="glvb" title="Poziom ${lv.n}: ${lv.name} · dziś ${xpToday()} XP">${lv.n}</span>`;
+ const xp=xpTotal(),pct=lv.max?100:Math.round((xp-lv.from)/(lv.to-lv.from)*100);el.innerHTML=`<span class="glvn" title="Poziom ${lv.n} · ${xp} XP · dziś ${xpToday()} XP"><b>${lv.name}</b><span class="glvbar"><i style="width:${pct}%"></i></span></span>`;
  el.setAttribute('aria-label',`Poziom ${lv.n}, ${lv.name}. Dziś ${xpToday()} XP. Otwórz profil i odznaki`)}
 
 /* ---------- ścieżka jak w grze ---------- */

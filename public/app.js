@@ -581,9 +581,13 @@ document.querySelector('.nav').addEventListener('click',e=>{const l=e.target.clo
 function subjStats(id){const d=DECKS[id];if(!d)return {n:0,m:0,done:0,mods:SUBJ[id].PATH.length};let m=0,kn=0;for(const c of d.cards){const p=st.prog[c.k];if(p&&p.b>=4)m++;if(known(p))kn++}
  const done=SUBJ[id].PATH.filter(s=>{const p=st.path[s]||{};return p.read&&(p.test||0)>=PASS}).length;return {n:d.cards.length,m,kn,done,mods:SUBJ[id].PATH.length}}
 function drawSubj(){
- if(window.GAME&&$('gHome'))$('gHome').innerHTML=GAME.homeHTML();
- {const sk=streak();$('stk').textContent=sk;$('stk').parentElement.classList.toggle('hide',!sk);$('stkL').textContent=sk===1?'dzień':'dni'}
- $('subjPick').innerHTML=Object.values(SUBJ).map(x=>{const k=subjStats(x.id),on=x.id===S.id;return `<button type="button" class="sj ${on?'on':''}" data-subj="${x.id}" aria-pressed="${on}"><span class="ic">${ART.svg(x.icon)}</span><span class="sjb"><b>${esc(x.name)}</b><span class="sjp"><i style="width:${k.n?k.kn/k.n*100:0}%"></i></span><em>${k.kn?`${k.kn}/${k.n} fiszek`:`${k.mods} modułów`}</em></span><span class="sjgo" aria-hidden="true">→</span></button>`}).join('');
+ {const sk=streak();$('stk').textContent=sk;$('stk').parentElement.classList.remove('hide');$('stkL').textContent=sk===1?'dzień':'dni'}
+ if($('gHome')){const nm=nextModule(),k=steps(nm),i=PATH.indexOf(nm),doneN=PATH.filter(x=>steps(x).done).length,started=Object.keys(st.path||{}).length||Object.keys(st.prog||{}).length;
+  const what=k.step===1?'zacznij od tekstu':k.step===2?`fiszki ${k.x.seen}/${k.x.n}`:k.step===3?'test modułu':'powtórki';
+  $('gHome').innerHTML=`<button type="button" class="hcont" id="hCont"><span class="ic">${icon(nm)}</span><span class="hcb"><small>${started?'Kontynuuj':'Zacznij'} · ${esc(S.name)}</small><b>${esc(nm)}</b><span class="hcm">Moduł ${i+1} z ${PATH.length} · ${what}</span><span class="sjp"><i style="width:${doneN/PATH.length*100}%"></i></span></span><span class="hcgo">${started?'Dalej':'Start'} <i aria-hidden="true">→</i></span></button>`;
+  $('hCont').onclick=()=>goStep(nm,k.step===4?2:k.step)}
+ $('subjPick').innerHTML=Object.values(SUBJ).map(x=>{const k=subjStats(x.id),on=x.id===S.id,pct=k.n?Math.round(k.kn/k.n*100):0;return `<button type="button" class="sj ${on?'on':''}" data-subj="${x.id}" aria-pressed="${on}"><span class="ic">${ART.svg(x.icon)}</span><span class="sjb"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small><span class="sjrow"><span class="sjp"><i style="width:${pct}%"></i></span><em>${k.kn?pct+'%':k.mods+' modułów'}</em></span></span><span class="sjgo" aria-hidden="true">→</span></button>`}).join('')
+  +`<a class="sj ekgtile" href="#ekg"><span class="ic"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M8 66h26l7-10 7 10h8l6-30 9 56 6-26h14l6-8 6 8h7" fill="none" stroke="#ffd21f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="sjb"><b>Kurs EKG</b><small>serce 3D, elektrody, odprowadzenia i patologie</small><span class="sjrow"><em>interaktywny kurs</em></span></span><span class="sjgo" aria-hidden="true">→</span></a>`;
 }
 function setSubject(id,keepView){
  if(!SUBJ[id])id='anest';

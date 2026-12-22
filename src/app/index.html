@@ -94,7 +94,6 @@ input,select,textarea{border:1px solid var(--line);border-radius:10px;background
   <h1>Czego dziś się uczysz?</h1>
   <div id="gHome"></div>
   <div class="subjpick big" id="subjPick"></div>
-  <a class="ekgcta" href="#ekg"><svg viewBox="0 0 120 40" aria-hidden="true"><path d="M0 22h30l6-6 6 6h8l5-18 7 32 5-14h14l6-6 6 6h27" fill="none" stroke="#ffd21f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>Kurs EKG</b><small>serce 3D, elektrody i patologie</small></span><i aria-hidden="true">→</i></a>
   <section class="kmap" id="kmap" aria-label="Mapa wiedzy"></section>
  </div></div>
 </section>
@@ -853,6 +852,29 @@ ol.plist{padding-left:24px}.plist ul{margin:5px 0 2px;padding-left:20px;display:
 .gseg:not(.kit) .gecg{height:58px}
 .gpath .gplab small{opacity:.7}
 .gph:not(.now) small{visibility:hidden}
+
+/* strona główna v3 */
+.ghud{background:none;border:0;padding:4px 6px;cursor:pointer;color:inherit;order:3}
+.glvn{display:grid;gap:4px;text-align:left}.glvn b{font-size:13px;font-weight:700;line-height:1}
+.glvbar{display:block;width:84px;height:4px;border-radius:4px;background:#ffffff2e;overflow:hidden}.glvbar i{display:block;height:100%;background:var(--y);border-radius:4px}
+.streak{order:2}.onhome .streak{margin-left:0}.onhome #acct{margin-left:auto}
+.homehero h1{margin-bottom:18px}
+.hcont{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:18px;align-items:center;text-align:left;margin:0 0 22px;padding:16px 18px;border-radius:24px;border:1px solid #ffffff26;background:linear-gradient(120deg,#ffffff1c,#ffffff08);color:#fff;font:inherit;cursor:pointer;transition:background .15s,transform .15s}
+.hcont:hover{background:linear-gradient(120deg,#ffffff26,#ffffff10);transform:translateY(-2px)}
+.hcont .ic{width:64px;height:64px;border-radius:18px;background:var(--t);padding:6px;display:block}
+.hcb{display:grid;gap:4px;min-width:0}.hcb small{color:var(--y);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.hcb b{font-size:22px;line-height:1.15}.hcm{font-size:13px;color:#cfe9e5}
+.hcb .sjp{max-width:360px;margin-top:4px}
+.hcgo{background:var(--y);color:#10201f;font-weight:800;border-radius:999px;padding:11px 18px;white-space:nowrap}.hcgo i{font-style:normal}
+.subjpick.big{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.subjpick.big .sj{min-height:178px;padding:20px;gap:14px}
+.subjpick.big .sj .ic{width:64px;height:64px;border-radius:18px;padding:6px}
+.subjpick.big .sj b{font-size:21px}
+.subjpick.big .sj small{display:block;font-size:13px;color:#cfe9e5;opacity:.85;margin-top:2px;margin-right:46px}
+.sjrow{display:flex;align-items:center;gap:10px;margin-top:10px;margin-right:52px}.sjrow .sjp{flex:1;margin:0}.sjrow em{margin:0!important;white-space:nowrap;opacity:.8}
+.subjpick.big .sj em{margin-right:0}
+.sj.ekgtile{text-decoration:none;background:linear-gradient(135deg,#0d5a60,#07393e);border:1px dashed #ffffff33}
+.sj.ekgtile .ic{background:#062c30}
+@media(max-width:640px){.hcont{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:14px}.hcont .ic{width:48px;height:48px}.hcb b{font-size:18px}.hcgo{grid-column:1/-1;text-align:center}.subjpick.big .sj{min-height:0}.subjpick.big .sj small{display:none}.sjrow{margin-right:4px;margin-top:6px}.glvbar{width:60px}}
 </style>
 </body>
 </html>
