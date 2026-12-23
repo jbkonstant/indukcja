@@ -628,33 +628,33 @@ body.onhome #acct{margin-left:auto}
 <div class="modal hide" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mcard"><button class="mclose" id="mClose" aria-label="Zamknij">✕</button><div id="mBody"></div></div></div>
 <div class="pop hide" id="pop" role="status"><b id="popK"></b><span id="popV"></span><small id="popD"></small><button id="popX" aria-label="Zamknij">✕</button><a href="#" id="popMore">Pełne wyjaśnienie →</a></div>
 
-<script src="art.js?v=202612232304" defer></script>
-<script src="glossary.js?v=202612232304" defer></script>
-<script src="terms.js?v=202612232304" defer></script>
-<script src="figs.js?v=202612232304" defer></script>
-<script src="learn.js?v=202612232304" defer></script>
-<script src="explain.js?v=202612232304" defer></script>
-<script src="cases.js?v=202612232304" defer></script>
-<script src="psych.js?v=202612232304" defer></script>
-<script src="onko.js?v=202612232304" defer></script>
-<script src="sadowa.js?v=202612232304" defer></script>
-<script src="photos.js?v=202612232304" defer></script>
-<script src="deep-anest.js?v=202612232304" defer></script>
-<script src="deep-psych.js?v=202612232304" defer></script>
-<script src="fmt-anest.js?v=202612232304" defer></script>
-<script src="fmt-psych.js?v=202612232304" defer></script>
-<script src="fmt-onko.js?v=202612232304" defer></script>
-<script src="anest-extra.js?v=202612232304" defer></script>
-<script src="graph.js?v=202612232304" defer></script>
-<script src="tresci.js?v=202612232304" defer></script>
-<script src="firebase-config.js?v=202612232304" defer></script>
-<script src="game.js?v=202612232304" defer></script>
-<script src="ekg.js?v=202612232304" defer></script>
-<script src="gry.js?v=202612232304" defer></script>
-<script src="kurs.js?v=202612232304" defer></script>
-<script src="czytanie.js?v=202612232304" defer></script>
-<script src="app.js?v=202612232304" defer></script>
-<script src="assistant.js?v=202612232304" defer></script>
+<script src="art.js?v=202612232307" defer></script>
+<script src="glossary.js?v=202612232307" defer></script>
+<script src="terms.js?v=202612232307" defer></script>
+<script src="figs.js?v=202612232307" defer></script>
+<script src="learn.js?v=202612232307" defer></script>
+<script src="explain.js?v=202612232307" defer></script>
+<script src="cases.js?v=202612232307" defer></script>
+<script src="psych.js?v=202612232307" defer></script>
+<script src="onko.js?v=202612232307" defer></script>
+<script src="sadowa.js?v=202612232307" defer></script>
+<script src="photos.js?v=202612232307" defer></script>
+<script src="deep-anest.js?v=202612232307" defer></script>
+<script src="deep-psych.js?v=202612232307" defer></script>
+<script src="fmt-anest.js?v=202612232307" defer></script>
+<script src="fmt-psych.js?v=202612232307" defer></script>
+<script src="fmt-onko.js?v=202612232307" defer></script>
+<script src="anest-extra.js?v=202612232307" defer></script>
+<script src="graph.js?v=202612232307" defer></script>
+<script src="tresci.js?v=202612232307" defer></script>
+<script src="firebase-config.js?v=202612232307" defer></script>
+<script src="game.js?v=202612232307" defer></script>
+<script src="ekg.js?v=202612232307" defer></script>
+<script src="gry.js?v=202612232307" defer></script>
+<script src="kurs.js?v=202612232307" defer></script>
+<script src="czytanie.js?v=202612232307" defer></script>
+<script src="app.js?v=202612232307" defer></script>
+<script src="assistant.js?v=202612232307" defer></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#oSec,#oQ,#oA,#sQ').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 
 <style>
@@ -1061,5 +1061,6 @@ body.onkurs .dlfoot~*{display:none}
 .gpath.snk .gchest{display:grid;place-items:center;padding:0}
 @media(max-width:560px){.gpath.snk{padding-left:8px}.gpath.snk .gprow{margin-right:66px}.gpath.snk .gplab{min-width:0;overflow-wrap:anywhere}.gpath.snk .gseg.kit{width:62px}}
 </style>
+<style>.rdvoice{align-items:center;gap:10px;flex-wrap:wrap}.rdvoice label{display:flex;gap:8px;align-items:center;font-size:14px}.rdvoice select{max-width:240px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit}</style>
 </body>
 </html>

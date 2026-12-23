@@ -1,6 +1,6 @@
 /* Wygodne czytanie: ustawienia dla osób z dysleksją i ADHD, obrazki przy nagłówkach, linijka, czytanie na głos, tryb skupienia. */
 (()=>{
-const K='ind-czyt',D={font:'std',size:1,wide:0,bg:'std',ruler:0,calm:0,focus:0,pics:1,rate:1};
+const K='ind-czyt',D={font:'std',size:1,wide:0,bg:'std',ruler:0,calm:0,focus:0,pics:1,rate:1,voice:''};
 let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){S=Object.assign({},D)}
 const H=document.documentElement;
 function apply(){H.dataset.rdFont=S.font;H.dataset.rdSize=S.size;H.dataset.rdBg=S.bg;
@@ -44,12 +44,19 @@ function chunk(a){const parts=[...a.children].filter(x=>!x.classList.contains('r
 function unchunk(a){a.classList.remove('rd-chunked');a.querySelectorAll('.rd-hid').forEach(x=>x.classList.remove('rd-hid'));const n=a.querySelector('.rdnav');if(n)n.remove()}
 /* ---------- czytanie na głos (mowa wbudowana w przeglądarkę) ---------- */
 let speaking=null;
+// najprzyjemniejsze polskie głosy na górze: neuronowe (Edge, Android), Google, rozszerzone Apple
+function voices(){const ss=window.speechSynthesis;if(!ss)return [];
+ const sc=v=>(/natural|neural|online/i.test(v.name)?50:0)+(/google/i.test(v.name)?30:0)+(/premium|enhanced|rozszerz|ulepsz/i.test(v.name)?40:0)+(/zofia|agnieszka|zosia|ewa|marek|krzysztof/i.test(v.name)?8:0)-(/espeak|compact/i.test(v.name)?60:0)+(v.localService?0:5);
+ return ss.getVoices().filter(v=>/^pl/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a))}
+const pick=()=>{const L=voices();return L.find(v=>v.name===S.voice)||L[0]};
+function utt(t){const u=new SpeechSynthesisUtterance(t),v=pick();u.lang='pl-PL';if(v)u.voice=v;u.rate=S.rate*.95;u.pitch=1;return u}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{const v=document.getElementById('rdVoice');if(v&&!v.options.length)panel()};
 function say(a,btn){const ss=window.speechSynthesis;if(!ss){alert('Ta przeglądarka nie umie czytać na głos.');return}
  if(speaking===a){ss.cancel();speaking=null;btn.textContent='🔊 Czytaj na głos';return}ss.cancel();
  const vis=[...a.querySelectorAll('h2,h3,h4,p,li,td,th,.kn,.kbox')].filter(x=>!x.closest('.rd-hid,.rdbar,.rdnav,details:not([open]),button')&&x.offsetParent!==null);
- const txt=vis.map(x=>x.textContent.trim()).filter(Boolean),v=ss.getVoices().find(v=>/^pl/i.test(v.lang));
+ const txt=vis.map(x=>x.textContent.trim()).filter(Boolean);
  document.querySelectorAll('.rdtts').forEach(b=>b.textContent='🔊 Czytaj na głos');speaking=a;btn.textContent='⏹ Zatrzymaj';
- txt.forEach((t,k)=>{const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';if(v)u.voice=v;u.rate=S.rate;
+ txt.forEach((t,k)=>{const u=utt(t);
   const el=vis[k];u.onstart=()=>{document.querySelectorAll('.rd-now').forEach(x=>x.classList.remove('rd-now'));el.classList.add('rd-now')};
   if(k===txt.length-1)u.onend=()=>{el.classList.remove('rd-now');speaking=null;btn.textContent='🔊 Czytaj na głos'};ss.speak(u)})}
 document.addEventListener('click',e=>{const t=e.target.closest('.rdtts');if(t){say(t.closest('[data-tts]'),t);return}
@@ -74,12 +81,15 @@ function panel(){const mb=document.getElementById('mBody');
  ${tog('ruler','Linijka do czytania','jasny pasek prowadzi wzrok za kursorem lub palcem')}
  ${tog('calm','Spokojny ekran','bez animacji i migających efektów')}
  <h3>Czytanie na głos</h3><div class="row">${opt('rate',0.8,'Wolno')}${opt('rate',1,'Normalnie')}${opt('rate',1.2,'Szybciej')}</div>
+ ${voices().length?`<div class="row rdvoice"><label>Głos <select id="rdVoice">${voices().map((v,i)=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${v===pick()?'selected':''}>${v.name.replace(/</g,'&lt;')}${i?'':' ★ polecany'}</option>`).join('')}</select></label><button type="button" class="sec" id="rdHear">▶ Posłuchaj</button></div>`:'<p class="note">Twoja przeglądarka nie ma jeszcze polskiego głosu – najładniej brzmią Edge („Zofia/Marek – Natural”) i Chrome („Google polski”).</p>'}
  ${instHTML()}
  <p class="note">Przycisk 🔊 jest nad każdą lekcją. Ustawienia zapisują się na tym urządzeniu.</p>
  <div class="row"><button type="button" class="sec" id="rdReset">Przywróć domyślne</button><button type="button" class="pri" id="rdOk">Gotowe</button></div></div>`;
  document.getElementById('modal').classList.remove('hide');document.body.style.overflow='hidden';
  mb.querySelectorAll('.rdopt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;apply();mb.querySelectorAll(`.rdopt[data-k="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b))});
  mb.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{S[c.dataset.t]=c.checked?1:0;apply()});
+ const vs=document.getElementById('rdVoice');if(vs)vs.onchange=()=>{S.voice=vs.value;apply()};
+ const hr=document.getElementById('rdHear');if(hr)hr.onclick=()=>{speechSynthesis.cancel();speechSynthesis.speak(utt('Cześć! Tak brzmię, gdy czytam Ci lekcję. Fala P to pobudzenie przedsionków.'))};
  instBind();document.getElementById('rdReset').onclick=()=>{S=Object.assign({},D);apply();panel()};
  document.getElementById('rdOk').onclick=()=>{document.getElementById('modal').classList.add('hide');document.body.style.overflow=''}}
 function boot(){document.body.appendChild(ruler);const a=document.getElementById('acct');
