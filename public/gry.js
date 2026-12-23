@@ -117,8 +117,36 @@ function bindTrening(st,save,redraw){const PD=EKG.PD;let n=0,ok=0;const tot=docu
   q.querySelector('.kexp').innerHTML=`${!good&&sure?'<p class="gwarn">Byłeś pewny, a to pomyłka – ten zapis wróci w kolejnym treningu.</p>':''}<p><b>${esc(PD[k][1])}.</b> ${esc(PD[k][3])}</p>`;
   if(n===tot)document.getElementById('tRes').innerHTML=`<div class="kres ${ok>=8?'ok':''}"><b>${ok}/${tot}</b><span>${ok>=8?'Świetnie rozróżniasz zapisy.':'Przejrzyj wyjaśnienia i zrób nową serię.'}</span></div>`})});
  document.getElementById('tNew').onclick=()=>{redraw();scrollTo(0,0)}}
+/* ---------- test z odczytu EKG: 12 zapisów, rozpoznanie + cecha, która je potwierdza ---------- */
+function egzamin(st,save,redraw){const PD=window.EKG&&EKG.PD,v=document.getElementById('v-kurs');if(!PD){v.innerHTML='<div class="wrap klesson"><p>Wczytuję…</p></div>';return}
+ const pb=st.pb||{},N=12,set=[...new Set([...shuf(TK.filter(k=>pb[k])),...shuf(TK)])].slice(0,N),R=[];let i=0;
+ const f1=k=>String(PD[k][3]).split(/(?<=\.)\s/)[0];
+ const sfx=ok=>{try{ok?GAME.SFX.ok():GAME.SFX.bad()}catch(e){}},xp=n=>{try{KURS.xp(n)}catch(e){}};
+ function q(){const k=set[i],o1=shuf([k,...shuf(TK.filter(x=>x!==k)).slice(0,3)]),o2=shuf([k,...shuf(TK.filter(x=>x!==k&&f1(x)!==f1(k))).slice(0,2)]),r={k,a:null,b:null};R.push(r);
+  v.innerHTML=`<div class="wrap klesson etest"><a class="kback" href="#kurs">← Kurs EKG</a><div class="ettop"><b>Test z odczytu EKG</b><span>Zapis ${i+1} z ${N}</span></div><div class="dlbar"><i style="width:${i/N*100}%"></i></div>
+  <div class="etgrid"><div class="kstrip"><canvas data-l="I,II,III,aVR,aVL,aVF" aria-label="Odprowadzenia kończynowe"></canvas></div><div class="kstrip"><canvas data-l="V1,V2,V3,V4,V5,V6" aria-label="Odprowadzenia przedsercowe"></canvas></div></div>
+  <small class="etsc">25 mm/s · 10 mm/mV</small>
+  <div class="kq"><p class="kqq"><b>1.</b> Co pokazuje ten zapis?</p><div class="kopts" id="e1">${o1.map(x=>`<button type="button" data-t="${x}">${esc(PD[x][1])}</button>`).join('')}</div></div>
+  <div class="kq hide" id="e2w"><p class="kqq"><b>2.</b> Która cecha na zapisie to potwierdza?</p><div class="kopts etf" id="e2">${o2.map(x=>`<button type="button" data-t="${x}">${esc(f1(x))}</button>`).join('')}</div></div>
+  <div class="kexp" id="eExp" aria-live="polite"></div><p class="etnext hide"><button type="button" class="pri" id="dlNext">${i<N-1?'Następny zapis →':'Zobacz wynik →'}</button></p></div>`;
+  v.querySelectorAll('canvas[data-l]').forEach(c=>EKG.drawStatic(c,k,c.dataset.l.split(','),4000));
+  v.querySelectorAll('#e1 button').forEach(b=>b.onclick=()=>{if(r.a!=null)return;r.a=b.dataset.t===k;b.classList.add(r.a?'ok':'no');v.querySelector(`#e1 [data-t="${k}"]`).classList.add('ok');sfx(r.a);if(r.a)xp(10);
+   v.querySelector('#e2w').classList.remove('hide');v.querySelector('#e2w').scrollIntoView({block:'nearest',behavior:'smooth'})});
+  v.querySelectorAll('#e2 button').forEach(b=>b.onclick=()=>{if(r.b!=null||r.a==null)return;r.b=b.dataset.t===k;b.classList.add(r.b?'ok':'no');v.querySelector(`#e2 [data-t="${k}"]`).classList.add('ok');sfx(r.b);if(r.b)xp(5);
+   v.querySelector('#eExp').innerHTML=`<p><b>${esc(PD[k][1])}.</b> ${esc(PD[k][2])} ${esc(PD[k][3])}</p>`;const nx=v.querySelector('.etnext');nx.classList.remove('hide');nx.scrollIntoView({block:'nearest',behavior:'smooth'})});
+  v.querySelector('#dlNext').onclick=()=>{i++;i<N?q():end()};scrollTo(0,0)}
+ function end(){const pts=R.reduce((a,r)=>a+(r.a?2:0)+(r.b?1:0),0),max=N*3,pc=Math.round(pts/max*100),bad=R.filter(r=>!r.a||!r.b);
+  st.pb=st.pb||{};R.forEach(r=>{if(!r.a)st.pb[r.k]=(st.pb[r.k]||0)+1});const o=st.et||{};st.et={best:Math.max(o.best||0,pc),last:pc,at:Date.now(),n:(o.n||0)+1};save();
+  if(pc>=80)try{GAME.SFX.win()}catch(e){}
+  v.innerHTML=`<div class="wrap klesson etest"><a class="kback" href="#kurs">← Kurs EKG</a><div class="dlend"><div class="cpbig">${pc>=80?'🏆':pc>=60?'👍':'📚'}</div><h1>${pc}%</h1>
+  <p>${R.filter(r=>r.a).length} z ${N} rozpoznań trafnych · ${R.filter(r=>r.b).length} z ${N} cech wskazanych dobrze · najlepszy wynik: ${st.et.best}%</p>
+  <p class="note">Punktacja: rozpoznanie 2 pkt, właściwa cecha 1 pkt. ${pc>=80?'Poziom egzaminacyjny – tak trzymaj.':'Pomylone zapisy częściej wrócą w treningu.'}</p></div>
+  ${bad.length?`<div class="dlweak"><b>Do powtórki:</b><ul>${bad.map(r=>`<li><b>${esc(PD[r.k][1])}</b> – ${esc(f1(r.k))}</li>`).join('')}</ul></div>`:''}
+  <p class="row"><button type="button" class="pri" id="dlNext">Nowy test</button><a class="sec" href="#kurs/trening">Trening słabych punktów</a></p></div>`;
+  v.querySelector('#dlNext').onclick=()=>redraw();scrollTo(0,0)}
+ q()}
 /* ---------- ocena pewności ---------- */
 const conf=()=>`<div class="gconfw"><button type="button" class="gconf" aria-pressed="false">🤔 Zgaduję</button><small>Zaznacz przed odpowiedzią, jeśli nie jesteś pewny.</small></div>`;
 function bindConf(q){const b=q.querySelector('.gconf');if(b)b.onclick=()=>{if(q.dataset.done)return;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))}}
-return {html,items,bind,animHTML,anim,trening,bindTrening,conf,bindConf};
+return {html,items,bind,animHTML,anim,trening,bindTrening,egzamin,conf,bindConf};
 })();

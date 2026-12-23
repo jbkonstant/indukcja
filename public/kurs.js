@@ -336,7 +336,8 @@ function pathHTML(){const B=window.GAME&&GAME.BEAT?GAME.BEAT:()=>'';let h='';con
   if(i)h+=`<div class="gseg ${done(i-1)?'done':o?'open':'lock'}">${B(done(i-1)?'done':o?'open':'lock')}</div>`;
   h+=node(i,esc(l.t),`Lekcja ${i+1} · ${l.min} min${i===cur?' · <b class="gnow">tu jesteś</b>':''}`,'#kurs/'+(i+1),cls,pct,d?'<svg class="gchk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':`<span class="dlnum">${i+1}</span>`,r.q?`<span class="gticks"><i class="on">quiz ${Math.round(r.q*100)}%</i></span>`:'')});
  h+=`<div class="gseg open">${B('open')}</div>`+node(8,'Trening mieszany','10 losowych zapisów · wracaj co kilka dni','#kurs/trening','open',0,'<span class="dlnum">🔀</span>');
- h+=`<div class="gseg ${allDone()?'done':'lock'}">${B(allDone()?'done':'lock')}</div>`+node(9,'Świadectwo',allDone()?'gotowe do odebrania':'po zaliczeniu 8 lekcji','#kurs/swiadectwo',allDone()?'cur':'lock',allDone()?100:0,'<span class="dlnum">🎓</span>');
+ h+=`<div class="gseg open">${B('open')}</div>`+node(9,'Test z odczytu EKG',(K().et?`najlepszy wynik ${K().et.best}% · `:'')+'12 zapisów: rozpoznaj i uzasadnij','#kurs/test','open',K().et?K().et.best:0,'<span class="dlnum">🩺</span>');
+ h+=`<div class="gseg ${allDone()?'done':'lock'}">${B(allDone()?'done':'lock')}</div>`+node(10,'Świadectwo',allDone()?'gotowe do odebrania':'po zaliczeniu 8 lekcji','#kurs/swiadectwo',allDone()?'cur':'lock',allDone()?100:0,'<span class="dlnum">🎓</span>');
  return `<div class="gpath dlpath" data-seed="kurs-ekg">${h}</div>`}
 function weakHTML(){const m=K().m||{},w=Object.entries(m).filter(([,r])=>r.e).sort((a,b)=>b[1].e/b[1].n-a[1].e/a[1].n||b[1].e-a[1].e).slice(0,5),pb=Object.keys(K().pb||{});
  if(!w.length&&!pb.length)return '';const PD=window.EKG&&EKG.PD||{};
@@ -375,6 +376,7 @@ const regulamin=()=>`<div class="wrap klesson kdoc"><a class="kback" href="#kurs
 function draw(h){const v=$('v-kurs');if(!v||!ctx)return;const sub=(h||'').split('/')[1]||'';const n=+sub;
  if(n>=1&&n<=L.length){if(!open_(n-1)){location.replace('#kurs');return}cur=n-1;play(cur)}
  else if(sub==='swiadectwo'){v.innerHTML=cert();bindCert()}
+ else if(sub==='test'&&window.GRY){const go=()=>GRY.egzamin(K(),ctx.save,go);go()}
  else if(sub==='trening'&&window.GRY){const go=()=>{v.innerHTML=GRY.trening(K(),ctx.save);GRY.bindTrening(K(),ctx.save,go)};go()}
  else if(sub==='recenzja')v.innerHTML=recenzja();
  else if(sub==='prywatnosc')v.innerHTML=prywatnosc();
