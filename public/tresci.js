@@ -16,6 +16,6 @@ window.TRESCI={
   'laryng-gielda.json':{zrodlo:'Giełda laryngologiczna',status:'giełda – źródło nieznane'},
   'sad-baza.json':{zrodlo:'Sądobaza',status:'giełda – źródło nieznane'}
  },
- publiczne:['anest','psych','onko'],
- bazyPubliczne:[]
+ publiczne:['anest','psych','onko','sadowa'],
+ bazyPubliczne:['sad-baza.json']
 };
