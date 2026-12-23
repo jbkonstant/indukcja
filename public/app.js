@@ -607,10 +607,10 @@ window.__aiCtx=()=>{const o={subject:S?S.name:'',view:VLAB[view]||view,label:'',
 const VIEWS=['home','start','nauka','fiszki','test','przypadki','slownik','wlasne','odznaki','ekg','kurs'];let testMode='fiszki';let view='start';
 function route(){
  let h=location.hash.slice(1);const hf=h;h=h.split('/')[0];if(h==='szukaj')h='slownik';if(h==='lek'){h='test';testMode='lek'}
- view=VIEWS.includes(h)?h:'home';document.body.classList.toggle('onhome',view==='home');
+ view=VIEWS.includes(h)?h:window.KURS_PAGE?'kurs':'home';document.body.classList.toggle('onhome',view==='home');
  for(const v of VIEWS)$('v-'+v).classList.toggle('hide',v!==view);
  for(const a of document.querySelectorAll('.nav a,.moremenu a'))(a.dataset.v||'').split(' ').includes(view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');$('moreBtn').classList.toggle('cur',['przypadki','slownik','wlasne','odznaki','ekg'].includes(view));document.body.classList.toggle('onkurs',view==='kurs');closeMore();
- if(view==='odznaki'&&window.GAME){$('v-odznaki').innerHTML=GAME.badgesHTML();GAME.bindBadges()}if(view==='fiszki')window.GAME&&GAME.drawSess();else window.GAME&&GAME.leave();window.GAME&&GAME.hud();if(view==='kurs')window.KURS&&KURS.draw(hf);if(view==='ekg')window.EKG&&EKG.show();else window.EKG&&EKG.hide();if(view==='home'){drawSubj();window.KMAP&&KMAP.show()}else window.KMAP&&KMAP.hide();if(view==='start')drawStart();if(view==='nauka')drawLearn();if(view==='fiszki'){drawChips();showCard()}if(view==='slownik')drawSearch();if(view==='przypadki')drawCases();if(view==='wlasne')drawOwn();if(view==='test'){for(const b of document.querySelectorAll('.tsw button'))b.setAttribute('aria-selected',String(b.dataset.tm===testMode));$('testFlash').classList.toggle('hide',testMode!=='fiszki');$('v-lek').classList.toggle('hide',testMode!=='lek');if(testMode==='lek')drawLek()}drawEditBar();
+ if(view==='odznaki'&&window.GAME){$('v-odznaki').innerHTML=GAME.badgesHTML();GAME.bindBadges()}if(view==='fiszki')window.GAME&&GAME.drawSess();else window.GAME&&GAME.leave();window.GAME&&GAME.hud();if(view==='kurs')window.KURS&&KURS.draw(hf);if(view==='ekg')window.EKG&&EKG.show(hf);else window.EKG&&EKG.hide();if(view==='home'){drawSubj();window.KMAP&&KMAP.show()}else window.KMAP&&KMAP.hide();if(view==='start')drawStart();if(view==='nauka')drawLearn();if(view==='fiszki'){drawChips();showCard()}if(view==='slownik')drawSearch();if(view==='przypadki')drawCases();if(view==='wlasne')drawOwn();if(view==='test'){for(const b of document.querySelectorAll('.tsw button'))b.setAttribute('aria-selected',String(b.dataset.tm===testMode));$('testFlash').classList.toggle('hide',testMode!=='fiszki');$('v-lek').classList.toggle('hide',testMode!=='lek');if(testMode==='lek')drawLek()}drawEditBar();
  if(view==='test'){drawChips();const n=active().length;$('qInfo').textContent=st.focus&&st.secs&&st.secs[0]===st.focus?`Test modułu „${st.focus}” – ${QN} pytań, zaliczenie od ${PASS}%.`:`Pytania z ${st.secs?selSecs().length+' wybranych działów':'wszystkich działów'} (${n}). Błędy trafiają do powtórek jako „trudne”.`}
 }
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
@@ -644,7 +644,7 @@ function setSubject(id,keepView){
  buildLinks();curLesson=null;cc=null;cur=null;recent=[];weak=false;
  document.documentElement.dataset.subject=id;
  $('heroH').textContent=S.hero;$('subjName').textContent=S.name;$('footSrc').textContent=S.src;
- document.title='Indukcja – '+S.name.toLowerCase()+' w fiszkach';$('tmLek').textContent=lekLab();
+ if(!window.KURS_PAGE)document.title='Indukcja – '+S.name.toLowerCase()+' w fiszkach';$('tmLek').textContent=lekLab();
  save();if(!keepView)route();
 }
 document.addEventListener('click',e=>{const f=e.target.closest('#fRep,#qRep');if(!f)return;const c=f.id==='fRep'?cur:qs&&qs[qi];if(!c){e.stopImmediatePropagation();return}f.dataset.report=(f.id==='fRep'?'fiszka':'test')+'|'+S.id+'|'+(c.id||c.k);f.dataset.rl=String(c.q).slice(0,160)},true);

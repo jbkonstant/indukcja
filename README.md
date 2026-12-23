@@ -13,6 +13,8 @@ npm run build    # gotowa strona w dist/
 ## Struktura
 
 - `src/pages/index.astro` – strona główna; wstawia gotowy dokument z `src/app/index.html`.
+- `src/pages/kurs-ekg.astro` – cały kurs EKG pod adresem `/kurs-ekg` (ten sam dokument, inna nawigacja).
+- `public/serce-ekg.html`, `public/serce-dane.js` – serce 3D, patologie i gra, wczytywane w ramce (model: BodyParts3D, CC BY-SA 2.1 JP).
 - `public/` – skrypty aplikacji, dane (JSON), zdjęcia i plik `CNAME` z domeną.
 - `.github/workflows/deploy.yml` – automatyczne budowanie i publikacja przy każdym pushu do `main`.
 

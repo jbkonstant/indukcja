@@ -51,10 +51,10 @@ input,select,textarea{border:1px solid var(--line);border-radius:10px;background
  <div class="wrap bar1">
   <a class="logo" href="#" aria-label="Indukcja – strona główna"><svg class="mark" viewBox="0 0 46 40" aria-hidden="true"><path d="M21 20C17 8 6 5 4 11c-2 6 6 9 13 9-6 1-10 6-7 10 3 4 9 0 11-10z" fill="#7fd1c8" opacity=".92"/><path d="M25 20C29 8 40 5 42 11c2 6-6 9-13 9 6 1 10 6 7 10-3 4-9 0-11-10z" fill="#ffd21f" opacity=".92"/><rect x="21.3" y="15" width="3.4" height="19" rx="1.7" fill="#fff"/><circle cx="23" cy="9.5" r="2.6" fill="#ff6b5b"/></svg>Indukcja</a><button class="subjbtn" id="subjBtn" type="button" aria-label="Zmień przedmiot"><span id="subjName">Anestezjologia</span><i aria-hidden="true">▾</i></button>
   <nav class="nav" aria-label="Sekcje">
-   <a href="#kurs" data-v="kurs" class="navk">Kurs EKG</a><a href="#start" data-v="start nauka">Nauka</a><a href="#fiszki" data-v="fiszki">Fiszki</a><a href="#test" data-v="test">Testy</a>
+   <a href="kurs-ekg" data-v="kurs" class="navk">Kurs EKG</a><a href="#start" data-v="start nauka">Nauka</a><a href="#fiszki" data-v="fiszki">Fiszki</a><a href="#test" data-v="test">Testy</a>
   </nav>
   <div class="morew"><button type="button" class="morebtn" id="moreBtn" aria-expanded="false" aria-controls="moreMenu">Więcej<i aria-hidden="true">▾</i></button>
-   <div class="moremenu hide" id="moreMenu"><a href="#przypadki" data-v="przypadki"><b>Przypadki kliniczne</b><small>scenariusze krok po kroku</small></a><a href="#ekg" data-v="ekg"><b>Kurs EKG</b><small>serce 3D, elektrody, patologie</small></a><a href="#slownik" data-v="slownik"><b>Słownik</b><small>pojęcia, skróty, wyszukiwarka</small></a><a href="#wlasne" data-v="wlasne"><b>Własne fiszki</b><small>dodane i ukryte karty</small></a></div></div>
+   <div class="moremenu hide" id="moreMenu"><a href="#przypadki" data-v="przypadki"><b>Przypadki kliniczne</b><small>scenariusze krok po kroku</small></a><a href="kurs-ekg" data-v="ekg"><b>Kurs EKG</b><small>lekcje, serce 3D, patologie, gra</small></a><a href="#slownik" data-v="slownik"><b>Słownik</b><small>pojęcia, skróty, wyszukiwarka</small></a><a href="#wlasne" data-v="wlasne"><b>Własne fiszki</b><small>dodane i ukryte karty</small></a></div></div>
   <button class="acct" id="acct" data-state="guest" type="button"><i aria-hidden="true">●</i><span>Gość</span></button>
   <button type="button" class="ghud" id="gHud"></button>
   <div class="streak" title="Seria dni nauki"><span aria-hidden="true">🔥</span><span id="stk">0</span> <span id="stkL">dni</span></div>
@@ -621,33 +621,32 @@ body.onhome #acct{margin-left:auto}
 <div class="modal hide" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mcard"><button class="mclose" id="mClose" aria-label="Zamknij">✕</button><div id="mBody"></div></div></div>
 <div class="pop hide" id="pop" role="status"><b id="popK"></b><span id="popV"></span><small id="popD"></small><button id="popX" aria-label="Zamknij">✕</button><a href="#" id="popMore">Pełne wyjaśnienie →</a></div>
 
-<script src="art.js?v=202612231844"></script>
-<script src="glossary.js?v=202612231844"></script>
-<script src="terms.js?v=202612231844"></script>
-<script src="figs.js?v=202612231844"></script>
-<script src="learn.js?v=202612231844"></script>
-<script src="explain.js?v=202612231844"></script>
-<script src="cases.js?v=202612231844"></script>
-<script src="psych.js?v=202612231844"></script>
-<script src="onko.js?v=202612231844"></script>
-<script src="sadowa.js?v=202612231844"></script>
-<script src="photos.js?v=202612231844"></script>
-<script src="deep-anest.js?v=202612231844"></script>
-<script src="deep-psych.js?v=202612231844"></script>
-<script src="fmt-anest.js?v=202612231844"></script>
-<script src="fmt-psych.js?v=202612231844"></script>
-<script src="fmt-onko.js?v=202612231844"></script>
-<script src="anest-extra.js?v=202612231844"></script>
-<script src="graph.js?v=202612231844"></script>
-<script src="tresci.js?v=202612231844"></script>
-<script src="firebase-config.js?v=202612231844"></script>
-<script src="game.js?v=202612231844"></script>
-<script src="serce.js?v=202612231844"></script>
-<script src="ekg.js?v=202612231844"></script>
-<script src="kurs.js?v=202612231844"></script>
-<script src="czytanie.js?v=202612231844"></script>
-<script src="app.js?v=202612231844"></script>
-<script src="assistant.js?v=202612231844"></script>
+<script src="art.js?v=202612232030"></script>
+<script src="glossary.js?v=202612232030"></script>
+<script src="terms.js?v=202612232030"></script>
+<script src="figs.js?v=202612232030"></script>
+<script src="learn.js?v=202612232030"></script>
+<script src="explain.js?v=202612232030"></script>
+<script src="cases.js?v=202612232030"></script>
+<script src="psych.js?v=202612232030"></script>
+<script src="onko.js?v=202612232030"></script>
+<script src="sadowa.js?v=202612232030"></script>
+<script src="photos.js?v=202612232030"></script>
+<script src="deep-anest.js?v=202612232030"></script>
+<script src="deep-psych.js?v=202612232030"></script>
+<script src="fmt-anest.js?v=202612232030"></script>
+<script src="fmt-psych.js?v=202612232030"></script>
+<script src="fmt-onko.js?v=202612232030"></script>
+<script src="anest-extra.js?v=202612232030"></script>
+<script src="graph.js?v=202612232030"></script>
+<script src="tresci.js?v=202612232030"></script>
+<script src="firebase-config.js?v=202612232030"></script>
+<script src="game.js?v=202612232030"></script>
+<script src="ekg.js?v=202612232030"></script>
+<script src="kurs.js?v=202612232030"></script>
+<script src="czytanie.js?v=202612232030"></script>
+<script src="app.js?v=202612232030"></script>
+<script src="assistant.js?v=202612232030"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#oSec,#oQ,#oA,#sQ').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 
 <style>

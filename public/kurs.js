@@ -235,8 +235,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-report]');
 const pill=i=>done(i)?'<span class="kok">zaliczona ✓</span>':K().l[i]?'<span class="kmid">w trakcie</span>':'';
 function landing(){const p=price(),n=L.filter((_,i)=>done(i)).length,nx=L.findIndex((_,i)=>!done(i));
  return `<div class="khero"><div class="wrap"><small class="kchip">Kurs EKG · po polsku · z sercem 3D</small><h1>EKG, które rozumiesz, a nie zgadujesz.</h1>
- <p>Osiem krótkich lekcji od pierwszego załamka do zawału. Obracasz serce, przełączasz elektrody i widzisz, skąd bierze się każda kreska. Po każdej lekcji quiz na zapisach z modelu serca, każdy z wyjaśnieniem.</p>
- <div class="row"><a class="pri big" href="#kurs/${nx<0?'swiadectwo':nx+1}" id="kGo">${nx<0?'Twoje świadectwo':n?'Kontynuuj: lekcja '+(nx+1):'Zacznij lekcję 1 – za darmo'} →</a><a class="kghost" href="#ekg">Otwórz model 3D</a></div>
+ <p>Osiem krótkich lekcji od pierwszego załamka do zawału. Obracasz serce, przełączasz elektrody i widzisz, skąd bierze się każda kreska. Po każdej lekcji quiz na zapisach z modelu serca, a na koniec gra, którą trzeba przejść.</p>
+ <div class="row"><a class="pri big" href="#kurs/${nx<0?'swiadectwo':nx+1}" id="kGo">${nx<0?'Twoje świadectwo':n?'Kontynuuj: lekcja '+(nx+1):'Zacznij lekcję 1 – za darmo'} →</a><a class="kghost" href="#ekg">Serce 3D</a><a class="kghost" href="#ekg/gra">Zagraj</a></div>
  ${n?`<div class="kprog"><span class="sjp"><i style="width:${n/L.length*100}%"></i></span><em>${n} z ${L.length} lekcji zaliczonych</em></div>`:''}</div></div>
  <div class="wrap kland">
  <section><h2>Co umiesz po kursie</h2><ul class="kcan">${['ocenisz każdy zapis w stałej kolejności: rytm, częstość, oś, odstępy, ST i T','policzysz częstość i zmierzysz PR, QRS i QTc','wyznaczysz oś z trzech odprowadzeń','rozpoznasz bloki AV, bloki odnóg i WPW','odróżnisz migotanie i trzepotanie przedsionków, częstoskurcz i migotanie komór','wskażesz ścianę zawału i tętnicę, rozpoznasz przerost i hiperkaliemię'].map(x=>`<li>${x}</li>`).join('')}</ul></section>
@@ -266,7 +266,7 @@ function lesson(i){const l=L[i],r=K().l[i];
  ${l.warm?`<div class="kwarm">${qHTML(l.warm,0,'kw')}</div>`:''}
  ${figsHTML(i)}
  <article class="kbody">${l.b}</article>
- <a class="klab" href="#ekg" data-lab="${i}"><span>▶</span><div><b>Sprawdź w modelu 3D</b><small>${esc(l.lab[2])}</small></div></a>
+ <a class="klab" href="#ekg/${EKG.lab(l.lab[0],l.lab[1])}"><span>▶</span><div><b>Sprawdź w modelu 3D</b><small>${esc(l.lab[2])}</small></div></a>
  <section class="kquiz"><h2>Quiz do lekcji ${i+1}</h2><p class="note">Zaliczenie od ${PASS*100}% poprawnych. Po każdej odpowiedzi zobaczysz wyjaśnienie.${r?` Najlepszy wynik: ${Math.round(r.q*100)}%.`:''}</p>
  ${l.q.map((x,j)=>qHTML(x,j,'kq')).join('')}<div id="kRes" aria-live="polite"></div></section>
  <details class="modsrc" open><summary>Źródła lekcji (${l.z.length})</summary><ol>${l.z.map(z=>`<li>${esc(ZR[z])}</li>`).join('')}</ol></details>
@@ -282,8 +282,7 @@ function bindLesson(i){const l=L[i],ans={};
   kk.l[i]={q:Math.max(sc,(kk.l[i]||{}).q||0),at:Date.now()};ctx.save();if(i===0&&sc>=PASS)ev('czesc1');if(allDone())ev('koniec');
   $('kRes').innerHTML=`<div class="kres ${sc>=PASS?'ok':''}"><b>${Math.round(sc*100)}%</b><span>${sc>=PASS?'Lekcja zaliczona.':'Jeszcze nie – przeczytaj wyjaśnienia i spróbuj ponownie.'}</span>
    ${sc>=PASS?(i<L.length-1?`<a class="pri" href="#kurs/${i+2}">Lekcja ${i+2} →</a>`:`<a class="pri" href="#kurs/swiadectwo">Odbierz świadectwo →</a>`):`<button class="pri" type="button" id="kAgain">Spróbuj ponownie</button>`}</div>`;
-  const a=$('kAgain');if(a)a.onclick=()=>{l.q.forEach(x=>delete ORD[x.q]);draw('kurs/'+(i+1));scrollTo(0,document.querySelector('.kquiz').offsetTop-70)}}}));
- document.querySelector('[data-lab]').onclick=()=>{window.EKG&&EKG.open(l.lab[0],l.lab[1])}}
+  const a=$('kAgain');if(a)a.onclick=()=>{l.q.forEach(x=>delete ORD[x.q]);draw('kurs/'+(i+1));scrollTo(0,document.querySelector('.kquiz').offsetTop-70)}}}));}
 function cert(){const ok=allDone(),nm=ls('ind-cert-name')||'',d=(K().cert||{}).d;
  if(!ok)return `<div class="wrap klesson"><a class="kback" href="#kurs">← Kurs EKG</a><h1>Świadectwo ukończenia</h1><p>Świadectwo odblokujesz po zaliczeniu wszystkich ${L.length} quizów (min. ${PASS*100}% w każdym).</p><ol class="kprogl">${L.map((l,i)=>`<li><a href="#kurs/${i+1}"><b>${i+1}. ${esc(l.t)}</b>${pill(i)}</a></li>`).join('')}</ol></div>`;
  return `<div class="wrap klesson"><a class="kback" href="#kurs">← Kurs EKG</a><div class="kcform"><label class="kfl">Imię i nazwisko na świadectwie (zostaje tylko na tym urządzeniu)<input id="cNm" maxlength="80" value="${esc(nm)}"></label><button class="pri" type="button" id="cPr">Drukuj lub zapisz jako PDF</button></div>
@@ -323,9 +322,9 @@ function draw(h){const v=$('v-kurs');if(!v||!ctx)return;const sub=(h||'').split(
  else{v.innerHTML=landing();bindLanding()}
  ev('wejscie')}
 function heroHTML(){const n=L.filter((_,i)=>done(i)).length,nx=L.findIndex((_,i)=>!done(i));
- return `<div class="khome"><div><small class="kchip">Kurs EKG z sercem 3D</small><h2>EKG, które rozumiesz, a nie zgadujesz.</h2><p>8 lekcji od papieru i kratek do zawału. Quiz po każdej części, świadectwo na koniec.</p>
+ return `<div class="khome"><div><small class="kchip">Kurs EKG z sercem 3D</small><h2>EKG, które rozumiesz, a nie zgadujesz.</h2><p>8 lekcji od papieru i kratek do zawału. Do tego realistyczne serce 3D, 20 patologii i gra z dziewięcioma poziomami.</p>
  ${n?`<div class="kprog"><span class="sjp"><i style="width:${n/L.length*100}%"></i></span><em>${n} z ${L.length} lekcji</em></div>`:''}
- <div class="row"><a class="pri big" href="#kurs/${nx<0?'swiadectwo':nx+1}">${nx<0?'Twoje świadectwo':n?'Kontynuuj lekcję '+(nx+1):'Zacznij lekcję 1'} →</a><a class="kghost" href="#kurs">O kursie</a></div></div>
+ <div class="row"><a class="pri big" href="kurs-ekg#kurs/${nx<0?'swiadectwo':nx+1}">${nx<0?'Twoje świadectwo':n?'Kontynuuj lekcję '+(nx+1):'Zacznij lekcję 1'} →</a><a class="kghost" href="kurs-ekg">Cały kurs</a></div></div>
  <svg viewBox="0 0 300 120" aria-hidden="true" class="kwave"><path d="M0 70h60l8-8 8 8h14l6 8 10-58 10 74 8-24h30l14-14 14 14h100" fill="none" stroke="#ffd21f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>`}
 return {init:c=>{ctx=c},draw,heroHTML,ev,L,ZR,AKT,_t:()=>({n:L.length,q:L.reduce((a,l)=>a+l.q.length,0)})};
 })();

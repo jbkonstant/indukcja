@@ -1,0 +1,19 @@
+---
+// Cały kurs EKG pod własnym adresem: ten sam dokument co strona główna, z nawigacją kursu.
+// Konto, postęp i style są wspólne, dlatego nic nie jest tu powielone.
+import page from '../app/index.html?raw';
+const nav = `<nav class="nav" aria-label="Sekcje"><a href="#kurs" data-v="kurs">Lekcje</a><a href="#ekg" data-v="ekg" data-ek="serce">Serce 3D</a><a href="#ekg/pat" data-v="ekg" data-ek="pat">Patologie</a><a href="#ekg/gra" data-v="ekg" data-ek="gra">Gra</a></nav>`;
+const change = (s, a, b) => {
+  const out = s.replace(a, () => b);
+  if (out === s) throw new Error('kurs-ekg: nie znaleziono fragmentu ' + a);
+  return out;
+};
+let html = change(page, /<title>[\s\S]*?<\/title>/, `<title>Kurs EKG – lekcje, serce 3D, patologie i gra | Indukcja</title>
+<meta name="description" content="Kurs EKG po polsku: 8 lekcji z quizami, realistyczne serce 3D z warstwami, 20 patologii i gra z dekalogiem opisu zapisu.">
+<link rel="canonical" href="https://indukcjamed.pl/kurs-ekg">
+<script>window.KURS_PAGE=1</script>
+<style>#subjBtn,.morew{display:none!important}</style>`);
+html = change(html, /<nav class="nav" aria-label="Sekcje">[\s\S]*?<\/nav>/, nav);
+html = change(html, '<a class="logo" href="#"', '<a class="logo" href="./"');
+---
+<Fragment set:html={html} />
