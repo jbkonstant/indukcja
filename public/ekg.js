@@ -106,14 +106,17 @@ function drawStatic(c,key,leads=['I','II','III','aVF','V1','V5'],ms=5000){const 
 
 /* Serce 3D, patologie i gra: osobny dokument w ramce, wczytywany dopiero po wejściu do widoku. */
 const NOWE={N:'sin',TACH:'tach',BRAD:'brad',AF:'af',AFL:'fl',AVB1:'av1',W:'wen',M2:'mob',AVB3:'av3',LBBB:'lbbb',RBBB:'rbbb',STA:'ste_a',STI:'ste_i',LVH:'lvh',RVH:'rvh',K:'hk',WPW:'wpw',PVC:'pvc',VT:'vt',VF:'vf'};
-const WER='202612232030';let fr_=null;
+const WER='202612232130';let fr_=null;
 // hash widoku: #ekg, #ekg/pat, #ekg/pat-av1, #ekg/przed, #ekg/os, #ekg/gra
-function show(h){const v=$('v-ekg');if(!v)return;const c='#'+((h||'').split('/')[1]||'serce');
+function show(h){const v=$('v-ekg');if(!v)return;if(fr_)try{fr_.contentWindow.__pause=false}catch(x){}const c='#'+((h||'').split('/')[1]||'serce');
  if(fr_)fr_.contentWindow.location.replace(fr_.src.split('#')[0]+c); // pełny adres: sam #hash liczyłby się względem strony nadrzędnej
  else{v.innerHTML='<div class="wrap" style="padding-top:18px;padding-bottom:30px"><p class="note" role="status" id="ekLoad">Wczytuję serce…</p></div>';fr_=document.createElement('iframe');fr_.title='Serce 3D, patologie i gra';fr_.style.cssText='display:block;width:100%;height:640px;border:0';fr_.onload=()=>{const l=$('ekLoad');if(l)l.remove()};fr_.src='serce-ekg.html?v='+WER+c;v.firstChild.append(fr_)}
  if(window.KURS_PAGE)document.querySelectorAll('.nav a[data-ek]').forEach(a=>c.slice(1).split('-')[0]===a.dataset.ek||a.dataset.ek==='serce'&&/^#(os|przed|wektor)$/.test(c)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
-function hide(){}
+function hide(){if(fr_)try{fr_.contentWindow.__pause=true}catch(x){}}
 // zakładka laboratorium z lekcji -> część hasha
 const lab=(t,p)=>p&&p!=='N'?'pat-'+NOWE[p]:({os:'os',przed:'przed'})[t]||'wektor';
-return {show,hide,drawStatic,PD,lab};
+// w lekcjach kursu: po cichu pobierz serce na zapas (nie przy oszczędzaniu danych ani wolnym łączu)
+let pf=0;function prefetch(){const c=navigator.connection||{};if(pf||fr_||c.saveData||/2g|3g/.test(c.effectiveType||''))return;pf=1;const n=Math.min(screen.width,screen.height)<820||(navigator.deviceMemory||8)<=4?1024:2048;
+ (window.requestIdleCallback||setTimeout)(()=>['serce-ekg.html?v='+WER,'serce-dane.js?v='+WER,'serce-kolor-'+n+'.webp','serce-normal-'+n+'.webp'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)}),{timeout:4000})}
+return {show,hide,drawStatic,PD,lab,prefetch};
 })();

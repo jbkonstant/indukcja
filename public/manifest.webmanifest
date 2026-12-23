@@ -1,0 +1,23 @@
+{
+  "name": "Indukcja – nauka medycyny",
+  "short_name": "Indukcja",
+  "description": "Kurs EKG z sercem 3D, fiszki, lekcje i testy dla studentów medycyny.",
+  "lang": "pl",
+  "start_url": "./?zrodlo=aplikacja",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b5258",
+  "theme_color": "#0b5258",
+  "categories": ["education", "medical"],
+  "icons": [
+    {"src": "img/ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "img/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "img/ikona-192-mask.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "img/ikona-512-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Kurs EKG", "url": "kurs-ekg", "icons": [{"src": "img/ikona-192.png", "sizes": "192x192"}]},
+    {"name": "Fiszki", "url": "./#fiszki", "icons": [{"src": "img/ikona-192.png", "sizes": "192x192"}]}
+  ]
+}

@@ -204,6 +204,7 @@ function figsHTML(i){const f=FL[i]||[],out=[];for(let k=0;k<f.length;k++){const 
  return out.length?`<section class="kpics"><h2 class="kph">👀 Najpierw obrazki</h2><div class="kfigs">${out.join('')}</div></section>`:''}
 const PASS=0.75,PRICES=[999]; // cena w groszach (9,99 zł); liczniki i lista zapisują grosze, np. zapis_999
 let ctx=null,cur=null,RZ=0;
+const KP=window.claude?'':'kurs-ekg'; // na claude.ai nie ma osobnej strony kursu
 const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const price=()=>{let p=ls('ind-cena');if(!PRICES.includes(p)){p=PRICES[Math.random()*PRICES.length|0];ls('ind-cena',p)}return p};
@@ -320,11 +321,11 @@ function draw(h){const v=$('v-kurs');if(!v||!ctx)return;const sub=(h||'').split(
  else if(sub==='prywatnosc')v.innerHTML=prywatnosc();
  else if(sub==='regulamin')v.innerHTML=regulamin();
  else{v.innerHTML=landing();bindLanding()}
- ev('wejscie')}
+ ev('wejscie');if(n>=1&&window.EKG&&EKG.prefetch)EKG.prefetch()}
 function heroHTML(){const n=L.filter((_,i)=>done(i)).length,nx=L.findIndex((_,i)=>!done(i));
  return `<div class="khome"><div><small class="kchip">Kurs EKG z sercem 3D</small><h2>EKG, które rozumiesz, a nie zgadujesz.</h2><p>8 lekcji od papieru i kratek do zawału. Do tego realistyczne serce 3D, 20 patologii i gra z dziewięcioma poziomami.</p>
  ${n?`<div class="kprog"><span class="sjp"><i style="width:${n/L.length*100}%"></i></span><em>${n} z ${L.length} lekcji</em></div>`:''}
- <div class="row"><a class="pri big" href="kurs-ekg#kurs/${nx<0?'swiadectwo':nx+1}">${nx<0?'Twoje świadectwo':n?'Kontynuuj lekcję '+(nx+1):'Zacznij lekcję 1'} →</a><a class="kghost" href="kurs-ekg">Cały kurs</a></div></div>
+ <div class="row"><a class="pri big" href="${KP}#kurs/${nx<0?'swiadectwo':nx+1}">${nx<0?'Twoje świadectwo':n?'Kontynuuj lekcję '+(nx+1):'Zacznij lekcję 1'} →</a><a class="kghost" href="${KP||'#kurs'}">Cały kurs</a></div></div>
  <svg viewBox="0 0 300 120" aria-hidden="true" class="kwave"><path d="M0 70h60l8-8 8 8h14l6 8 10-58 10 74 8-24h30l14-14 14 14h100" fill="none" stroke="#ffd21f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>`}
 return {init:c=>{ctx=c},draw,heroHTML,ev,L,ZR,AKT,_t:()=>({n:L.length,q:L.reduce((a,l)=>a+l.q.length,0)})};
 })();

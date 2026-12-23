@@ -66,7 +66,7 @@ footer{color:var(--mut);font-size:13px;padding:26px 0 34px;max-width:100ch}foote
 </div><section id="panel" aria-label="Panel"></section></div>
 <section id="ecgc"><div class="h"><span id="ecgt">12 odprowadzeń</span><span>25 mm/s · 10 mm/mV</span></div><div id="paper"><canvas id="ecg" role="img" aria-label="Zapis EKG z 12 odprowadzeń na papierze milimetrowym"></canvas></div></section></main>
 <footer>Serce, żebra i obrys tułowia: BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 JP</a>; opracowanie modelu w Blenderze, na tej samej licencji. Tłuszcz nasierdziowy, układ przewodzący i nerwy odtworzono na modelu na podstawie opisów anatomicznych, bo atlas ich nie zawiera; siedem splotów nasierdziowych wg <a href="https://doi.org/10.1002/1097-0185(20000801)259:4%3C353::AID-AR10%3E3.0.CO;2-R">Pauza i wsp. 2000</a>. Zapis EKG pochodzi z modelu matematycznego i służy wyłącznie do nauki.</footer></div>
-<script src="serce-dane.js?v=202612232030"></script>
+<script src="serce-dane.js?v=202612232130"></script>
 <script>
 {
 'use strict';
@@ -271,9 +271,11 @@ function go(yaw,pitch,zoom){if(calm){Object.assign(st,{yaw,pitch,zoom:zoom||st.z
 /* ================= RYSOWANIE ================= */
 const cv={under:$('#under'),gl:$('#gl'),over:$('#over')},cu=cv.under.getContext('2d'),co=cv.over.getContext('2d'),Cn=HEART.cut.n,Cd=HEART.cut.d;
 let draw3=null,hiDirty=true;const EZ=()=>W<500?.55:.64; // na wąskim oknie dalej, żeby zmieściły się elektrody
-const img=[HEART.ck,HEART.cn].map(s=>{const i=new Image();i.src=s;return i});
+// telefon lub mało pamięci: tekstury 1024 px (4× mniej danych i pamięci karty graficznej)
+const TX=(Math.min(screen.width,screen.height)<820||(navigator.deviceMemory||8)<=4)?1024:2048;
+const img=['kolor','normal'].map(n=>{const i=new Image();i.decoding='async';i.src=`serce-${n}-${TX}.webp`;return i});
 function initGL(){
- const g=/[?&]2d\b/.test(location.search)?null:cv.gl.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});if(!g)return false;
+ const g=/[?&]2d\b/.test(location.search)?null:cv.gl.getContext('webgl',{alpha:true,antialias:!MOB,premultipliedAlpha:true,powerPreference:MOB?'low-power':'default'});if(!g)return false;
  const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));return o},p=g.createProgram();
  try{
  g.attachShader(p,sh(g.VERTEX_SHADER,`attribute vec3 a,n,c;attribute vec2 u;attribute vec4 e;uniform mat3 m;uniform vec4 v;varying vec3 N,C,Q,R;varying vec2 U;varying vec4 E;
@@ -394,7 +396,8 @@ function tip(h,x,y){const e=$('#tip'),g=st.tab=='gra'&&G&&G.task&&!G.fb&&(G.task
 
 /* ================= PAPIER EKG ================= */
 function grid(c,w,h,m){c.fillStyle='#fff8f6';c.fillRect(0,0,w,h);for(const [s,col,lw] of[[1,'#f8dcd8',.6],[5,'#eeaaa3',1]]){if(s*m<2)continue;c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(let x=0;x<=w+.1;x+=s*m){c.moveTo(x,0);c.lineTo(x,h)}for(let y=0;y<=h+.1;y+=s*m){c.moveTo(0,y);c.lineTo(w,y)}c.stroke()}}
-const fit=(c,w,h)=>{const r=Math.min(2,devicePixelRatio||1),a=Math.round(w*r),b=Math.round(h*r);if(c.width!=a||c.height!=b){c.width=a;c.height=b}return r};
+const MOB=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820;
+const fit=(c,w,h)=>{const r=Math.min(MOB?1.5:2,devicePixelRatio||1),a=Math.round(w*r),b=Math.round(h*r);if(c.width!=a||c.height!=b){c.width=a;c.height=b}return r};
 const trace=(c,s,x0,yb,m,ta,tb,w0)=>{c.beginPath();const pxms=m/40,d=Math.max(STEP,.8/pxms);for(let t=ta;;t+=d){if(t>tb)t=tb;const x=x0+(t-w0)*pxms,y=yb-at(s,t)*10*m;t==ta?c.moveTo(x,y):c.lineTo(x,y);if(t>=tb)break}c.stroke()};
 // Linia bazowa tak, by cały przebieg mieścił się w wierszu
 const base=s=>{let a=1e9,b=-1e9;for(const v of s){if(v<a)a=v;if(v>b)b=v}return cl((a+b)/2*10,-6,6)};
@@ -586,7 +589,7 @@ let prev=performance.now(),ph='',tick=false;
 function render(full=true){if(full||st.L.cond||st.L.vec){cam();SC=Math.min(W,Hh)*1.45*st.zoom;glowAt(st.t);if(draw3)draw3();overlay()}
  if(!$('#ecgc').hidden)drawE();if(!$('#mon').hidden)drawM();
  const s=phase();if(s!=ph)$('#phase').textContent=ph=s;const k=$('#seek');if(document.activeElement!=k||st.play)k.value=st.t;k.setAttribute('aria-valuetext',(st.t/1000).toFixed(1).replace('.',',')+' s z 9 s')}
-function frame(now){const d=Math.min(100,now-prev);prev=now;
+function frame(now){if(window.__pause){prev=now;requestAnimationFrame(frame);return}const d=Math.min(100,now-prev);prev=now;
  if(st.play){st.t=(st.t+d*st.sp)%LOOP;tick=true}
  if(tw){const f=cl((now-tw.s)/650,0,1),e=f*f*(3-2*f),m=i=>tw.a[i]+(tw.b[i]-tw.a[i])*e;st.yaw=m(0);st.pitch=m(1);st.zoom=m(2);dirty=true;if(f==1)tw=null}
  if(hov&&!ptr.size){const h=pick(...hov);setHot(h);tip(h,...hov);ov.style.cursor=h?'pointer':'';hov=null}
