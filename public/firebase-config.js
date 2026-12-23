@@ -6,5 +6,6 @@ window.INDUKCJA_FIREBASE={
   projectId:"indukcja-2259d",
   storageBucket:"indukcja-2259d.firebasestorage.app",
   messagingSenderId:"927030815850",
-  appId:"1:927030815850:web:1f12a688b7a566bf73ae13"
+  appId:"1:927030815850:web:1f12a688b7a566bf73ae13",
+  googleClientId:"927030815850-n75n31q9o0623omsc2ghedoe9iarumuk.apps.googleusercontent.com"
 };
