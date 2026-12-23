@@ -3,7 +3,6 @@
 window.GRY=(()=>{
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const calm=()=>document.documentElement.classList.contains('rd-calm')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/,/g,'.').replace(/[\s°/]|min|mv|mm|s$/g,'').replace(/^\+/,'');
 const same=(a,b)=>{a=norm(a);b=norm(b);if(a===b)return true;const x=Number(a),y=Number(b);return a!==''&&!isNaN(x)&&x===y};
 
@@ -68,29 +67,34 @@ function bind(i,root){root=root||document;
  root.querySelectorAll('[data-anim=wektor]').forEach(anim)}
 
 /* ---------- animacja: fala, elektroda i kreska na zapisie ---------- */
-const PAN=[['DO elektrody','fala jedzie do plusa → kreska w GÓRĘ',[18,62],[92,40]],['OD elektrody','fala ucieka od plusa → kreska w DÓŁ',[92,40],[18,62]],['OBOK elektrody','najpierw zbliża się (↑), po minięciu oddala (↓)',[84,6],[84,96]]];
-const EL=[112,34];
+/* Model zgodny z teorią dipola: czoło depolaryzacji to dipol (+ z przodu), potencjał w elektrodzie ~ cos(kąta)/odległość².
+   Fala zbliża się → plus, mija elektrodę → szybki zjazd w dół (zapis dwufazowy jak RS), oddala się → minus. */
+const PAN=[['DO elektrody','fala jedzie do plusa → kreska w GÓRĘ, coraz wyżej im bliżej',[14,70],[96,40]],['OD elektrody','fala ucieka od plusa → kreska w DÓŁ',[96,40],[14,70]],['OBOK elektrody','zbliża się → w górę, mija → szybko w dół: zapis dwufazowy',[97,8],[97,112]]];
+const ELS=[[112,34],[112,34],[112,60]],NS=90;
 function animHTML(){return `<div class="kanim" data-anim="wektor"><div class="kanp">${PAN.map((p,k)=>`<figure class="kan"><svg viewBox="0 0 140 200" aria-hidden="true"><rect x="2" y="2" width="136" height="196" rx="14" fill="#f3f8f7" stroke="#cfe3e0"/>
- <circle class="kel" cx="${EL[0]}" cy="${EL[1]}" r="12" fill="#e5484d"/><text x="${EL[0]}" y="${EL[1]+5}" text-anchor="middle" fill="#fff" font-weight="800" font-size="16">+</text>
+ <circle class="kel" cx="${ELS[k][0]}" cy="${ELS[k][1]}" r="12" fill="#e5484d"/><text x="${ELS[k][0]}" y="${ELS[k][1]+5}" text-anchor="middle" fill="#fff" font-weight="800" font-size="16">+</text>
  <line x1="${p[2][0]}" y1="${p[2][1]}" x2="${p[3][0]}" y2="${p[3][1]}" stroke="#d99a00" stroke-width="2" stroke-dasharray="3 4" opacity=".5"/>
- <circle class="kdot" r="8" fill="#ffd21f" stroke="#d99a00" stroke-width="3" cx="${p[2][0]}" cy="${p[2][1]}"/>
- <path d="M10 140h120" stroke="#cfd8d6" stroke-width="1.5"/><polyline class="ktr" fill="none" stroke="#10201f" stroke-width="3" stroke-linejoin="round" points=""/>
- <text x="70" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="#10201f">${p[0]}</text></svg><figcaption class="kcap" aria-live="off">${p[1]}</figcaption></figure>`).join('')}</div>
- <p class="kbig">Kreska idzie w <b>górę</b>, gdy fala jedzie <b>DO</b> plusa. W <b>dół</b>, gdy <b>ucieka</b> od plusa.</p>
- <div class="row"><button type="button" class="sec" data-a="play">⏸ Pauza</button><button type="button" class="sec" data-a="slow">🐢 Wolniej</button><button type="button" class="sec" data-a="again">↺ Od nowa</button></div></div>`}
+ <g class="kdot"><circle r="8" fill="#ffd21f" stroke="#d99a00" stroke-width="3"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#7a5a00">+</text></g>
+ <path d="M10 140h120" stroke="#cfd8d6" stroke-width="1.5"/><polyline class="ktr" fill="none" stroke="#10201f" stroke-width="3" stroke-linejoin="round" points=""/><circle class="kpen" r="3.5" fill="#e5484d"/>
+ <text x="70" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="#10201f">${p[0]}</text></svg><figcaption class="kcap">${p[1]}</figcaption></figure>`).join('')}</div>
+ <p class="kbig">Kreska idzie w <b>górę</b>, gdy fala pobudzenia jedzie <b>DO</b> plusa. W <b>dół</b>, gdy <b>ucieka</b> od plusa.</p>
+ <p class="kn">Na skórze (12 odprowadzeń) fala biegnąca <b>dokładnie prostopadle do osi odprowadzenia</b> daje linię prawie płaską albo mały zapis dwufazowy. <b>Uwaga:</b> ta zasada dotyczy pobudzenia (depolaryzacji). Przy powrocie do spoczynku (repolaryzacji) jest odwrotnie – dlatego załamek T jest dodatni, choć repolaryzacja komór biegnie od nasierdzia do wsierdzia, czyli od elektrody.</p>
+ <div class="row"><button type="button" class="sec" data-a="play">⏸ Pauza</button><button type="button" class="sec" data-a="slow">🐢 Wolniej</button></div></div>`}
 function anim(box){if(box._on)return;box._on=1;const fs=[...box.querySelectorAll('.kan')],D=[4200,8400];let dur=D[0],t0=performance.now(),paused=false,pt=0;
- const sig=(p,k)=>{const [a,b]=[PAN[k][2],PAN[k][3]],v=[b[0]-a[0],b[1]-a[1]],L=Math.hypot(...v),u=[v[0]/L,v[1]/L],q=[EL[0]-p[0],EL[1]-p[1]],d=Math.hypot(...q);return (u[0]*q[0]+u[1]*q[1])/d};
- const draw=f=>{fs.forEach((fig,k)=>{const [a,b]=[PAN[k][2],PAN[k][3]],pts=[],n=Math.max(1,Math.round(f*60));let last=0;
-  for(let j=0;j<=n;j++){const s=j/60,p=[a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s],env=Math.sin(Math.PI*s);last=sig(p,k)*env;pts.push(`${10+s*120},${140-last*30}`)}
-  const p=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];fig.querySelector('.kdot').setAttribute('cx',p[0]);fig.querySelector('.kdot').setAttribute('cy',p[1]);
-  fig.querySelector('.ktr').setAttribute('points',pts.join(' '));const s=sig(p,k);fig.querySelector('.kel').setAttribute('r',12+Math.max(0,s)*5*Math.sin(Math.PI*f));
-  fig.querySelector('.kcap').classList.toggle('up',s>0.15&&f<0.97);fig.querySelector('.kcap').classList.toggle('dn',s<-0.15&&f<0.97)})};
- const loop=now=>{if(!box.isConnected)return;if(!paused){const f=((now-t0)%(dur+1200))/dur;draw(Math.min(1,f))}requestAnimationFrame(loop)};
+ const at=(k,s)=>{const [a,b]=[PAN[k][2],PAN[k][3]];return [a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s]};
+ const raw=(k,s)=>{const [a,b]=[PAN[k][2],PAN[k][3]],v=[b[0]-a[0],b[1]-a[1]],L=Math.hypot(...v),p=at(k,s),EL=ELS[k],r=[EL[0]-p[0],EL[1]-p[1]],d=Math.max(14,Math.hypot(...r)),env=Math.min(1,s/.06,(1-s)/.06);return env*(v[0]*r[0]+v[1]*r[1])/L/(d*d)}; // cos(kąta)/odległość – szeroki front fali słabnie wolniej niż punktowy dipol
+ // ślady liczone raz, znormalizowane, żeby każda kreska miała podobną wysokość
+ const TR=PAN.map((_,k)=>{const y=[];for(let j=0;j<=NS;j++)y.push(raw(k,j/NS));const m=Math.max(...y.map(Math.abs))||1;return y.map(v=>v/m)});
+ const draw=f=>{fs.forEach((fig,k)=>{const n=Math.round(f*NS),pts=[];for(let j=0;j<=n;j++)pts.push(`${10+j/NS*120},${140-TR[k][j]*32}`);
+  const p=at(k,f),y=TR[k][n];fig.querySelector('.kdot').setAttribute('transform',`translate(${p[0]} ${p[1]})`);fig.querySelector('.ktr').setAttribute('points',pts.join(' '));
+  const pen=fig.querySelector('.kpen');pen.setAttribute('cx',10+n/NS*120);pen.setAttribute('cy',140-y*32);
+  fig.querySelector('.kel').setAttribute('r',12+Math.max(0,y)*5);const c=fig.querySelector('.kcap');c.classList.toggle('up',y>0.08);c.classList.toggle('dn',y<-0.08)})};
+ // zawsze w ruchu: pętla bez końca (krótki postój pokazuje cały gotowy zapis)
+ const loop=now=>{if(!box.isConnected)return;if(!paused){const f=((now-t0)%(dur+700))/dur;draw(Math.min(1,f))}requestAnimationFrame(loop)};
  const btn=a=>box.querySelector(`[data-a=${a}]`);
  btn('play').onclick=()=>{paused=!paused;if(paused)pt=performance.now();else t0+=performance.now()-pt;btn('play').textContent=paused?'▶ Odtwórz':'⏸ Pauza'};
- btn('slow').onclick=()=>{const f=((performance.now()-t0)%(dur+1200))/dur;dur=dur===D[0]?D[1]:D[0];t0=performance.now()-f*dur;btn('slow').textContent=dur===D[0]?'🐢 Wolniej':'🐇 Szybciej'};
- btn('again').onclick=()=>{t0=performance.now();if(paused)btn('play').click()};
- if(calm()){draw(1);paused=true;btn('play').textContent='▶ Odtwórz'}requestAnimationFrame(loop)}
+ btn('slow').onclick=()=>{const f=((performance.now()-t0)%(dur+700))/dur;dur=dur===D[0]?D[1]:D[0];t0=performance.now()-f*dur;btn('slow').textContent=dur===D[0]?'🐢 Wolniej':'🐇 Szybciej'};
+ requestAnimationFrame(loop)}
 
 /* ---------- mieszany trening zapisów ---------- */
 const TK=['N','TACH','BRAD','AF','AFL','AVB1','W','M2','AVB3','LBBB','RBBB','STA','STI','LVH','RVH','K','WPW','PVC','VT','VF'];

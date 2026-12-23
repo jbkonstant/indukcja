@@ -12,6 +12,8 @@ const ZR={
  pace:'Glikson M. i wsp. 2021 ESC Guidelines on cardiac pacing and cardiac resynchronization therapy. Eur Heart J 2021;42:3427–3520.',
  erc:'Soar J. i wsp. European Resuscitation Council Guidelines 2021: Adult advanced life support. Resuscitation 2021;161:115–151 (wersja polska: Polska Rada Resuscytacji).',
  szcz:'Gajewski P. (red.) Interna Szczeklika. Medycyna Praktyczna, Kraków – rozdziały o elektrokardiografii i zaburzeniach rytmu (wydanie aktualne).',
+ klab:'Klabunde R.E. Cardiovascular Physiology Concepts – reguły EKG i model dipola (cvphysiology.com, dostęp 23.12.2026).',
+ egm:'Przegląd morfologii elektrogramów jedno- i dwubiegunowych. Pacing and Clinical Electrophysiology (PMC6916598, dostęp 23.12.2026).',
  hamp:'Hampton J., Hampton J. The ECG Made Easy. Elsevier (wydanie aktualne).'
 };
 /* Lekcje: t tytuł, min czas, cel (co umiesz), b treść, lab [zakładka, patologia, opis], z źródła, q quiz.
@@ -21,12 +23,12 @@ const L=[
  warm:{q:'Fala pobudzenia biegnie prosto w stronę dodatniej elektrody. Co narysuje aparat?',o:['Wychylenie w górę','Wychylenie w dół','Płaską linię'],a:0,w:'Elektroda rejestruje kierunek, w którym przesuwa się pobudzenie. Gdy ładunek dodatni zbliża się do jej dodatniego bieguna, kreska idzie w górę. Gdy się oddala – w dół. Na tej jednej zasadzie opiera się cały kurs.'},
  b:`<p>Każda komórka mięśnia sercowego w spoczynku ma ujemne wnętrze. Gdy dociera do niej pobudzenie, ładunki na chwilę się odwracają (<b>depolaryzacja</b>), a potem wracają do stanu wyjściowego (<b>repolaryzacja</b>). Pobudzenie wędruje z komórki do komórki, więc w każdej chwili część serca jest już pobudzona, a część jeszcze nie.</p>
 <p>Granica między tymi częściami zachowuje się jak jedna duża bateria. Jej kierunek i siłę opisuje <b>wektor</b>. Elektroda na skórze nie widzi samych komórek – mierzy tylko, jak ten wektor ustawia się względem niej.</p>
-<div class="kbox"><b>Zasada, którą stosujesz w każdym zapisie</b><ul><li>wektor zwrócony do dodatniego bieguna odprowadzenia → wychylenie w górę,</li><li>wektor zwrócony od niego → wychylenie w dół,</li><li>wektor prostopadły → zapis mały lub dwufazowy.</li></ul></div>
+<div class="kbox"><b>Zasada, którą stosujesz w każdym zapisie</b><ul><li>wektor zwrócony do dodatniego bieguna odprowadzenia → wychylenie w górę,</li><li>wektor zwrócony od niego → wychylenie w dół,</li><li>wektor prostopadły → zapis mały lub dwufazowy.</li></ul><p style="margin:8px 0 0">Ta zasada dotyczy <b>pobudzenia</b> (depolaryzacji). Przy <b>powrocie do spoczynku</b> (repolaryzacji) jest odwrotnie: fala repolaryzacji biegnąca do elektrody daje wychylenie w dół. Załamek T jest zwykle dodatni, bo komory „gasną” w odwrotnej kolejności niż się pobudzają – od nasierdzia do wsierdzia, czyli od elektrody.</p></div>
 <h3>Papier EKG</h3>
 <p>Standardowo papier przesuwa się z prędkością <b>25 mm/s</b>, a cecha napięcia wynosi <b>10 mm na 1 mV</b>. Z tego wynika cała arytmetyka:</p>
 <table class="ktab"><tr><th></th><th>poziomo (czas)</th><th>pionowo (napięcie)</th></tr><tr><td>mała kratka, 1 mm</td><td>0,04 s</td><td>0,1 mV</td></tr><tr><td>duża kratka, 5 mm</td><td>0,20 s</td><td>0,5 mV</td></tr><tr><td>5 dużych kratek</td><td>1 s</td><td>–</td></tr></table>
 <p class="kn">Zanim cokolwiek zmierzysz, sprawdź prostokąt kalibracji na początku zapisu i prędkość przesuwu. Zapis przy 50 mm/s albo przy cesze 5 mm/mV wygląda zupełnie inaczej, choć serce jest to samo.</p>`,
- lab:['serce','N','Zobacz, jak wektor (żółta strzałka) obraca się w trakcie jednego pobudzenia'],z:['aha','hamp','szcz'],
+ lab:['serce','N','Zobacz, jak wektor (żółta strzałka) obraca się w trakcie jednego pobudzenia'],z:['aha','klab','egm','hamp','szcz'],
  q:[{q:'Przy przesuwie 25 mm/s jedna mała kratka odpowiada:',o:['0,04 s','0,02 s','0,10 s','0,20 s'],a:0,w:'25 mm na sekundę oznacza, że 1 mm to 1/25 s, czyli 0,04 s. Duża kratka (5 mm) to 0,20 s.'},
   {q:'Cecha wynosi 10 mm/mV. Załamek R ma 15 mm wysokości. Jaka jest jego amplituda?',o:['1,5 mV','0,15 mV','15 mV','3 mV'],a:0,w:'10 mm odpowiada 1 mV, więc 15 mm to 1,5 mV.'},
   {q:'Wektor pobudzenia ustawia się prostopadle do osi odprowadzenia. Jak wygląda zapis w tym odprowadzeniu?',o:['Mały lub dwufazowy','Bardzo wysoki dodatni','Głęboko ujemny','Zawsze płaska linia bez żadnych załamków'],a:0,w:'Rzut wektora na oś prostopadłą jest bliski zeru. Część pobudzenia zbliża się, część oddala, więc powstaje mały zapis albo dwie fazy o podobnej wielkości.'},
