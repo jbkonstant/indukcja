@@ -146,6 +146,62 @@ const L=[
   {q:'Co rozpoznajesz?',e:'LVH',l:['I','aVL','V1','V2','V5','V6'],o:['Przerost lewej komory','Blok prawej odnogi','Zawał ściany bocznej','Oś odchylona w prawo'],a:0,w:'Głębokie S w V1–V2 i wysokie R w V5–V6 – suma przekracza 35 mm, więc spełnione jest kryterium Sokolowa-Lyona. Obniżenie ST i ujemne T w V5–V6 to typowe „przeciążenie” grubej ściany lewej komory.'},
   {q:'Pacjent z niewydolnością nerek. Co pokazuje zapis?',e:'K',l:['II','V2','V3','V4'],o:['Hiperkaliemię – wysokie, wąskie, namiotowe T','Hipokaliemię – fale U','Zawał ściany przedniej','Zapis prawidłowy'],a:0,w:'Załamki T są wysokie, wąskie i ostro zakończone, a załamki P ledwo widoczne. To obraz hiperkaliemii. Wymaga pilnego leczenia (wapń dożylnie dla ochrony serca, leczenie przesuwające potas do komórek, usunięcie nadmiaru potasu).'}]}
 ];
+/* Rysunki kursu EKG (własne, SVG) */
+const GRID=(w,h,id)=>`<defs><pattern id="s${id}" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#f6caca" stroke-width=".6"/></pattern><pattern id="b${id}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="url(#s${id})"/><path d="M40 0H0V40" fill="none" stroke="#ee9f9f" stroke-width="1.2"/></pattern></defs><rect width="${w}" height="${h}" fill="#fff"/><rect width="${w}" height="${h}" fill="url(#b${id})"/>`;
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o} font-family="system-ui,sans-serif" font-size="13" fill="#10201f">${s}</text>`;
+const FIG={
+papier:`<svg viewBox="0 0 400 200" role="img" aria-label="Papier EKG: mała kratka 1 mm to 0,04 s i 0,1 mV, duża kratka 5 mm to 0,2 s i 0,5 mV">${GRID(400,200,'p')}
+<rect x="40" y="40" width="8" height="8" fill="#ffd21f" stroke="#10201f"/><path d="M40 30h8M52 40v8" stroke="#0b5258" stroke-width="2"/>${T(20,24,'mała: 0,04 s')}${T(56,50,'0,1 mV')}
+<rect x="160" y="80" width="40" height="40" fill="#ffd21f55" stroke="#10201f" stroke-width="2"/><path d="M160 70h40M210 80v40" stroke="#0b5258" stroke-width="2"/>${T(146,64,'duża: 0,2 s')}${T(214,104,'0,5 mV')}
+<path d="M240 160h200" stroke="#0b5258" stroke-width="3"/><path d="M240 150v20M440 150v20" stroke="#0b5258" stroke-width="2"/>${T(250,190,'5 dużych kratek = 1 sekunda',`font-weight="700"`)}</svg>`,
+wektor:`<svg viewBox="0 0 420 170" role="img" aria-label="Fala do elektrody daje wychylenie w górę, od elektrody w dół, prostopadle – dwufazowe">
+${[['do elektrody','M20 120h30l10-70 10 70h40',0],['od elektrody','M20 70h30l10 70 10-70h40',140],['prostopadle','M20 95h30l8-30 8 60 8-30h36',280]].map(([l,d,x])=>`<g transform="translate(${x} 0)"><rect x="4" y="4" width="132" height="162" rx="14" fill="#f3f8f7" stroke="#cfe3e0"/><circle cx="116" cy="28" r="11" fill="#e5484d"/>${T(110,33,'+','fill="#fff" font-weight="800"')}
+<path d="${l==='do elektrody'?'M30 40 L96 30':l==='od elektrody'?'M96 30 L30 40':'M60 18 L60 58'}" stroke="#d99a00" stroke-width="5" marker-end="url(#ar${x})"/><defs><marker id="ar${x}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d99a00"/></marker></defs>
+<path d="${d}" fill="none" stroke="#10201f" stroke-width="2.5" transform="translate(0 10)"/>${T(14,160,l,'font-weight="700"')}</g>`).join('')}</svg>`,
+zalamki:`<svg viewBox="0 0 520 230" role="img" aria-label="Elementy zapisu EKG: załamek P, odstęp PR, zespół QRS, punkt J, odcinek ST, załamek T, odstęp QT">${GRID(520,230,'z')}
+<path d="M10 150h50 q20-34 40 0 h30 l8 14 l16-120 l16 140 l10-34 h40 q34-56 68 0 h60 q10-10 20 0h150" fill="none" stroke="#10201f" stroke-width="3"/>
+<g font-weight="800">${T(72,104,'P','fill="#0b5258" font-size="18"')}${T(152,24,'R','fill="#0b5258" font-size="18"')}${T(130,188,'Q','fill="#0b5258"')}${T(176,190,'S','fill="#0b5258"')}${T(258,84,'T','fill="#0b5258" font-size="18"')}${T(336,134,'U','fill="#7a8a89"')}</g>
+<circle cx="190" cy="150" r="5" fill="#e5484d"/>${T(196,142,'punkt J','fill="#e5484d"')}
+<path d="M60 205h88" stroke="#d99a00" stroke-width="4"/>${T(70,222,'PR 0,12–0,20 s')}
+<path d="M148 196h42" stroke="#e5484d" stroke-width="4"/>${T(140,190,'','')}${T(150,214,'QRS &lt;0,12','font-size="11"')}
+<path d="M190 175h40" stroke="#0b5258" stroke-width="4"/>${T(196,170,'ST','font-weight="700"')}
+<path d="M148 12h158" stroke="#7a5cff" stroke-width="3"/><path d="M148 6v12M306 6v12" stroke="#7a5cff" stroke-width="2"/>${T(330,18,'QT (do końca T)','fill="#7a5cff" font-weight="700"')}</svg>`,
+klatka:`<svg viewBox="0 0 360 300" role="img" aria-label="Rozmieszczenie elektrod przedsercowych V1–V6 na klatce piersiowej">
+<path d="M70 20 q110-30 220 0 q40 120 10 270 h-240 q-30-150 10-270z" fill="#fde8df" stroke="#c98d79" stroke-width="2"/><path d="M180 30v140" stroke="#c98d79" stroke-width="10" stroke-linecap="round"/>
+${[70,100,130,160,190].map((y,i)=>`<path d="M84 ${y+10} q96 ${-14+i*2} 192 0" fill="none" stroke="#e6b6a5" stroke-width="2"/>`).join('')}
+<path d="M240 110 q40 30 30 90 q-60 30-110 0 q-10-60 80-90z" fill="#e5484d33" stroke="#e5484d" stroke-dasharray="4 3"/>
+${[['V1',164,132,'#e5484d'],['V2',196,132,'#d99a00'],['V3',214,152,'#1f7a3a'],['V4',232,170,'#3b6fd8'],['V5',262,170,'#7a5cff'],['V6',290,170,'#555']].map(([n,x,y,c])=>`<circle cx="${x}" cy="${y}" r="11" fill="${c}"/>${T(x-9,y+4,n,'fill="#fff" font-size="10" font-weight="800"')}`).join('')}
+${T(16,236,'V1, V2 – 4. międzyżebrze przy mostku','font-size="12"')}${T(16,254,'V4 – 5. międzyżebrze, linia środkowo-obojczykowa','font-size="12"')}${T(16,272,'V3 pomiędzy; V5, V6 – linie pachowe','font-size="12"')}</svg>`,
+sciany:`<svg viewBox="0 0 380 240" role="img" aria-label="Ściany serca i odprowadzenia: dolna II, III, aVF; przednia V1–V4; boczna I, aVL, V5, V6">
+<path d="M190 30 q120 10 130 110 q-10 80-130 90 q-120-10-130-90 q10-100 130-110z" fill="#f8e1e1" stroke="#b44" stroke-width="2"/>
+<path d="M120 90 q70-50 140 0" fill="none" stroke="#3b6fd8" stroke-width="16" stroke-linecap="round" opacity=".75"/>${T(140,74,'przednia · V1–V4','font-weight="700" fill="#2950a8"')}
+<path d="M290 90 q30 50 0 110" fill="none" stroke="#1f7a3a" stroke-width="16" stroke-linecap="round" opacity=".75"/>${T(250,226,'boczna · I, aVL, V5–V6','font-weight="700" fill="#1f7a3a"')}
+<path d="M110 190 q80 40 160 0" fill="none" stroke="#d99a00" stroke-width="16" stroke-linecap="round" opacity=".8"/>${T(108,170,'dolna · II, III, aVF','font-weight="700" fill="#9a6c00"')}
+${T(14,22,'Tętnice: przednia → gałąź przednia zstępująca,','font-size="11.5"')}${T(14,38,'dolna → zwykle prawa wieńcowa, boczna → okalająca','font-size="11.5"')}</svg>`,
+os:`<svg viewBox="0 0 320 300" role="img" aria-label="Koło osi serca: I 0°, aVL −30°, II 60°, aVF 90°, III 120°, aVR −150°; norma od −30° do +90°">
+<g transform="translate(160 150)"><path d="M0 0 L${120*Math.cos(-Math.PI/6)} ${120*Math.sin(-Math.PI/6)} A120 120 0 0 1 0 120 Z" fill="#1f7a3a22" stroke="none"/>
+<circle r="120" fill="none" stroke="#cfe3e0" stroke-width="2"/>
+${[['I',0],['II',60],['III',120],['aVF',90],['aVL',-30],['aVR',-150]].map(([n,a])=>{const r=a*Math.PI/180,x=Math.cos(r),y=Math.sin(r);return `<path d="M${-x*120} ${-y*120}L${x*120} ${y*120}" stroke="#9fb3ae" stroke-width="1.5"/><circle cx="${x*120}" cy="${y*120}" r="5" fill="#0b5258"/>${T(x*140-12,y*140+5,n+' '+a+'°','font-weight="700" font-size="12"')}`}).join('')}
+<path d="M0 0L${100*Math.cos(Math.PI/3.6)} ${100*Math.sin(Math.PI/3.6)}" stroke="#d99a00" stroke-width="6" marker-end="url(#oa)"/><defs><marker id="oa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d99a00"/></marker></defs></g>
+${T(10,290,'zielone pole = oś prawidłowa (od −30° do +90°)','font-size="12" fill="#1f7a3a" font-weight="700"')}</svg>`,
+schemat:`<svg viewBox="0 0 520 120" role="img" aria-label="Kolejność oceny zapisu: rytm, częstość, oś, PR, QRS, ST i T, QT">
+${['🎵 rytm','⏱️ częstość','🧭 oś','↔️ PR','📏 QRS','📉 ST i T','⌛ QT'].map((s,i)=>`<g transform="translate(${6+i*73} 30)"><rect width="66" height="60" rx="12" fill="${i%2?'#e6f3f1':'#fff6d6'}" stroke="#0b5258"/><text x="33" y="26" text-anchor="middle" font-size="18">${s.split(' ')[0]}</text><text x="33" y="48" text-anchor="middle" font-family="system-ui" font-size="11.5" font-weight="700" fill="#10201f">${s.split(' ').slice(1).join(' ')}</text></g>${i<6?`<path d="M${74+i*73} 60h4" stroke="#0b5258" stroke-width="2"/>`:''}`).join('')}
+${T(6,18,'Zawsze w tej samej kolejności:','font-weight="700"')}</svg>`,
+tachy:`<svg viewBox="0 0 440 190" role="img" aria-label="Tabela tachyarytmii: wąski lub szeroki QRS, miarowy lub niemiarowy">
+${[['','miarowy','niemiarowy'],['wąski QRS','zatokowa, AVNRT, trzepotanie','migotanie przedsionków'],['szeroki QRS','częstoskurcz komorowy','AF z blokiem odnogi lub WPW']].map((r,i)=>r.map((c,j)=>`<rect x="${j?120+(j-1)*160:0}" y="${i*60}" width="${j?158:118}" height="58" rx="10" fill="${i===0||j===0?'#0b5258':i===2?'#fde2e1':'#e6f3f1'}"/><foreignObject x="${(j?120+(j-1)*160:0)+6}" y="${i*60+4}" width="${(j?158:118)-12}" height="50"><div xmlns="http://www.w3.org/1999/xhtml" style="font:700 12.5px system-ui;color:${i===0||j===0?'#fff':'#10201f'};display:flex;align-items:center;height:50px;line-height:1.25">${c}</div></foreignObject>`).join('')).join('')}</svg>`
+};
+
+const S_=(k,c,l)=>({k,c,l});
+const FL=[[FIG.papier,'Papier EKG: kratki to czas (poziomo) i napięcie (pionowo).',FIG.wektor,'Ta sama fala, trzy elektrody: kierunek decyduje o wychyleniu.',S_('N','Prawidłowy zapis – tak wygląda „nic złego”.',['II','aVR','V1','V6'])],
+[FIG.zalamki,'Jedno pobudzenie serca na zapisie.',S_('N','Zapis prawidłowy: PR, QRS i QT w normie.',['II','V2']),S_('AVB1','Wydłużony PR – blok AV I stopnia.',['II'])],
+[FIG.klatka,'Gdzie przykleić V1–V6.',FIG.sciany,'Który zestaw odprowadzeń patrzy na którą ścianę.',S_('STI','Uniesienie ST w II, III, aVF – ściana dolna.',['I','II','III','aVL','aVF'])],
+[FIG.schemat,'Kolejność oceny każdego zapisu.',S_('N','Rytm zatokowy ok. 70/min.',['II']),S_('TACH','Tachykardia zatokowa – P przed każdym QRS, szybko.',['II']),S_('BRAD','Bradykardia zatokowa – P przed każdym QRS, wolno.',['II'])],
+[FIG.os,'Koło osi: gdzie leży każde odprowadzenie kończynowe.',S_('N','Oś prawidłowa: QRS dodatni w I i aVF.',['I','II','aVF']),S_('RVH','Oś w prawo: I ujemny, aVF dodatni.',['I','II','aVF'])],
+[S_('AVB1','I stopień: PR długi, ale stały.',['II']),S_('W','Wenckebach: PR rośnie, aż jedno P wypada.',['II']),S_('M2','Mobitz II: PR stały, nagle P bez QRS.',['II']),S_('AVB3','III stopień: P i QRS niezależne.',['II']),S_('LBBB','Blok lewej odnogi: szeroki QRS, V1 ujemny, V6 dodatni.',['V1','V6']),S_('RBBB','Blok prawej odnogi: rsR′ w V1.',['V1','V6']),S_('WPW','WPW: krótki PR i fala delta.',['II','V5'])],
+[FIG.tachy,'Szybki rytm? Najpierw szerokość QRS i miarowość.',S_('AF','Migotanie przedsionków.',['II','V1']),S_('AFL','Trzepotanie przedsionków.',['II']),S_('PVC','Pobudzenie przedwczesne komorowe.',['II']),S_('VT','Częstoskurcz komorowy.',['II']),S_('VF','Migotanie komór.',['II'])],
+[FIG.sciany,'Ściany serca i ich odprowadzenia.',S_('STA','Zawał ściany przedniej: ST w górę w V1–V4.',['V1','V2','V3','V4']),S_('STI','Zawał ściany dolnej.',['II','III','aVF','aVL']),S_('LVH','Przerost lewej komory.',['V1','V5']),S_('K','Hiperkaliemia: wysokie, wąskie T.',['II','V3'])]];
+function figsHTML(i){const f=FL[i]||[],out=[];for(let k=0;k<f.length;k++){const x=f[k];if(typeof x==='string'&&x.startsWith('<svg')){out.push(`<figure class="kfig">${x}<figcaption>${esc(f[k+1])}</figcaption></figure>`);k++}else if(x&&x.k)out.push(`<figure class="kfig"><canvas data-ekg="${x.k}" data-l="${x.l.join(',')}" data-ms="4000" aria-label="${esc(x.c)}"></canvas><figcaption>${esc(x.c)}</figcaption></figure>`)}
+ return out.length?`<section class="kpics"><h2 class="kph">👀 Najpierw obrazki</h2><div class="kfigs">${out.join('')}</div></section>`:''}
 const PASS=0.75,PRICES=[39,59,79];
 let ctx=null,cur=null,RZ=0;
 const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -208,6 +264,7 @@ function lesson(i){const l=L[i],r=K().l[i];
  <div class="klh"><small>Lekcja ${i+1} z ${L.length} · ${l.min} min</small><h1>${esc(l.t)}</h1><p class="kmeta">Aktualizacja: ${AKT} · Recenzja: <a href="#kurs/recenzja">w przygotowaniu</a></p>
  <div class="kgoal"><b>Po tej lekcji:</b> ${l.cel.join('; ')}.</div></div>
  ${l.warm?`<div class="kwarm">${qHTML(l.warm,0,'kw')}</div>`:''}
+ ${figsHTML(i)}
  <article class="kbody">${l.b}</article>
  <a class="klab" href="#ekg" data-lab="${i}"><span>▶</span><div><b>Sprawdź w modelu 3D</b><small>${esc(l.lab[2])}</small></div></a>
  <section class="kquiz"><h2>Quiz do lekcji ${i+1}</h2><p class="note">Zaliczenie od ${PASS*100}% poprawnych. Po każdej odpowiedzi zobaczysz wyjaśnienie.${r?` Najlepszy wynik: ${Math.round(r.q*100)}%.`:''}</p>

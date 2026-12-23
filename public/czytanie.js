@@ -1,0 +1,84 @@
+/* Wygodne czytanie: ustawienia dla osób z dysleksją i ADHD, obrazki przy nagłówkach, linijka, czytanie na głos, tryb skupienia. */
+(()=>{
+const K='ind-czyt',D={font:'std',size:1,wide:0,bg:'std',ruler:0,calm:0,focus:0,pics:1,rate:1};
+let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){S=Object.assign({},D)}
+const H=document.documentElement;
+function apply(){H.dataset.rdFont=S.font;H.dataset.rdSize=S.size;H.dataset.rdBg=S.bg;
+ for(const k of ['wide','ruler','calm','focus','pics'])H.classList.toggle('rd-'+k,!!S[k]);
+ try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+ ruler.style.display=S.ruler?'block':'none';document.querySelectorAll('.rd-chunked').forEach(unchunk);if(S.focus)scan()}
+/* ---------- obrazki: piktogram dobrany do treści nagłówka lub fiszki ---------- */
+const PIC=[[/serc|ekg|wieńc|zawał|arytm|migotan|tętn|kardio/,'🫀'],[/płuc|oddech|wentyl|intubac|krtań|tchawic|astm|pneumo|duszn|tlen/,'🫁'],
+ [/mózg|głow|neuro|świadom|śpiącz|padacz|drgawk|udar|czaszk/,'🧠'],[/depres|mani|schizo|psychoz|lęk|nastr|emocj|osobowo|urojen|halucyn|myślen|pamięć|spostrzeg|uwag/,'💭'],
+ [/samobój|zgon|śmierć|zwłok|tanatolog|sekcj|stężen|plam/,'⚰️'],[/alkohol|etanol|upojen/,'🍺'],[/trucizn|toksy|zatruc|narkot|opioid|kokain|amfetamin|tlenek węgla/,'☠️'],
+ [/lek|farmak|dawk|opioid|benzodiaz|antybiot|chemioterap|cytostat|przeciwdepres|neurolept/,'💊'],[/znieczul|anest|sedac|propofol|wziewn|zwiotcz|intubac/,'😴'],
+ [/wkłucie|iniekc|wlew|płyn|infuz|kroplów|przetocz/,'💉'],[/krew|krwaw|krwotok|krzepn|hemoglob|anemi|niedokrwist/,'🩸'],[/kość|złaman|szkielet|kręgosł/,'🦴'],
+ [/dna|genet|ojcost|gen\b|mutac|dziedzicz/,'🧬'],[/nowotw|rak|guz|onkolog|przerzut|chłoniak|białacz/,'🎗️'],[/radioter|napromien|promieniow|dawka gy/,'☢️'],
+ [/postrzał|broń|pocisk|strzał/,'🎯'],[/ran|otarc|siniec|obrażen|uraz|cięt|kłut/,'🩹'],[/uduszen|powieszen|zadzierzg|dławien/,'🪢'],[/utonię|wod|nurk/,'💧'],
+ [/pożar|oparzen|termicz|spalen/,'🔥'],[/hipoterm|wychłodz|zimn|odmroż/,'❄️'],[/prąd|elektr|piorun/,'⚡'],[/noworod|dzieck|dziec|pediatr|ciąż|poród|płod/,'👶'],
+ [/prawo|kodeks|karn|sąd|biegł|opini|orzecz|ustaw/,'⚖️'],[/ucho|słuch|błona bęben|ucha/,'👂'],[/nos|zatok|węch/,'👃'],[/gardł|migdał|jama ustna|ślinian|głośn/,'👄'],
+ [/oko|źrenic|wzrok/,'👁️'],[/gorączk|temperatur|termoreg/,'🌡️'],[/ból|analgez/,'🤕'],[/wstrząs|resuscyt|nzk|zatrzym|defibryl|rko/,'🚑'],
+ [/nerk|mocz|diurez/,'🫘'],[/wątrob|żółtacz/,'🟤'],[/żołąd|jelit|wymiot|aspirac/,'🍽️'],[/bakteri|zakaż|sepsa|infekc/,'🦠'],
+ [/badani|diagnost|ocena|skala|kryteri|rozpozn/,'🔍'],[/mikrosk|histolog|komórk/,'🔬'],[/czas|godzin|minut|okres|kiedy/,'⏱️'],
+ [/monitor|pomiar|ciśnien|saturac|kapnograf/,'📈'],[/powikł|ryzyk|niebezpiecz|przeciwwskaz|ostrzeż/,'⚠️'],[/wywiad|rozmow|pacjent/,'🗣️']];
+const pic=t=>{t=(t||'').toLowerCase();for(const [r,e] of PIC)if(r.test(t))return e;return ''};
+function decorate(root){
+ root.querySelectorAll('.para>h3:not([data-pic]),.kbody h3:not([data-pic]),.lkey>h2:not([data-pic]),.dbody h4:not([data-pic])').forEach(h=>{h.dataset.pic=1;const e=h.closest('.lkey')?'⭐':pic(h.textContent);if(e)h.insertAdjacentHTML('afterbegin',`<span class="rdpic" aria-hidden="true">${e}</span>`)});
+ for(const id of ['fArt','bArt']){const a=document.getElementById(id);if(a&&!a.children.length){const e=pic(((document.getElementById('fQ')||{}).textContent||'')+' '+((document.getElementById('fSec')||{}).textContent||''));if(e)a.innerHTML=`<span class="rdbig" aria-hidden="true">${e}</span>`}}
+ root.querySelectorAll('article.reading:not([data-tts]),.kbody:not([data-tts])').forEach(a=>{a.dataset.tts=1;a.insertAdjacentHTML('afterbegin',`<div class="rdbar"><button type="button" class="rdtts" aria-label="Czytaj ten tekst na głos">🔊 Czytaj na głos</button><button type="button" class="rdfoc" aria-pressed="${!!S.focus}">🎯 Po kawałku</button></div>`)});
+ const kh=document.getElementById('kHome');if(kh&&!document.getElementById('rdHint'))kh.insertAdjacentHTML('afterend',`<div class="rdhint" id="rdHint"><span style="font-size:26px" aria-hidden="true">📖</span><div><b>Dysleksja, ADHD, zmęczone oczy?</b><br><small>Czytelna czcionka, większe odstępy, tekst po kawałku, czytanie na głos.</small></div><button type="button" class="pri" onclick="CZYT.panel()">Ustaw czytanie</button></div>`);
+ if(S.focus)scan()}
+/* ---------- tryb skupienia: tekst po jednym fragmencie ---------- */
+function scan(){document.querySelectorAll('article.reading:not(.rd-chunked),.kbody:not(.rd-chunked)').forEach(chunk)}
+function chunk(a){const parts=[...a.children].filter(x=>!x.classList.contains('rdbar')&&x.tagName!=='H2');if(parts.length<3)return;
+ const g=[];let c=[];for(const x of parts){if((x.matches('section.para,h3')&&c.length)||c.length>=3){g.push(c);c=[]}c.push(x)}if(c.length)g.push(c);if(g.length<2)return;
+ a.classList.add('rd-chunked');let i=0;const nav=document.createElement('div');nav.className='rdnav';a.appendChild(nav);
+ const show=()=>{g.forEach((grp,j)=>grp.forEach(x=>x.classList.toggle('rd-hid',j!==i)));nav.innerHTML=`<span class="rdprog"><i style="width:${(i+1)/g.length*100}%"></i></span><small>Fragment ${i+1} z ${g.length}</small><div class="row">${i?'<button type="button" class="sec" data-rd="-1">← Wstecz</button>':''}${i<g.length-1?'<button type="button" class="pri" data-rd="1">Dalej →</button>':'<span class="rddone">Koniec tekstu ✓</span>'}</div>`;
+  nav.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{i+=+b.dataset.rd;show();a.scrollIntoView({block:'start',behavior:S.calm?'auto':'smooth'})})};
+ a._rdShow=show;show()}
+function unchunk(a){a.classList.remove('rd-chunked');a.querySelectorAll('.rd-hid').forEach(x=>x.classList.remove('rd-hid'));const n=a.querySelector('.rdnav');if(n)n.remove()}
+/* ---------- czytanie na głos (mowa wbudowana w przeglądarkę) ---------- */
+let speaking=null;
+function say(a,btn){const ss=window.speechSynthesis;if(!ss){alert('Ta przeglądarka nie umie czytać na głos.');return}
+ if(speaking===a){ss.cancel();speaking=null;btn.textContent='🔊 Czytaj na głos';return}ss.cancel();
+ const vis=[...a.querySelectorAll('h2,h3,h4,p,li,td,th,.kn,.kbox')].filter(x=>!x.closest('.rd-hid,.rdbar,.rdnav,details:not([open]),button')&&x.offsetParent!==null);
+ const txt=vis.map(x=>x.textContent.trim()).filter(Boolean),v=ss.getVoices().find(v=>/^pl/i.test(v.lang));
+ document.querySelectorAll('.rdtts').forEach(b=>b.textContent='🔊 Czytaj na głos');speaking=a;btn.textContent='⏹ Zatrzymaj';
+ txt.forEach((t,k)=>{const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';if(v)u.voice=v;u.rate=S.rate;
+  const el=vis[k];u.onstart=()=>{document.querySelectorAll('.rd-now').forEach(x=>x.classList.remove('rd-now'));el.classList.add('rd-now')};
+  if(k===txt.length-1)u.onend=()=>{el.classList.remove('rd-now');speaking=null;btn.textContent='🔊 Czytaj na głos'};ss.speak(u)})}
+document.addEventListener('click',e=>{const t=e.target.closest('.rdtts');if(t){say(t.closest('[data-tts]'),t);return}
+ const f=e.target.closest('.rdfoc');if(f){S.focus=S.focus?0:1;apply();document.querySelectorAll('.rdfoc').forEach(b=>b.setAttribute('aria-pressed',!!S.focus))}});
+addEventListener('hashchange',()=>{if(window.speechSynthesis)speechSynthesis.cancel();speaking=null});
+/* ---------- linijka do czytania ---------- */
+const ruler=document.createElement('div');ruler.className='rdruler';ruler.setAttribute('aria-hidden','true');
+addEventListener('pointermove',e=>{if(S.ruler)ruler.style.top=(e.clientY-22)+'px'},{passive:true});
+addEventListener('pointerdown',e=>{if(S.ruler)ruler.style.top=(e.clientY-22)+'px'},{passive:true});
+/* ---------- panel ustawień ---------- */
+const opt=(k,v,l)=>`<button type="button" class="rdopt" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k])===String(v)}">${l}</button>`;
+const tog=(k,l,d)=>`<label class="rdtog"><input type="checkbox" data-t="${k}" ${S[k]?'checked':''}><span><b>${l}</b><small>${d}</small></span></label>`;
+function panel(){const mb=document.getElementById('mBody');
+ mb.innerHTML=`<div class="mhead"><div><small>Dla osób z dysleksją, ADHD i każdego, kto czyta zmęczony</small><h2 id="mTitle">Wygodne czytanie</h2></div></div>
+ <div class="rdset"><h3>Czcionka</h3><div class="row">${opt('font','std','Standardowa')}${opt('font','atk','<span style="font-family:Atk">Atkinson – bardzo czytelna</span>')}${opt('font','od','<span style="font-family:OpenDys">OpenDyslexic</span>')}</div>
+ <h3>Wielkość tekstu</h3><div class="row">${opt('size',1,'A')}${opt('size',2,'<span style="font-size:1.15em">A</span>')}${opt('size',3,'<span style="font-size:1.3em">A</span>')}${opt('size',4,'<span style="font-size:1.45em">A</span>')}</div>
+ <h3>Tło</h3><div class="row">${opt('bg','std','Białe')}${opt('bg','cream','<span style="background:#fbf3dc;padding:2px 8px;border-radius:6px">Kremowe</span>')}${opt('bg','blue','<span style="background:#e6f0fb;padding:2px 8px;border-radius:6px">Błękitne</span>')}</div>
+ <h3>Pomoc w czytaniu</h3>
+ ${tog('wide','Większe odstępy','więcej miejsca między literami, słowami i wierszami')}
+ ${tog('pics','Obrazki przy tekście','piktogram przy każdym nagłówku i fiszce')}
+ ${tog('focus','Tekst po kawałku','lekcja w krótkich fragmentach z przyciskiem „Dalej” – łatwiej się skupić')}
+ ${tog('ruler','Linijka do czytania','jasny pasek prowadzi wzrok za kursorem lub palcem')}
+ ${tog('calm','Spokojny ekran','bez animacji i migających efektów')}
+ <h3>Czytanie na głos</h3><div class="row">${opt('rate',0.8,'Wolno')}${opt('rate',1,'Normalnie')}${opt('rate',1.2,'Szybciej')}</div>
+ <p class="note">Przycisk 🔊 jest nad każdą lekcją. Ustawienia zapisują się na tym urządzeniu.</p>
+ <div class="row"><button type="button" class="sec" id="rdReset">Przywróć domyślne</button><button type="button" class="pri" id="rdOk">Gotowe</button></div></div>`;
+ document.getElementById('modal').classList.remove('hide');document.body.style.overflow='hidden';
+ mb.querySelectorAll('.rdopt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;apply();mb.querySelectorAll(`.rdopt[data-k="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ mb.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{S[c.dataset.t]=c.checked?1:0;apply()});
+ document.getElementById('rdReset').onclick=()=>{S=Object.assign({},D);apply();panel()};
+ document.getElementById('rdOk').onclick=()=>{document.getElementById('modal').classList.add('hide');document.body.style.overflow=''}}
+function boot(){document.body.appendChild(ruler);const a=document.getElementById('acct');
+ if(a&&!document.getElementById('rdBtn')){a.insertAdjacentHTML('beforebegin','<button type="button" id="rdBtn" class="rdbtn" aria-label="Wygodne czytanie: czcionka, odstępy, obrazki, czytanie na głos" title="Wygodne czytanie">Aa</button>');document.getElementById('rdBtn').onclick=panel}
+ apply();decorate(document);let q=0;new MutationObserver(()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;decorate(document)})}}).observe(document.querySelector('main')||document.body,{childList:true,subtree:true})}
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot):boot();
+window.CZYT={panel,pic};
+})();
