@@ -236,11 +236,11 @@ window.GAME={
    if(P.length<2)return;const d=a=>a.map((p,i)=>{if(!i)return `M${p}`;const p0=a[i-2]||a[i-1],p1=a[i-1],p3=a[i+1]||p;
     return `C${p1[0]+(p[0]-p0[0])/6},${p1[1]+(p[1]-p0[1])/6} ${p[0]-(p3[0]-p1[0])/6},${p[1]-(p3[1]-p1[1])/6} ${p}`}).join('');
    let sv=el.querySelector(':scope>svg.groad');if(!sv){sv=document.createElementNS(NS,'svg');sv.setAttribute('class','groad');sv.setAttribute('aria-hidden','true');el.prepend(sv)}
-   sv.setAttribute('width',R.width);sv.setAttribute('height',R.height);const w=mob?16:20,all=d(P),rest=cur>=0?d(P.slice(cur)):'';
-   const done=cur>=0?d(P.slice(0,cur+1)):all,dash=mob?'2 9':'2 11';
-   // stonowana droga w kolorach Indukcji: przebyta – morska z żółtą linią, dalsza – jasna z białą
-   sv.innerHTML=`<path d="${all}" stroke="#0b4f53" stroke-opacity=".08" stroke-width="${w+8}"/><path d="${all}" stroke="#eef3f2" stroke-width="${w}"/><path d="${all}" stroke="#fff" stroke-width="3" stroke-dasharray="${dash}" stroke-linecap="round"/>`+
-    (cur!==0?`<path d="${done}" stroke="#0e5b5f" stroke-width="${w}"/><path d="${done}" stroke="#ffd21f" stroke-width="3" stroke-dasharray="${dash}"/>`:'');
+   sv.setAttribute('width',R.width);sv.setAttribute('height',R.height);const all=d(P),rest=cur>=0?d(P.slice(cur)):'';
+   const done=cur>=0?d(P.slice(0,cur+1)):all,w2=mob?12:14;
+   // linia infuzyjna: przezroczysty dren, w przebytej części płynie lek (kropelki)
+   sv.innerHTML=`<path d="${all}" stroke="#0b4f53" stroke-opacity=".26" stroke-width="${w2+3}"/><path d="${all}" stroke="#f6faf9" stroke-width="${w2}"/><path d="${all}" stroke="#fff" stroke-width="2.5" stroke-opacity=".9" transform="translate(-2,-2)"/>`+
+    (cur!==0?`<path d="${done}" stroke="#7fd1c8" stroke-width="${w2-5}"/><path class="gdrip" d="${done}" stroke="#0e5b5f" stroke-width="${w2-8}" stroke-dasharray="2 16" stroke-linecap="round"/>`:'');
    sv.querySelectorAll('path').forEach(p=>{p.setAttribute('fill','none');p.hasAttribute('stroke-linecap')||p.setAttribute('stroke-linecap','round')})})}
  const run=()=>document.querySelectorAll('.gpath').forEach(snake);let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(run,60)};
  new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType==1&&(n.matches('.gpath')||n.querySelector&&n.querySelector('.gpath')))))later()}).observe(document.documentElement,{childList:true,subtree:true});
