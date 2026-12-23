@@ -239,7 +239,7 @@ window.GAME={
    sv.setAttribute('width',R.width);sv.setAttribute('height',R.height);const all=d(P),rest=cur>=0?d(P.slice(cur)):'';
    const done=cur>=0?d(P.slice(0,cur+1)):all,w2=mob?12:14;
    // linia infuzyjna: przezroczysty dren, w przebytej części płynie lek (kropelki)
-   sv.innerHTML=`<path d="${all}" stroke="#0b4f53" stroke-opacity=".26" stroke-width="${w2+3}"/><path d="${all}" stroke="#f6faf9" stroke-width="${w2}"/><path d="${all}" stroke="#fff" stroke-width="2.5" stroke-opacity=".9" transform="translate(-2,-2)"/>`+
+   sv.innerHTML=`<path d="${all}" stroke="#0b4f53" stroke-opacity=".26" stroke-width="${w2+3}"/><path d="${all}" stroke="#f6faf9" stroke-width="${w2}"/>`+
     (cur!==0?`<path d="${done}" stroke="#7fd1c8" stroke-width="${w2-5}"/><path class="gdrip" d="${done}" stroke="#0e5b5f" stroke-width="${w2-8}" stroke-dasharray="2 16" stroke-linecap="round"/>`:'');
    sv.querySelectorAll('path').forEach(p=>{p.setAttribute('fill','none');p.hasAttribute('stroke-linecap')||p.setAttribute('stroke-linecap','round')})})}
  const run=()=>document.querySelectorAll('.gpath').forEach(snake);let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(run,60)};
