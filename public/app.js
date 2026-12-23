@@ -106,7 +106,7 @@ function steps(s){const p=st.path[s]||{},x=secStat(s);const read=!!p.read,cards=
 const nextModule=()=>PATH.find(s=>!steps(s).done)||PATH[0];
 function goStep(s,k){if(k===3)testMode='fiszki';
  if(k===1){openLesson(s);return}
- st.focus=s;st.secs=[s];save();
+ st.focus=s;st.secs=[s];seenPart=null;save();
  if(k===2){if(st.cMode!=='due'){st.cMode='due'}location.hash='fiszki'}
  else{location.hash='test';setTimeout(()=>{$('qN').value=String(QN);startQuiz()},0)}
 }
@@ -196,7 +196,13 @@ $('selNone').onclick=()=>{st.secs=['\u0000none'];st.focus=null;save();drawChips(
 
 /* ---------- fiszki (krok 2) ---------- */
 let cur=null,flipped=false,recent=[],weak=false;
+/* krok 2 w małych partiach (ok. 10 kart), żeby duży moduł się nie dłużył */
+function parts(m){const cs=all().filter(c=>c.s===m),n=Math.max(1,Math.ceil(cs.length/10)),z=Math.ceil(cs.length/n);return Array.from({length:n},(_,i)=>cs.slice(i*z,(i+1)*z))}
+const bmode=()=>!weak&&st.cMode==='due'&&st.focus&&st.secs&&st.secs.length===1&&st.secs[0]===st.focus;
+const curPart=B=>B.findIndex(b=>b.some(c=>!known(P(c))));
+let seenPart=null;
 function pick(){
+ if(bmode()){const B=parts(st.focus),i=curPart(B);if(i>=0){const nr=c=>!recent.includes(c.k),f=B[i].filter(c=>!known(P(c))),g=f.filter(nr),from=g.length?g:f;return from[Math.random()*from.length|0]}}
  const cs=active(),now=Date.now(),nr=c=>!recent.includes(c.k);let pool;
  if(weak)pool=cs.filter(c=>{const p=P(c);return !p||p.b<4});
  else if(st.cMode==='new')pool=cs.filter(c=>!P(c));
@@ -212,9 +218,15 @@ function pick(){
 function drawFocus(){
  const s=st.focus,box=$('focus');if(!s||!st.secs||st.secs.length!==1||st.secs[0]!==s){box.classList.add('hide');return}
  const k=steps(s),i=PATH.indexOf(s);box.classList.remove('hide');
- box.innerHTML=`<div><small>Moduł ${i+1} · krok 2 z 3</small><b>${esc(s)}: „Wiem” ${k.x.seen} z ${k.x.n}</b><div class="pb"><i style="width:${k.x.seen/k.x.n*100}%;background:var(--y)"></i></div></div><button class="${k.cards?'pri':'sec'}" data-s="${esc(s)}" data-k="3">${k.cards?'Wszystkie poznane – przejdź do testu →':'Przejdź do testu'}</button>`;
+ const B=parts(s),pi=curPart(B),pt=B.length>1?` · partia ${pi<0?B.length:pi+1} z ${B.length}`:'',dots=B.length>1?`<span class="cpdots">${B.map((b,j)=>`<i class="${b.every(c=>known(P(c)))?'on':j===pi?'now':''}"></i>`).join('')}</span>`:'';
+ box.innerHTML=`<div><small>Moduł ${i+1} · krok 2 z 3${pt}</small>${dots}<b>${esc(s)}: „Wiem” ${k.x.seen} z ${k.x.n}</b><div class="pb"><i style="width:${k.x.seen/k.x.n*100}%;background:var(--y)"></i></div></div><button class="${k.cards?'pri':'sec'}" data-s="${esc(s)}" data-k="3">${k.cards?'Wszystkie poznane – przejdź do testu →':'Przejdź do testu'}</button>`;
 }
 function showCard(){
+ const bx=document.getElementById('cPart');if(bx)bx.remove();
+ if(bmode()){const B=parts(st.focus),i=curPart(B),k=i<0?B.length:i;if(seenPart==null||seenPart>k)seenPart=k;
+  if(k>seenPart&&B.length>1){const m=st.focus;drawFocus();$('cardWrap').classList.add('hide');$('rate').classList.add('hide');$('cEmpty').classList.add('hide');$('fX').classList.add('hide');
+   $('cEmpty').insertAdjacentHTML('afterend',`<div class="empty cpart" id="cPart"><div class="cpbig">🎉</div><h2>Partia ${seenPart+1} z ${B.length} zaliczona!</h2><p>${k<B.length?`Zostało ${B.length-k} ${(r=>r===1?'partia':r%10>=2&&r%10<=4&&(r%100<12||r%100>14)?'partie':'partii')(B.length-k)} po ok. ${B[k].length} kart. Możesz zrobić krótką przerwę – postęp jest zapisany.`:'Wszystkie fiszki z modułu poznane. Czas na test!'}</p><div class="row">${k<B.length?`<button class="pri" id="cNext">Następna partia →</button><button class="sec" id="cBreak">☕ Przerwa</button>`:`<button class="pri" data-s="${esc(m)}" data-k="3">Przejdź do testu →</button>`}</div></div>`);
+   try{GAME.SFX.win()}catch(e){}const n=$('cNext');if(n)n.onclick=()=>{seenPart=k;showCard()};const z=$('cBreak');if(z)z.onclick=()=>{seenPart=k;location.hash='nauka'};return}}
  cur=pick();flipped=false;$('fc').classList.remove('on');drawFocus();
  const cs=active(),now=Date.now();
  $('cLeft').textContent=`do powtórki ${cs.filter(c=>{const p=P(c);return p&&p.d<=now}).length} · nowe ${cs.filter(c=>!P(c)).length}`;

@@ -52,16 +52,28 @@ const pick=()=>{const L=voices();return L.find(v=>v.name===S.voice)||L[0]};
 function utt(t){const u=new SpeechSynthesisUtterance(t),v=pick();u.lang='pl-PL';if(v)u.voice=v;u.rate=S.rate*.95;u.pitch=1;return u}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{const v=document.getElementById('rdVoice');if(v&&!v.options.length)panel()};
 function say(a,btn){const ss=window.speechSynthesis;if(!ss){alert('Ta przeglądarka nie umie czytać na głos.');return}
- if(speaking===a){ss.cancel();speaking=null;btn.textContent='🔊 Czytaj na głos';return}ss.cancel();
+ if(speaking===a){ss.cancel();speaking=null;word(null);document.querySelectorAll('.rd-now').forEach(x=>x.classList.remove('rd-now'));btn.textContent='🔊 Czytaj na głos';return}ss.cancel();
  const vis=[...a.querySelectorAll('h2,h3,h4,p,li,td,th,.kn,.kbox')].filter(x=>!x.closest('.rd-hid,.rdbar,.rdnav,details:not([open]),button')&&x.offsetParent!==null);
  const txt=vis.map(x=>x.textContent.trim()).filter(Boolean);
  document.querySelectorAll('.rdtts').forEach(b=>b.textContent='🔊 Czytaj na głos');speaking=a;btn.textContent='⏹ Zatrzymaj';
  txt.forEach((t,k)=>{const u=utt(t);
-  const el=vis[k];u.onstart=()=>{document.querySelectorAll('.rd-now').forEach(x=>x.classList.remove('rd-now'));el.classList.add('rd-now')};
-  if(k===txt.length-1)u.onend=()=>{el.classList.remove('rd-now');speaking=null;btn.textContent='🔊 Czytaj na głos'};ss.speak(u)})}
+  const el=vis[k];u.onstart=()=>{document.querySelectorAll('.rd-now').forEach(x=>x.classList.remove('rd-now'));el.classList.add('rd-now');word(null);mark(el);
+   const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20)el.scrollIntoView({block:'center',behavior:S.calm?'auto':'smooth'})};
+  u.onboundary=e=>{if(e.name&&e.name!=='word')return;word(el,t,e.charIndex,e.charLength)};
+  if(k===txt.length-1)u.onend=()=>{el.classList.remove('rd-now');word(null);speaking=null;btn.textContent='🔊 Czytaj na głos'};ss.speak(u)})}
+// śledzenie słowa: zaznaczenie bieżącego słowa (CSS Custom Highlight – bez zmian w treści strony)
+const HL=window.CSS&&CSS.highlights&&window.Highlight;
+const mk=document.createElement('div');mk.className='rdmark';mk.setAttribute('aria-hidden','true');mk.innerHTML='<i></i><i></i><i></i>';
+function mark(el,r){if(!el){mk.remove();return}if(!mk.isConnected)document.body.appendChild(mk);r=r||el.getClientRects()[0]||el.getBoundingClientRect();
+ const box=(el.closest('[data-tts]')||el).getBoundingClientRect();mk.style.top=(r.top+scrollY+r.height/2-11)+'px';mk.style.left=Math.max(4,box.left+scrollX-34)+'px'}
+function word(el,t,i,n){mark(el);if(!HL)return;if(!el){CSS.highlights.delete('rdword');return}
+ const full=el.textContent,off=full.indexOf(t)+i;if(!n){const m=t.slice(i).match(/^[^\s.,;:!?()„”"]+/);n=m?m[0].length:0}if(!n)return;
+ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let pos=0,sN,sO,eN,eO,x;
+ while((x=w.nextNode())){const L=x.data.length;if(sN==null&&off<pos+L){sN=x;sO=off-pos}if(sN!=null&&off+n<=pos+L){eN=x;eO=off+n-pos;break}pos+=L}
+ if(!sN||!eN)return;const r=new Range();r.setStart(sN,sO);r.setEnd(eN,eO);CSS.highlights.set('rdword',new Highlight(r));mark(el,r.getClientRects()[0]);H.classList.add('rd-words')}
 document.addEventListener('click',e=>{const t=e.target.closest('.rdtts');if(t){say(t.closest('[data-tts]'),t);return}
  const f=e.target.closest('.rdfoc');if(f){S.focus=S.focus?0:1;apply();document.querySelectorAll('.rdfoc').forEach(b=>b.setAttribute('aria-pressed',!!S.focus))}});
-addEventListener('hashchange',()=>{if(window.speechSynthesis)speechSynthesis.cancel();speaking=null});
+addEventListener('hashchange',()=>{if(window.speechSynthesis)speechSynthesis.cancel();speaking=null;word(null)});
 /* ---------- linijka do czytania ---------- */
 const ruler=document.createElement('div');ruler.className='rdruler';ruler.setAttribute('aria-hidden','true');
 addEventListener('pointermove',e=>{if(S.ruler)ruler.style.top=(e.clientY-22)+'px'},{passive:true});
