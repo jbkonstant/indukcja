@@ -202,7 +202,7 @@ const FL=[[FIG.papier,'Papier EKG: kratki to czas (poziomo) i napięcie (pionowo
 [FIG.sciany,'Ściany serca i ich odprowadzenia.',S_('STA','Zawał ściany przedniej: ST w górę w V1–V4.',['V1','V2','V3','V4']),S_('STI','Zawał ściany dolnej.',['II','III','aVF','aVL']),S_('LVH','Przerost lewej komory.',['V1','V5']),S_('K','Hiperkaliemia: wysokie, wąskie T.',['II','V3'])]];
 function figsHTML(i){const f=FL[i]||[],out=[];for(let k=0;k<f.length;k++){const x=f[k];if(typeof x==='string'&&x.startsWith('<svg')){out.push(`<figure class="kfig">${x}<figcaption>${esc(f[k+1])}</figcaption></figure>`);k++}else if(x&&x.k)out.push(`<figure class="kfig"><canvas data-ekg="${x.k}" data-l="${x.l.join(',')}" data-ms="4000" aria-label="${esc(x.c)}"></canvas><figcaption>${esc(x.c)}</figcaption></figure>`)}
  return out.length?`<section class="kpics"><h2 class="kph">👀 Najpierw obrazki</h2><div class="kfigs">${out.join('')}</div></section>`:''}
-const PASS=0.75,PRICES=[39,59,79];
+const PASS=0.75,PRICES=[999]; // cena w groszach (9,99 zł); liczniki i lista zapisują grosze, np. zapis_999
 let ctx=null,cur=null,RZ=0;
 const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
@@ -242,7 +242,7 @@ function landing(){const p=price(),n=L.filter((_,i)=>done(i)).length,nx=L.findIn
  <section><h2>Co umiesz po kursie</h2><ul class="kcan">${['ocenisz każdy zapis w stałej kolejności: rytm, częstość, oś, odstępy, ST i T','policzysz częstość i zmierzysz PR, QRS i QTc','wyznaczysz oś z trzech odprowadzeń','rozpoznasz bloki AV, bloki odnóg i WPW','odróżnisz migotanie i trzepotanie przedsionków, częstoskurcz i migotanie komór','wskażesz ścianę zawału i tętnicę, rozpoznasz przerost i hiperkaliemię'].map(x=>`<li>${x}</li>`).join('')}</ul></section>
  <section><h2>Program</h2><ol class="kprogl">${L.map((l,i)=>`<li><a href="#kurs/${i+1}"><b>${i+1}. ${esc(l.t)}</b><small>${l.min} min · quiz ${l.q.length} pytań</small>${pill(i)}</a></li>`).join('')}
   <li><a href="#kurs/swiadectwo"><b>Świadectwo ukończenia</b><small>po zaliczeniu wszystkich quizów (min. ${PASS*100}%)</small>${allDone()?'<span class="kok">gotowe ✓</span>':''}</a></li></ol></section>
- <section class="kprice"><div><small>Cena testowa</small><b>${p} zł</b><span>jednorazowo, dostęp na rok</span></div>
+ <section class="kprice"><div><small>Cena</small><b>${(p/100).toFixed(2).replace('.',',')} zł</b><span>jednorazowo, dostęp na rok</span></div>
   <div><p>Teraz trwa test: cały kurs jest otwarty za darmo. Pełna wersja dostanie rozszerzone przypadki z prawdziwymi zapisami, comiesięczne nowe EKG i powtórki przed LEK. Zapisz się, a dostaniesz ją jako pierwszy, w cenie dla pierwszych osób.</p>
   <form id="kJoin" class="kjoin" novalidate><label class="sr" for="kMail">E-mail</label><input id="kMail" type="email" autocomplete="email" placeholder="twoj@email.pl" required maxlength="190">
   <button class="pri" type="submit">Chcę dostęp</button>
