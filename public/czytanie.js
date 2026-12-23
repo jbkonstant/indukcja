@@ -51,23 +51,29 @@ function voices(){const ss=window.speechSynthesis;if(!ss)return [];
 const pick=()=>{const L=voices();return L.find(v=>v.name===S.voice)||L[0]};
 function utt(t){const u=new SpeechSynthesisUtterance(t),v=pick();u.lang='pl-PL';if(v)u.voice=v;u.rate=S.rate*.95;u.pitch=1;return u}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{const v=document.getElementById('rdVoice');if(v&&!v.options.length)panel()};
+let cps=13,gotB=false,tm=null;// znaki na sekundę – dopasowuje się do głosu; gotB: głos sam podaje słowa
 function say(a,btn){const ss=window.speechSynthesis;if(!ss){alert('Ta przeglądarka nie umie czytać na głos.');return}
- if(speaking===a){ss.cancel();speaking=null;word(null);document.querySelectorAll('.rd-now').forEach(x=>x.classList.remove('rd-now'));btn.textContent='🔊 Czytaj na głos';return}ss.cancel();
- const vis=[...a.querySelectorAll('h2,h3,h4,p,li,td,th,.kn,.kbox')].filter(x=>!x.closest('.rd-hid,.rdbar,.rdnav,details:not([open]),button')&&x.offsetParent!==null);
- const txt=vis.map(x=>x.textContent.trim()).filter(Boolean);
+ const stop=()=>{clearInterval(tm);word(null);document.querySelectorAll('.rd-now').forEach(x=>x.classList.remove('rd-now'))};
+ if(speaking===a){ss.cancel();speaking=null;stop();btn.textContent='🔊 Czytaj na głos';return}ss.cancel();stop();
+ const vis=[...a.querySelectorAll('h2,h3,h4,p,li,td,th,.kn,.kbox')].filter(x=>!x.closest('.rd-hid,.rdbar,.rdnav,details:not([open]),button')&&x.offsetParent!==null&&x.textContent.trim());
  document.querySelectorAll('.rdtts').forEach(b=>b.textContent='🔊 Czytaj na głos');speaking=a;btn.textContent='⏹ Zatrzymaj';
- txt.forEach((t,k)=>{const u=utt(t);
-  const el=vis[k];u.onstart=()=>{document.querySelectorAll('.rd-now').forEach(x=>x.classList.remove('rd-now'));el.classList.add('rd-now');word(null);mark(el);
-   const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20)el.scrollIntoView({block:'center',behavior:S.calm?'auto':'smooth'})};
-  u.onboundary=e=>{if(e.name&&e.name!=='word')return;word(el,t,e.charIndex,e.charLength)};
-  if(k===txt.length-1)u.onend=()=>{el.classList.remove('rd-now');word(null);speaking=null;btn.textContent='🔊 Czytaj na głos'};ss.speak(u)})}
+ // zdanie po zdaniu: krótsze wypowiedzi, a słowo da się śledzić nawet gdy głos nie podaje pozycji
+ const Q=[];vis.forEach(el=>{const f=el.textContent,re=/[^.!?…]+[.!?…]*\s*/g;let m;while((m=re.exec(f))){if(m[0].trim())Q.push([el,m.index,m[0]])}});
+ Q.forEach(([el,base,t],k)=>{const u=utt(t),W=[...t.matchAll(/[^\s.,;:!?()„”"–-]+/g)];let t0=0,bs=false;
+  u.onstart=()=>{if(!el.classList.contains('rd-now')){document.querySelectorAll('.rd-now').forEach(x=>x.classList.remove('rd-now'));el.classList.add('rd-now');
+    const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20)el.scrollIntoView({block:'center',behavior:S.calm?'auto':'smooth'})}
+   t0=performance.now();clearInterval(tm);if(W[0])word(el,base+W[0].index,W[0][0].length);else mark(el);
+   if(!gotB)tm=setInterval(()=>{if(bs)return;const c=(performance.now()-t0)/1000*cps;let w=W[0];for(const x of W){if(x.index<=c)w=x;else break}if(w)word(el,base+w.index,w[0].length)},90)};
+  u.onboundary=e=>{if(e.name&&e.name!=='word')return;bs=gotB=true;clearInterval(tm);word(el,base+e.charIndex,e.charLength)};
+  u.onend=()=>{clearInterval(tm);const d=(performance.now()-t0)/1000;if(!bs&&d>.8&&t.length>20)cps=cps*.6+t.length/d*.4;
+   if(k===Q.length-1){stop();speaking=null;btn.textContent='🔊 Czytaj na głos'}};ss.speak(u)})}
 // śledzenie słowa: zaznaczenie bieżącego słowa (CSS Custom Highlight – bez zmian w treści strony)
 const HL=window.CSS&&CSS.highlights&&window.Highlight;
 const mk=document.createElement('div');mk.className='rdmark';mk.setAttribute('aria-hidden','true');mk.innerHTML='<i></i><i></i><i></i>';
 function mark(el,r){if(!el){mk.remove();return}if(!mk.isConnected)document.body.appendChild(mk);r=r||el.getClientRects()[0]||el.getBoundingClientRect();
  const box=(el.closest('[data-tts]')||el).getBoundingClientRect();mk.style.top=(r.top+scrollY+r.height/2-11)+'px';mk.style.left=Math.max(4,box.left+scrollX-34)+'px'}
-function word(el,t,i,n){mark(el);if(!HL)return;if(!el){CSS.highlights.delete('rdword');return}
- const full=el.textContent,off=full.indexOf(t)+i;if(!n){const m=t.slice(i).match(/^[^\s.,;:!?()„”"]+/);n=m?m[0].length:0}if(!n)return;
+function word(el,off,n){mark(el);if(!HL)return;if(!el){CSS.highlights.delete('rdword');return}
+ if(!n){const m=el.textContent.slice(off).match(/^[^\s.,;:!?()„”"]+/);n=m?m[0].length:0}if(!n)return;
  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let pos=0,sN,sO,eN,eO,x;
  while((x=w.nextNode())){const L=x.data.length;if(sN==null&&off<pos+L){sN=x;sO=off-pos}if(sN!=null&&off+n<=pos+L){eN=x;eO=off+n-pos;break}pos+=L}
  if(!sN||!eN)return;const r=new Range();r.setStart(sN,sO);r.setEnd(eN,eO);CSS.highlights.set('rdword',new Highlight(r));mark(el,r.getClientRects()[0]);H.classList.add('rd-words')}
