@@ -67,33 +67,32 @@ function bind(i,root){root=root||document;
  root.querySelectorAll('[data-anim=wektor]').forEach(anim)}
 
 /* ---------- animacja: fala, elektroda i kreska na zapisie ---------- */
-/* Model zgodny z teorią dipola: czoło depolaryzacji to dipol (+ z przodu), potencjał w elektrodzie ~ cos(kąta)/odległość².
-   Fala zbliża się → plus, mija elektrodę → szybki zjazd w dół (zapis dwufazowy jak RS), oddala się → minus. */
-const PAN=[['DO elektrody','fala jedzie do plusa → kreska w GÓRĘ, coraz wyżej im bliżej',[14,70],[96,40]],['OD elektrody','fala ucieka od plusa → kreska w DÓŁ',[96,40],[14,70]],['OBOK elektrody','zbliża się → w górę, mija → szybko w dół: zapis dwufazowy',[97,8],[97,112]]];
-const ELS=[[112,34],[112,34],[112,60]],NS=90;
-function animHTML(){return `<div class="kanim" data-anim="wektor"><div class="kanp">${PAN.map((p,k)=>`<figure class="kan"><svg viewBox="0 0 140 200" aria-hidden="true"><rect x="2" y="2" width="136" height="196" rx="14" fill="#f3f8f7" stroke="#cfe3e0"/>
- <circle class="kel" cx="${ELS[k][0]}" cy="${ELS[k][1]}" r="12" fill="#e5484d"/><text x="${ELS[k][0]}" y="${ELS[k][1]+5}" text-anchor="middle" fill="#fff" font-weight="800" font-size="16">+</text>
- <line x1="${p[2][0]}" y1="${p[2][1]}" x2="${p[3][0]}" y2="${p[3][1]}" stroke="#d99a00" stroke-width="2" stroke-dasharray="3 4" opacity=".5"/>
- <g class="kdot"><circle r="8" fill="#ffd21f" stroke="#d99a00" stroke-width="3"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#7a5a00">+</text></g>
- <path d="M10 140h120" stroke="#cfd8d6" stroke-width="1.5"/><polyline class="ktr" fill="none" stroke="#10201f" stroke-width="3" stroke-linejoin="round" points=""/><circle class="kpen" r="3.5" fill="#e5484d"/>
- <text x="70" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="#10201f">${p[0]}</text></svg><figcaption class="kcap">${p[1]}</figcaption></figure>`).join('')}</div>
- <p class="kbig">Kreska idzie w <b>górę</b>, gdy fala pobudzenia jedzie <b>DO</b> plusa. W <b>dół</b>, gdy <b>ucieka</b> od plusa.</p>
- <p class="kn">Na skórze (12 odprowadzeń) fala biegnąca <b>dokładnie prostopadle do osi odprowadzenia</b> daje linię prawie płaską albo mały zapis dwufazowy. <b>Uwaga:</b> ta zasada dotyczy pobudzenia (depolaryzacji). Przy powrocie do spoczynku (repolaryzacji) jest odwrotnie – dlatego załamek T jest dodatni, choć repolaryzacja komór biegnie od nasierdzia do wsierdzia, czyli od elektrody.</p>
+/* Wersja podręcznikowa: fala do plusa → wychylenie w górę, od plusa → w dół, prostopadle → małe w górę i w dół (dwufazowe). */
+const PAN=[['DO plusa','fala jedzie do plusa → kreska w GÓRĘ',[16,96],[96,36],[112,24],s=>Math.sin(Math.PI*s)],
+ ['OD plusa','fala ucieka od plusa → kreska w DÓŁ',[96,36],[16,96],[112,24],s=>-Math.sin(Math.PI*s)],
+ ['PROSTOPADLE','najpierw trochę w górę, potem trochę w dół',[86,10],[86,110],[118,60],s=>0.45*Math.sin(2*Math.PI*s)]];
+const NS=90;
+function animHTML(){return `<div class="kanim" data-anim="wektor"><div class="kanp">${PAN.map((p,k)=>`<figure class="kan"><svg viewBox="0 0 140 200" aria-hidden="true"><defs><marker id="ka${k}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d99a00"/></marker></defs>
+ <rect x="2" y="2" width="136" height="196" rx="14" fill="#f3f8f7" stroke="#cfe3e0"/>
+ <line x1="${p[2][0]}" y1="${p[2][1]}" x2="${p[3][0]}" y2="${p[3][1]}" stroke="#d99a00" stroke-width="2.5" stroke-dasharray="4 4" opacity=".6" marker-end="url(#ka${k})"/>
+ <circle class="kel" cx="${p[4][0]}" cy="${p[4][1]}" r="12" fill="#e5484d"/><text x="${p[4][0]}" y="${p[4][1]+5}" text-anchor="middle" fill="#fff" font-weight="800" font-size="16">+</text>
+ <circle class="kdot" r="8" fill="#ffd21f" stroke="#d99a00" stroke-width="3" cx="${p[2][0]}" cy="${p[2][1]}"/>
+ <path d="M10 138h120" stroke="#cfd8d6" stroke-width="1.5"/><polyline class="ktr" fill="none" stroke="#10201f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points=""/>
+ <text x="70" y="192" text-anchor="middle" font-size="14" font-weight="800" fill="#10201f">${p[0]}</text></svg><figcaption class="kcap">${p[1]}</figcaption></figure>`).join('')}</div>
+ <p class="kbig">Fala <b>DO</b> plusa → kreska w <b>górę</b>. Fala <b>OD</b> plusa → kreska w <b>dół</b>. Fala <b>prostopadle</b> → trochę w górę i trochę w dół.</p>
  <div class="row"><button type="button" class="sec" data-a="play">⏸ Pauza</button><button type="button" class="sec" data-a="slow">🐢 Wolniej</button></div></div>`}
-function anim(box){if(box._on)return;box._on=1;const fs=[...box.querySelectorAll('.kan')],D=[4200,8400];let dur=D[0],t0=performance.now(),paused=false,pt=0;
- const at=(k,s)=>{const [a,b]=[PAN[k][2],PAN[k][3]];return [a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s]};
- const raw=(k,s)=>{const [a,b]=[PAN[k][2],PAN[k][3]],v=[b[0]-a[0],b[1]-a[1]],L=Math.hypot(...v),p=at(k,s),EL=ELS[k],r=[EL[0]-p[0],EL[1]-p[1]],d=Math.max(14,Math.hypot(...r)),env=Math.min(1,s/.06,(1-s)/.06);return env*(v[0]*r[0]+v[1]*r[1])/L/(d*d)}; // cos(kąta)/odległość – szeroki front fali słabnie wolniej niż punktowy dipol
- // ślady liczone raz, znormalizowane, żeby każda kreska miała podobną wysokość
- const TR=PAN.map((_,k)=>{const y=[];for(let j=0;j<=NS;j++)y.push(raw(k,j/NS));const m=Math.max(...y.map(Math.abs))||1;return y.map(v=>v/m)});
- const draw=f=>{fs.forEach((fig,k)=>{const n=Math.round(f*NS),pts=[];for(let j=0;j<=n;j++)pts.push(`${10+j/NS*120},${140-TR[k][j]*32}`);
-  const p=at(k,f),y=TR[k][n];fig.querySelector('.kdot').setAttribute('transform',`translate(${p[0]} ${p[1]})`);fig.querySelector('.ktr').setAttribute('points',pts.join(' '));
-  const pen=fig.querySelector('.kpen');pen.setAttribute('cx',10+n/NS*120);pen.setAttribute('cy',140-y*32);
-  fig.querySelector('.kel').setAttribute('r',12+Math.max(0,y)*5);const c=fig.querySelector('.kcap');c.classList.toggle('up',y>0.08);c.classList.toggle('dn',y<-0.08)})};
- // zawsze w ruchu: pętla bez końca (krótki postój pokazuje cały gotowy zapis)
- const loop=now=>{if(!box.isConnected)return;if(!paused){const f=((now-t0)%(dur+700))/dur;draw(Math.min(1,f))}requestAnimationFrame(loop)};
+function anim(box){if(box._on)return;box._on=1;const fs=[...box.querySelectorAll('.kan')],D=[3600,7200];let dur=D[0],t0=performance.now(),paused=false,pt=0;
+ const draw=f=>{fs.forEach((fig,k)=>{const P=PAN[k],n=Math.round(f*NS),pts=[];
+  // kreska: płasko – wychylenie w czasie, gdy fala biegnie – płasko
+  for(let j=0;j<=n;j++){const s=j/NS;pts.push(`${10+s*120},${138-P[5](s)*32}`)}
+  const x=P[2][0]+(P[3][0]-P[2][0])*f,y=P[2][1]+(P[3][1]-P[2][1])*f,v=P[5](f);
+  fig.querySelector('.kdot').setAttribute('cx',x);fig.querySelector('.kdot').setAttribute('cy',y);fig.querySelector('.ktr').setAttribute('points',pts.join(' '));
+  fig.querySelector('.kel').setAttribute('r',12+Math.max(0,v)*5);const c=fig.querySelector('.kcap');c.classList.toggle('up',v>0.1&&f<1);c.classList.toggle('dn',v<-0.1&&f<1)})};
+ // zawsze w ruchu; krótki postój na końcu pokazuje cały zapis
+ const loop=now=>{if(!box.isConnected)return;if(!paused){const f=((now-t0)%(dur+900))/dur;draw(Math.min(1,f))}requestAnimationFrame(loop)};
  const btn=a=>box.querySelector(`[data-a=${a}]`);
  btn('play').onclick=()=>{paused=!paused;if(paused)pt=performance.now();else t0+=performance.now()-pt;btn('play').textContent=paused?'▶ Odtwórz':'⏸ Pauza'};
- btn('slow').onclick=()=>{const f=((performance.now()-t0)%(dur+700))/dur;dur=dur===D[0]?D[1]:D[0];t0=performance.now()-f*dur;btn('slow').textContent=dur===D[0]?'🐢 Wolniej':'🐇 Szybciej'};
+ btn('slow').onclick=()=>{const f=((performance.now()-t0)%(dur+900))/dur;dur=dur===D[0]?D[1]:D[0];t0=performance.now()-f*dur;btn('slow').textContent=dur===D[0]?'🐢 Wolniej':'🐇 Szybciej'};
  requestAnimationFrame(loop)}
 
 /* ---------- mieszany trening zapisów ---------- */
