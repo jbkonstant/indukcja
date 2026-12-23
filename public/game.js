@@ -221,7 +221,7 @@ window.GAME={
 /* ---------- ścieżka-wąż: każdy przedmiot ma własny kształt (z ziarna) ---------- */
 (function(){
  const hs=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
- const NS='http://www.w3.org/2000/svg',COL=['#ffd21f','#7fd1c8','#ff9b8a','#9cc2ff','#b8e07a'];
+ const NS='http://www.w3.org/2000/svg';
  function snake(el){if(!el.offsetParent)return;const sd=hs(el.dataset.seed||'x'),r=n=>((sd>>>n)%1000)/1000;
   const f=.55+r(0)*.6,ph=r(10)*6.28,b=r(20)*.4,f2=1.7+r(5);el.classList.add('snk');
   const mob=innerWidth<=560,W=el.clientWidth,A=mob?32:Math.min(120,W*.18);
@@ -236,12 +236,12 @@ window.GAME={
    if(P.length<2)return;const d=a=>a.map((p,i)=>{if(!i)return `M${p}`;const p0=a[i-2]||a[i-1],p1=a[i-1],p3=a[i+1]||p;
     return `C${p1[0]+(p[0]-p0[0])/6},${p1[1]+(p[1]-p0[1])/6} ${p[0]-(p3[0]-p1[0])/6},${p[1]-(p3[1]-p1[1])/6} ${p}`}).join('');
    let sv=el.querySelector(':scope>svg.groad');if(!sv){sv=document.createElementNS(NS,'svg');sv.setAttribute('class','groad');sv.setAttribute('aria-hidden','true');el.prepend(sv)}
-   sv.setAttribute('width',R.width);sv.setAttribute('height',R.height);const w=mob?30:40,all=d(P),rest=cur>=0?d(P.slice(cur)):'';
-   const t=Math.round(w*.62),rot=sd%5;
-   sv.innerHTML=`<path d="${all}" stroke="#0b4f53" stroke-opacity=".16" stroke-width="${w+6}"/><path d="${all}" stroke="#fff" stroke-width="${w}"/>`+
-    COL.map((c,i)=>`<path d="${all}" stroke="${COL[(i+rot)%5]}" stroke-width="${w-6}" stroke-dasharray="${t-3} ${t*4+3}" stroke-dashoffset="${-i*t}"/>`).join('')+
-    (rest?`<path d="${rest}" stroke="#e9efed" stroke-opacity=".82" stroke-width="${w-4}"/>`:'');
-   sv.querySelectorAll('path').forEach(p=>{p.setAttribute('fill','none');p.setAttribute('stroke-linecap','butt')})})}
+   sv.setAttribute('width',R.width);sv.setAttribute('height',R.height);const w=mob?16:20,all=d(P),rest=cur>=0?d(P.slice(cur)):'';
+   const done=cur>=0?d(P.slice(0,cur+1)):all,dash=mob?'2 9':'2 11';
+   // stonowana droga w kolorach Indukcji: przebyta – morska z żółtą linią, dalsza – jasna z białą
+   sv.innerHTML=`<path d="${all}" stroke="#0b4f53" stroke-opacity=".08" stroke-width="${w+8}"/><path d="${all}" stroke="#eef3f2" stroke-width="${w}"/><path d="${all}" stroke="#fff" stroke-width="3" stroke-dasharray="${dash}" stroke-linecap="round"/>`+
+    (cur!==0?`<path d="${done}" stroke="#0e5b5f" stroke-width="${w}"/><path d="${done}" stroke="#ffd21f" stroke-width="3" stroke-dasharray="${dash}"/>`:'');
+   sv.querySelectorAll('path').forEach(p=>{p.setAttribute('fill','none');p.hasAttribute('stroke-linecap')||p.setAttribute('stroke-linecap','round')})})}
  const run=()=>document.querySelectorAll('.gpath').forEach(snake);let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(run,60)};
  new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType==1&&(n.matches('.gpath')||n.querySelector&&n.querySelector('.gpath')))))later()}).observe(document.documentElement,{childList:true,subtree:true});
  addEventListener('resize',later);addEventListener('hashchange',later);document.fonts&&document.fonts.ready.then(later);later();
