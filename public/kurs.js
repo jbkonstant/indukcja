@@ -150,7 +150,7 @@ const L=[
 const GRID=(w,h,id)=>`<defs><pattern id="s${id}" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#f6caca" stroke-width=".6"/></pattern><pattern id="b${id}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="url(#s${id})"/><path d="M40 0H0V40" fill="none" stroke="#ee9f9f" stroke-width="1.2"/></pattern></defs><rect width="${w}" height="${h}" fill="#fff"/><rect width="${w}" height="${h}" fill="url(#b${id})"/>`;
 const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o} font-family="system-ui,sans-serif" font-size="13" fill="#10201f">${s}</text>`;
 const FIG={
-papier:`<svg viewBox="0 0 400 200" role="img" aria-label="Papier EKG: mała kratka 1 mm to 0,04 s i 0,1 mV, duża kratka 5 mm to 0,2 s i 0,5 mV">${GRID(400,200,'p')}
+papier:`<svg viewBox="0 0 480 200" role="img" aria-label="Papier EKG: mała kratka 1 mm to 0,04 s i 0,1 mV, duża kratka 5 mm to 0,2 s i 0,5 mV">${GRID(480,200,'p')}
 <rect x="40" y="40" width="8" height="8" fill="#ffd21f" stroke="#10201f"/><path d="M40 30h8M52 40v8" stroke="#0b5258" stroke-width="2"/>${T(20,24,'mała: 0,04 s')}${T(56,50,'0,1 mV')}
 <rect x="160" y="80" width="40" height="40" fill="#ffd21f55" stroke="#10201f" stroke-width="2"/><path d="M160 70h40M210 80v40" stroke="#0b5258" stroke-width="2"/>${T(146,64,'duża: 0,2 s')}${T(214,104,'0,5 mV')}
 <path d="M240 160h200" stroke="#0b5258" stroke-width="3"/><path d="M240 150v20M440 150v20" stroke="#0b5258" stroke-width="2"/>${T(250,190,'5 dużych kratek = 1 sekunda',`font-weight="700"`)}</svg>`,
