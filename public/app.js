@@ -10,11 +10,12 @@ const SUBJ={
   PATH:PSY.PATH,LESSONS:PSY.LESSONS,NUMX:PSY.NUMX,WINTRO:PSY.WINTRO,GLOSS:PSY.GLOSS,TERMS:PSY.TERMS,CASES:PSY.CASES,FIGS:PSY.FIGS,forCard:PSY.forCard},
  onko:{id:'onko',name:'Onkologia',sub:'radioterapia, chemioterapia i nowotwory narządowe',deck:'onko.json',icon:'ribbon',hero:'Onkologia, która porządkuje wiedzę.',collage:['beam','ivbag','helix','ribbon','cells','target'],src:'notatek „Onkologia – notatki”',
   PATH:ONKO.PATH,LESSONS:ONKO.LESSONS,NUMX:ONKO.NUMX,WINTRO:ONKO.WINTRO,GLOSS:ONKO.GLOSS,TERMS:ONKO.TERMS,CASES:ONKO.CASES,FIGS:ONKO.FIGS,forCard:ONKO.forCard},
- laryng:{id:'laryng',name:'Laryngologia',sub:'ucho, nos, gardło, krtań i ślinianki',deck:'laryng.json',icon:'l_ear',hero:'Laryngologia, która trafia do ucha.',collage:['l_ear','l_fork','l_nose','l_tonsil','l_larynx','l_saliva'],src:'notatek „Laryngologia – notatki”',
-  PATH:LARYNG.PATH,LESSONS:LARYNG.LESSONS,NUMX:LARYNG.NUMX,WINTRO:LARYNG.WINTRO,GLOSS:LARYNG.GLOSS,TERMS:LARYNG.TERMS,CASES:LARYNG.CASES,FIGS:LARYNG.FIGS,forCard:LARYNG.forCard},
- sadowa:{id:'sadowa',name:'Medycyna sądowa',sub:'tanatologia, traumatologia, toksykologia i genetyka',deck:'sadowa.json',icon:'s_magnify',hero:'Medycyna sądowa, która czyta ślady.',collage:['s_clock','s_magnify','s_target','s_dna','s_glass','s_gavel'],src:'skryptów „Medycyna sądowa” (9 części)',
-  PATH:SADOWA.PATH,LESSONS:SADOWA.LESSONS,NUMX:SADOWA.NUMX,WINTRO:SADOWA.WINTRO,GLOSS:SADOWA.GLOSS,TERMS:SADOWA.TERMS,CASES:SADOWA.CASES,FIGS:SADOWA.FIGS,forCard:SADOWA.forCard}
+ ...(window.LARYNG?{laryng:{id:'laryng',name:'Laryngologia',sub:'ucho, nos, gardło, krtań i ślinianki',deck:'laryng.json',icon:'l_ear',hero:'Laryngologia, która trafia do ucha.',collage:['l_ear','l_fork','l_nose','l_tonsil','l_larynx','l_saliva'],src:'notatek „Laryngologia – notatki”',
+  PATH:LARYNG.PATH,LESSONS:LARYNG.LESSONS,NUMX:LARYNG.NUMX,WINTRO:LARYNG.WINTRO,GLOSS:LARYNG.GLOSS,TERMS:LARYNG.TERMS,CASES:LARYNG.CASES,FIGS:LARYNG.FIGS,forCard:LARYNG.forCard}}:{}),
+ ...(window.SADOWA?{sadowa:{id:'sadowa',name:'Medycyna sądowa',sub:'tanatologia, traumatologia, toksykologia i genetyka',deck:'sadowa.json',icon:'s_magnify',hero:'Medycyna sądowa, która czyta ślady.',collage:['s_clock','s_magnify','s_target','s_dna','s_glass','s_gavel'],src:'skryptów „Medycyna sądowa” (9 części)',
+  PATH:SADOWA.PATH,LESSONS:SADOWA.LESSONS,NUMX:SADOWA.NUMX,WINTRO:SADOWA.WINTRO,GLOSS:SADOWA.GLOSS,TERMS:SADOWA.TERMS,CASES:SADOWA.CASES,FIGS:SADOWA.FIGS,forCard:SADOWA.forCard}}:{})
 };
+if(window.TRESCI&&!TRESCI.pelna)for(const k in SUBJ)if(!TRESCI.publiczne.includes(k))delete SUBJ[k];
 let S=SUBJ.anest,PATH=S.PATH,LESSONS=S.LESSONS,NUMX=S.NUMX,WINTRO=S.WINTRO,GLOSS=S.GLOSS,TERMS=S.TERMS,CASES=S.CASES,LESSON_FIGS=S.FIGS;
 const DECKS={};
 const $=id=>document.getElementById(id);
@@ -30,6 +31,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(
 st.days=st.days||{};st.path=st.path||{};st.cases=st.cases||{};st.bySub=st.bySub||{};if(!SUBJ[st.subj])st.subj='anest';
 let syncPush=()=>{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}syncPush()};
+window.KURS&&KURS.init({get st(){return st},save});
 
 /* ---------- linki do pojęć i skrótów ---------- */
 let G={},gre=/$^/g,TM={},TRE=[];
@@ -174,6 +176,7 @@ function showLesson(s){
  ${(()=>{const DD=(window.DEEP||{})[s];if(!DD)return '';const seen=new Map();for(const v of Object.values(DD))for(const r of v.src||[])if(!seen.has(r[0]))seen.set(r[0],r);return `<details class="modsrc"><summary>Źródła modułu (${seen.size})</summary><ol>${[...seen.values()].map(([t,l])=>`<li>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')}</ol></details>`})()}
  ${(()=>{const f=LEKSRC[S.id];const d=f&&LEKD[f];const n=d?d.q.filter(q=>q.m===s&&lekOk(q)).length:0;if(f&&!d)lekData().then(x=>{if(x&&curLesson===s&&x.q.some(q=>q.m===s&&lekOk(q)))showLesson(s)});return n?`<div class="casecta lekcta"><div class="ic">${ART.svg('clipboard')}</div><div><small>${BANK[S.id]?'Pytania z '+BANK[S.id][1]+' do tego modułu':'Pytania z bazy LEK do tego modułu'}</small><b>${n} ${n===1?'pytanie':n<5?'pytania':'pytań'} ${BANK[S.id]?'z kluczem odpowiedzi':'z wyjaśnieniami'}</b></div><button class="pri" data-lekmod="${esc(s)}">Rozwiąż →</button></div>`:''})()}
  ${CASES.filter(c=>c.mod===s).map(c=>`<div class="casecta"><div class="ic">${ART.svg(c.ic)}</div><div><small>Przypadek kliniczny do tego modułu</small><b>${esc(c.title)}</b></div><button class="pri" data-case="${c.id}">Rozwiąż →</button></div>`).join('')}
+ <p class="kfoot">Aktualizacja: ${(window.KURS&&KURS.AKT)||''} · Źródła: ${esc(S.src||'notatki i podręczniki')} · <a href="#kurs/recenzja">Kto sprawdził treść</a> · <button type="button" class="lnk" data-report="lekcja|${esc(S.id)}|${esc(s)}" data-rl="${esc(S.name)}: ${esc(s)}">Zgłoś błąd</button></p>
  <div class="nextstep"><div><b>${k.read?'Tekst przeczytany ✓':'Skończyłeś czytać?'}</b><span>Krok 2: utrwal wiedzę na ${k.x.n} fiszkach z tego modułu, potem krok 3: test (${QN} pytań, zaliczenie od ${PASS}%).</span></div><button class="pri" id="lDone">${k.read?'Przejdź do fiszek →':'Oznacz jako przeczytane i przejdź do fiszek →'}</button></div>`;
  L.w.forEach((w,j)=>{try{WIDGETS[w].f($('w'+j))}catch(e){$('w'+j).textContent='Nie udało się wczytać schematu.'}});
  $('lDone').onclick=()=>{const was=(st.path[s]||{}).read;st.path[s]=Object.assign(st.path[s]||{},{read:1});save();curLesson=null;if(!was)window.GAME&&GAME.ev('lesson',{s});goStep(s,2)};
@@ -374,7 +377,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
   email:(mode,em,pw)=>{if(!fb)return Promise.resolve('Logowanie jeszcze się nie wczytało – spróbuj za chwilę.');const a=fb.auth;
    const p=mode==='new'?a.createUserWithEmailAndPassword(em,pw).then(c=>c.user.sendEmailVerification(VURL())):mode==='reset'?a.sendPasswordResetEmail(em).then(()=>'sent'):a.signInWithEmailAndPassword(em,pw);
    return p.then(r=>{if(r==='sent')return 'Wysłałem link do ustawienia nowego hasła na '+em+'.';location.reload();return ''}).catch(e=>{const c=(e&&e.code)||'';return ({'auth/invalid-email':'Niepoprawny adres e-mail.','auth/missing-password':'Wpisz hasło.','auth/weak-password':'Hasło musi mieć co najmniej 6 znaków.','auth/email-already-in-use':'To konto już istnieje – zaloguj się.','auth/invalid-credential':'Zły e-mail lub hasło.','auth/wrong-password':'Złe hasło.','auth/user-not-found':'Nie ma takiego konta – załóż je.','auth/too-many-requests':'Za dużo prób – spróbuj za kilka minut.','auth/operation-not-allowed':'Logowanie e-mailem nie jest jeszcze włączone w Firebase.'})[c]||('Nie udało się ('+(c||'nieznany błąd')+').')})},
-  logout:async()=>{const f=await init();if(f){await f.auth.signOut();location.reload()}},user:()=>fb&&fb.user}})();
+  logout:async()=>{const f=await init();if(f){await f.auth.signOut();location.reload()}},user:()=>fb&&fb.user}})();window.FBA=FBA;
 (async()=>{
  const acc=$('acct');
  const set=(t,c)=>{acc.querySelector('span').textContent=t;acc.dataset.state=c};
@@ -391,7 +394,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
  const nm=()=>name?name.split(' ')[0]:'Twoje konto';
  set(nm(),'sync');acc.title='Synchronizacja…';
  const newer=(v,l)=>{if(!l)return true;if((v.t||0)!==(l.t||0))return (v.t||0)>(l.t||0);if((v.n||0)!==(l.n||0))return (v.n||0)>(l.n||0);return (v.d||0)>(l.d||0)};
- const merge=r=>{if(!r)return false;r=JSON.parse(JSON.stringify(r));const before=JSON.stringify([st.prog,st.days,st.path,st.cases,st.own,st.lek,st.goal,st.g]);if(window.GAME)GAME.merge(r.g);
+ const merge=r=>{if(!r)return false;r=JSON.parse(JSON.stringify(r));const before=JSON.stringify([st.prog,st.days,st.path,st.cases,st.own,st.lek,st.goal,st.g,st.kurs]);if(window.GAME)GAME.merge(r.g);
   for(const [k,v] of Object.entries(r.prog||{}))if(newer(v,st.prog[k]))st.prog[k]=v;
   for(const [k,v] of Object.entries(r.days||{}))st.days[k]=Math.max(st.days[k]||0,v);
   for(const [k,v] of Object.entries(r.path||{})){const l=st.path[k]||{};st.path[k]={read:l.read||v.read,test:Math.max(l.test||0,v.test||0)}}
@@ -399,7 +402,8 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
   const ks=new Set(st.own.map(o=>o.k));for(const o of r.own||[])if(!ks.has(o.k))st.own.push(o);
   st.lek=st.lek||{};for(const [k,v] of Object.entries(r.lek||{})){const l=st.lek[k];if(!l||(v.t||0)>(l.t||0))st.lek[k]=v}
   if(r.goal&&(r.at||0)>(st.goalAt||0))st.goal=r.goal;
-  return JSON.stringify([st.prog,st.days,st.path,st.cases,st.own,st.lek,st.goal,st.g])!==before};
+  if(r.kurs){st.kurs=st.kurs||{};st.kurs.l=st.kurs.l||{};for(const [k,v] of Object.entries(r.kurs.l||{})){const l=st.kurs.l[k];if(!l||(v.q||0)>(l.q||0))st.kurs.l[k]=v}if(r.kurs.cert&&!st.kurs.cert)st.kurs.cert=r.kurs.cert}
+  return JSON.stringify([st.prog,st.days,st.path,st.cases,st.own,st.lek,st.goal,st.g,st.kurs])!==before};
  const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
  const redraw=()=>{if(view==='fiszki'&&flipped)return;if(view==='test'&&!$('qRun').classList.contains('hide'))return;if(lk&&lk.run)return;route()};
  let busy=false,again=false,ready=false,tm=null,lastAt=0;
@@ -409,7 +413,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
  /* przed każdym zapisem dociąga zmiany z innych urządzeń, więc nic nie zostaje nadpisane */
  const push=async()=>{if(!ready)return;if(busy){again=true;return}busy=true;
   try{const ch=await pull();if(ch)redraw();lastAt=Date.now();
-   await ref.set({prog:st.prog,days:st.days,path:st.path,cases:st.cases,own:st.own,goal:st.goal,lek:st.lek||{},g:window.GAME?GAME.out():{},at:lastAt,v:2});
+   await ref.set({prog:st.prog,days:st.days,path:st.path,cases:st.cases,own:st.own,goal:st.goal,lek:st.lek||{},kurs:st.kurs||{},g:window.GAME?GAME.out():{},at:lastAt,v:2});
    set(nm(),'sync');acc.title='Postęp zapisany na Twoim koncie · '+new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}
   catch(e){set('Brak połączenia','local');acc.title='Nie udało się zapisać na koncie – postęp jest bezpieczny w tej przeglądarce i wyśle się przy następnej okazji';clearTimeout(tm);tm=setTimeout(push,20000)}
   busy=false;if(again){again=false;push()}};
@@ -508,6 +512,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-edeep]');i
 /* ---------- pytania LEK ---------- */
 const LEKSRC={anest:'lek-mr.json',psych:null,onko:'onko-baza.json',laryng:'laryng-gielda.json',sadowa:'sad-baza.json'};
 const BANK={onko:['Onkobaza','Onkobazy','ob-'],laryng:['Giełda','Giełdy','lg-'],sadowa:['Sądobaza','Sądobazy','sb-']};
+if(window.TRESCI&&!TRESCI.pelna)for(const k in LEKSRC)if(LEKSRC[k]&&!TRESCI.bazyPubliczne.includes(LEKSRC[k]))LEKSRC[k]=null;
 const lekLab=()=>BANK[S.id]?BANK[S.id][0]:'Pytania LEK';const lekSrcT=q=>{const b=Object.values(BANK).find(x=>q.id.startsWith(x[2]));return b?b[0]+' · nr '+q.n:'Baza CEM · '+(q.p===2?'cz. 2 · ':'')+'nr '+q.n};
 const lekE=q=>q.e||'Klucz odpowiedzi pochodzi z '+(BANK[S.id]?BANK[S.id][1]:'bazy')+'. Szczegółowe wyjaśnienie tego pytania jest w przygotowaniu – zajrzyj do wskazanego modułu.';
 const lekKey=()=>BANK[S.id]?'klucz '+BANK[S.id][1]:'klucz CEM';const LEKD={};
@@ -564,7 +569,7 @@ function drawLekQ(){const v=$('v-lek'),q=lk.qs[lk.i],u=new Set();
   <div class="row"><button class="pri" id="lAgain">Wróć do bazy pytań</button></div>`;$('lAgain').onclick=()=>{lk={mod:lk.mod};drawLek();scrollTo(0,0)};return}
  const show=!lk.exam&&lk.pick!=null;
  v.innerHTML=`<div class="lekrun"><div class="lekbar"><span>${lk.exam?'Egzamin':'Nauka'} · pytanie ${lk.i+1} z ${lk.qs.length}</span><span>${esc(q.m)}</span><button class="lnk" id="lQuit">Zakończ</button></div><div class="qprog"><i style="width:${lk.i/lk.qs.length*100}%"></i></div>
- <div class="cbox"><small class="note">${lekSrcT(q)}</small><h3 class="lekq">${ab(q.q,u).replace(/\n/g,'<br>')}</h3>
+ <div class="cbox"><small class="note">${lekSrcT(q)} · <button type="button" class="lnk" data-report="pytanie|${esc(q.id)}" data-rl="${esc(q.q.slice(0,140))}">Zgłoś błąd</button></small><h3 class="lekq">${ab(q.q,u).replace(/\n/g,'<br>')}</h3>
  ${show?lekAnswerHTML(q,lk.pick):`<div class="copts">${q.o.map((o,j)=>`<div role="button" tabindex="0" data-lo="${j}"><span><b>${'ABCDE'[j]}.</b> ${ab(o,u)}</span></div>`).join('')}</div>`}
  ${show||lk.exam&&lk.pick!=null?`<div class="row"><button class="pri" id="lNext">${lk.i+1<lk.qs.length?'Następne pytanie →':'Wynik →'}</button></div>`:''}</div></div>`;
  v.querySelectorAll('[data-lo]').forEach(b=>b.onclick=ev=>{if(ev.target.closest('.ab,.tm'))return;if(lk.pick!=null)return;lk.pick=+b.dataset.lo;const good=lk.pick===q.a;if(good)lk.score++;st.lek[q.id]={l:good?1:0,n:((st.lek[q.id]||{}).n||0)+1,t:Date.now()};lk.ans.push([q,lk.pick]);bump();save();window.GAME&&GAME.ev('lek',{good});if(lk.exam){lk.i++;lk.pick=null}drawLekQ()});
@@ -599,13 +604,13 @@ window.__aiCtx=()=>{const o={subject:S?S.name:'',view:VLAB[view]||view,label:'',
  return o};
 
 /* ---------- routing ---------- */
-const VIEWS=['home','start','nauka','fiszki','test','przypadki','slownik','wlasne','odznaki','ekg'];let testMode='fiszki';let view='start';
+const VIEWS=['home','start','nauka','fiszki','test','przypadki','slownik','wlasne','odznaki','ekg','kurs'];let testMode='fiszki';let view='start';
 function route(){
- let h=location.hash.slice(1);if(h==='szukaj')h='slownik';if(h==='lek'){h='test';testMode='lek'}
+ let h=location.hash.slice(1);const hf=h;h=h.split('/')[0];if(h==='szukaj')h='slownik';if(h==='lek'){h='test';testMode='lek'}
  view=VIEWS.includes(h)?h:'home';document.body.classList.toggle('onhome',view==='home');
  for(const v of VIEWS)$('v-'+v).classList.toggle('hide',v!==view);
- for(const a of document.querySelectorAll('.nav a,.moremenu a'))(a.dataset.v||'').split(' ').includes(view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');$('moreBtn').classList.toggle('cur',['przypadki','slownik','wlasne','odznaki','ekg'].includes(view));closeMore();
- if(view==='odznaki'&&window.GAME){$('v-odznaki').innerHTML=GAME.badgesHTML();GAME.bindBadges()}if(view==='fiszki')window.GAME&&GAME.drawSess();else window.GAME&&GAME.leave();window.GAME&&GAME.hud();if(view==='ekg')window.EKG&&EKG.show();else window.EKG&&EKG.hide();if(view==='home'){drawSubj();window.KMAP&&KMAP.show()}else window.KMAP&&KMAP.hide();if(view==='start')drawStart();if(view==='nauka')drawLearn();if(view==='fiszki'){drawChips();showCard()}if(view==='slownik')drawSearch();if(view==='przypadki')drawCases();if(view==='wlasne')drawOwn();if(view==='test'){for(const b of document.querySelectorAll('.tsw button'))b.setAttribute('aria-selected',String(b.dataset.tm===testMode));$('testFlash').classList.toggle('hide',testMode!=='fiszki');$('v-lek').classList.toggle('hide',testMode!=='lek');if(testMode==='lek')drawLek()}drawEditBar();
+ for(const a of document.querySelectorAll('.nav a,.moremenu a'))(a.dataset.v||'').split(' ').includes(view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');$('moreBtn').classList.toggle('cur',['przypadki','slownik','wlasne','odznaki','ekg'].includes(view));document.body.classList.toggle('onkurs',view==='kurs');closeMore();
+ if(view==='odznaki'&&window.GAME){$('v-odznaki').innerHTML=GAME.badgesHTML();GAME.bindBadges()}if(view==='fiszki')window.GAME&&GAME.drawSess();else window.GAME&&GAME.leave();window.GAME&&GAME.hud();if(view==='kurs')window.KURS&&KURS.draw(hf);if(view==='ekg')window.EKG&&EKG.show();else window.EKG&&EKG.hide();if(view==='home'){drawSubj();window.KMAP&&KMAP.show()}else window.KMAP&&KMAP.hide();if(view==='start')drawStart();if(view==='nauka')drawLearn();if(view==='fiszki'){drawChips();showCard()}if(view==='slownik')drawSearch();if(view==='przypadki')drawCases();if(view==='wlasne')drawOwn();if(view==='test'){for(const b of document.querySelectorAll('.tsw button'))b.setAttribute('aria-selected',String(b.dataset.tm===testMode));$('testFlash').classList.toggle('hide',testMode!=='fiszki');$('v-lek').classList.toggle('hide',testMode!=='lek');if(testMode==='lek')drawLek()}drawEditBar();
  if(view==='test'){drawChips();const n=active().length;$('qInfo').textContent=st.focus&&st.secs&&st.secs[0]===st.focus?`Test modułu „${st.focus}” – ${QN} pytań, zaliczenie od ${PASS}%.`:`Pytania z ${st.secs?selSecs().length+' wybranych działów':'wszystkich działów'} (${n}). Błędy trafiają do powtórek jako „trudne”.`}
 }
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
@@ -621,12 +626,13 @@ function subjStats(id){const d=DECKS[id];if(!d)return {n:0,m:0,done:0,mods:SUBJ[
  const done=SUBJ[id].PATH.filter(s=>{const p=st.path[s]||{};return p.read&&(p.test||0)>=PASS}).length;return {n:d.cards.length,m,kn,done,mods:SUBJ[id].PATH.length}}
 function drawSubj(){
  {const sk=streak();$('stk').textContent=sk;$('stk').parentElement.classList.remove('hide');$('stkL').textContent=sk===1?'dzień':'dni'}
+ if($('kHome')&&window.KURS)$('kHome').innerHTML=KURS.heroHTML();
  if($('gHome')){const nm=nextModule(),k=steps(nm),i=PATH.indexOf(nm),doneN=PATH.filter(x=>steps(x).done).length,started=Object.keys(st.path||{}).length||Object.keys(st.prog||{}).length;
   const what=k.step===1?'zacznij od tekstu':k.step===2?`fiszki ${k.x.seen}/${k.x.n}`:k.step===3?'test modułu':'powtórki';
   $('gHome').innerHTML=`<button type="button" class="hcont" id="hCont"><span class="ic">${icon(nm)}</span><span class="hcb"><small>${started?'Kontynuuj':'Zacznij'} · ${esc(S.name)}</small><b>${esc(nm)}</b><span class="hcm">Moduł ${i+1} z ${PATH.length} · ${what}</span><span class="sjp"><i style="width:${doneN/PATH.length*100}%"></i></span></span><span class="hcgo">${started?'Dalej':'Start'} <i aria-hidden="true">→</i></span></button>`;
   $('hCont').onclick=()=>goStep(nm,k.step===4?2:k.step)}
  $('subjPick').innerHTML=Object.values(SUBJ).map(x=>{const k=subjStats(x.id),on=x.id===S.id,pct=k.n?Math.round(k.kn/k.n*100):0;return `<button type="button" class="sj ${on?'on':''}" data-subj="${x.id}" aria-pressed="${on}"><span class="ic">${ART.svg(x.icon)}</span><span class="sjb"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small><span class="sjrow"><span class="sjp"><i style="width:${pct}%"></i></span><em>${k.kn?pct+'%':k.mods+' modułów'}</em></span></span><span class="sjgo" aria-hidden="true">→</span></button>`}).join('')
-  +`<a class="sj ekgtile" href="#ekg"><span class="ic"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M8 66h26l7-10 7 10h8l6-30 9 56 6-26h14l6-8 6 8h7" fill="none" stroke="#ffd21f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="sjb"><b>Kurs EKG</b><small>serce 3D, elektrody, odprowadzenia i patologie</small><span class="sjrow"><em>interaktywny kurs</em></span></span><span class="sjgo" aria-hidden="true">→</span></a>`;
+  ;
 }
 function setSubject(id,keepView){
  if(!SUBJ[id])id='anest';
@@ -641,6 +647,7 @@ function setSubject(id,keepView){
  document.title='Indukcja – '+S.name.toLowerCase()+' w fiszkach';$('tmLek').textContent=lekLab();
  save();if(!keepView)route();
 }
+document.addEventListener('click',e=>{const f=e.target.closest('#fRep,#qRep');if(!f)return;const c=f.id==='fRep'?cur:qs&&qs[qi];if(!c){e.stopImmediatePropagation();return}f.dataset.report=(f.id==='fRep'?'fiszka':'test')+'|'+S.id+'|'+(c.id||c.k);f.dataset.rl=String(c.q).slice(0,160)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-subj]');if(!b)return;e.preventDefault();const id=b.dataset.subj;closeModal();setSubject(id,true);if(location.hash!=='#start')location.hash='start';else route();scrollTo(0,0)});
 $('subjBtn').onclick=()=>{$('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg(S.icon)}</div><div><small>Przedmiot</small><h2>Wybierz przedmiot</h2></div></div><p class="mlead">Każdy przedmiot ma własną ścieżkę nauki, fiszki, testy, przypadki kliniczne i słownik. Postęp zapisuje się osobno dla każdego.</p><div class="subjpick" style="margin-top:14px">${Object.values(SUBJ).map(x=>{const k=subjStats(x.id);return `<button type="button" class="sj ${x.id===S.id?'on':''}" data-subj="${x.id}"><span class="ic">${ART.svg(x.icon)}</span><span class="sjb"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small><em>${k.n} fiszek · ${k.done}/${k.mods} modułów</em></span></button>`}).join('')}</div>`;$('modal').classList.remove('hide');document.body.style.overflow='hidden';$('mClose').focus()};
 
