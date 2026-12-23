@@ -391,7 +391,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
   if(fb.unv){set('Potwierdź e-mail','login');acc.title='Kliknij link w mailu, żeby potwierdzić konto';try{if(!sessionStorage.getItem('ind-v')){sessionStorage.setItem('ind-v','1');setTimeout(()=>acc.click(),400)}}catch(e){}return}
   id=fb.user.uid;name=fb.user.displayName||fb.user.email||'';const d=fb.db.doc('users/'+id);
   ref={get:()=>d.get({source:'server'}),set:o=>d.set(o)}}
- const nm=()=>name?name.split(' ')[0]:'Twoje konto';
+ const nm=()=>name?name.split(' ')[0].split('@')[0]:'Twoje konto';
  set(nm(),'sync');acc.title='Synchronizacja…';
  const newer=(v,l)=>{if(!l)return true;if((v.t||0)!==(l.t||0))return (v.t||0)>(l.t||0);if((v.n||0)!==(l.n||0))return (v.n||0)>(l.n||0);return (v.d||0)>(l.d||0)};
  const merge=r=>{if(!r)return false;r=JSON.parse(JSON.stringify(r));const before=JSON.stringify([st.prog,st.days,st.path,st.cases,st.own,st.lek,st.goal,st.g,st.kurs]);if(window.GAME)GAME.merge(r.g);
