@@ -163,7 +163,7 @@ function pathHTML(){const S=A.S(),PATH=S.PATH,g=G();let firstOpen=-1,h='';
   h+=`<div class="gprow ${side}">
    <div class="gplab ${cls}"><small>Moduł ${i+1}${cur?' · <b class="gnow">tu jesteś</b>':''}</small><b>${A.esc(m)}</b>${cur||(cls!=='lock'&&!k.done&&(k.read||k.x.seen))?`<span class="gticks">${ticks}</span>`:''}</div>
    <button type="button" class="mod gnode ${cls}" data-m="${A.esc(m)}" ${open?'':'data-lock="1"'} style="--p:${pct}" aria-label="Moduł ${i+1}: ${A.esc(m)}${k.done?' – ukończony':open?'':' – zablokowany'}">
-    <span class="gdisc">${k.done?'<span class="gok">ZAL.</span>':open?A.icon(m):'<span class="glock">🔒</span>'}</span></button>
+    <span class="gdisc">${k.done?'<svg class="gchk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':open?A.icon(m):'<span class="glock">🔒</span>'}</span></button>
    <div class="gpgap"></div></div>`;
   if((i+1)%4===0&&i<PATH.length-1){const key=S.id+':'+i,ready=PATH.slice(0,i+1).every(z=>A.doneIn(S.id,z)),got=g.chest[key];
    h+=`<div class="gseg kit">${BEAT(ready?'done':'lock')}<button type="button" class="gchest ${got?'got':ready?'ready':''}" data-chest="${key}" aria-label="${got?'Apteczka otwarta':ready?'Otwórz apteczkę z nagrodą':'Apteczka – ukończ wcześniejsze moduły'}" title="Apteczka: nagroda za ukończenie etapu">${got?'✓':'🧰'}</button></div>`}});
