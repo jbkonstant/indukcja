@@ -114,6 +114,19 @@ tube(Array.from({length:12},(_,i)=>ventP(0.25+i*0.24,phA,1.02)),0.035,[0.9,0.18,
 tube(Array.from({length:12},(_,i)=>ventP(0.45+i*0.2,phP,1.02)),0.03,[0.9,0.18,0.18],'cor',0.6,4);
 tube(Array.from({length:10},(_,i)=>ventP(0.28,phA+(phP-phA)*i/9,1.03)),0.034,[0.9,0.18,0.18],'cor',0.9,4);
 {const d=phP-phA,sp=-Math.sign(d)*(2*Math.PI-Math.abs(d));tube(Array.from({length:10},(_,i)=>ventP(0.28,phA+sp*i/9,1.03)),0.033,[0.9,0.18,0.18],'cor',0.8,4)}
+/* Prawdziwa anatomia: siatki z BodyParts3D (serce.js). Model proceduralny zostaje jako zapas. */
+const SR=window.SERCE;
+if(SR){MESH.length=0;
+ const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
+ for(const o of SR.m){const q=dec(o.p,Int16Array),I=Array.from(dec(o.i,o.u32?Uint32Array:Uint16Array)),P=[];for(let k=0;k<q.length;k+=3)P.push([q[k]*SR.scale,q[k+1]*SR.scale,q[k+2]*SR.scale]);
+  const nn=P.map(()=>[0,0,0]);for(let t=0;t<I.length;t+=3){const a=P[I[t]],b=P[I[t+1]],c=P[I[t+2]],n=cross(sub(b,a),sub(c,a));for(const k of [I[t],I[t+1],I[t+2]])nn[k]=add(nn[k],n)}
+  let meta=P.map(()=>({}));
+  if(o.reg){const rg=dec(o.reg,Uint8Array),lv=dec(o.lev,Uint8Array),sd=dec(o.side,Uint8Array),A=SR.an;
+   meta=P.map((p,k)=>{const side=sd[k]/127.5-1,c=rg[k]?(side>0?A.ra:A.la):(side>0?A.rv:A.lv);return {reg:rg[k]?'a':'v',side,lev:lv[k]/255,endo:dot(nn[k],sub(p,c))<0?1:0}})}
+  const m={P,N:nn.map(nrm),I,meta,kind:o.k,base:o.c,cen:[0,0,0]};
+  if(o.reg)m.vb=meta.map(x=>x.reg==='a'?[0.70,0.30,0.30]:x.side>0?[0.66,0.24,0.24]:[0.60,0.19,0.20]);
+  MESH.push(m)}
+ const W0=MESH[0];let dm=0;W0.meta.forEach((x,k)=>{if(x.reg==='a'){x.da=len(sub(W0.P[k],SR.an.sa));dm=Math.max(dm,x.da)}});W0.meta.forEach(x=>{if(x.reg==='a')x.da/=dm})}
 // układ bodźcoprzewodzący (ścieżki dla iskier)
 const AVN=W3([-0.12,-0.04,-0.02]),HISe=LOC(0.16,0,0.7);
 const PATH3={
@@ -134,6 +147,8 @@ const CUTN=(()=>{let n=E3;if(n[2]<0)n=mul(n,-1);return n})();
 const LBL4=[[LOC(-0.24,0,0.1),'lewa komora'],[LOC(0.66,0.05,0.2),'prawa komora'],[LOC(0.45,-0.2,0.0),'przegroda'],[RAc,'prawy przedsionek'],[LAc,'lewy przedsionek'],[LOC(0.62,0.05,0.86),'zastawka trójdzielna'],[LOC(-0.22,0,0.88),'zastawka mitralna']];
 const LBL=[[SA,'węzeł SA'],[AVN,'węzeł AV'],[HISe,'pęczek Hisa'],[PATH3.rbb[3],'prawa odnoga'],[PATH3.laf[2],'wiązka przednia'],[PATH3.lpf[2],'wiązka tylna'],[PATH3.bach[2],'pęczek Bachmanna'],
  [AO[2],'aorta'],[PTe,'pień płucny'],[W3([-0.58,1.3,0]),'ż. główna górna'],[W3([-0.46,-1.0,-0.18]),'ż. główna dolna'],[W3([-0.72,0.0,0.3]),'prawy przedsionek'],[W3([0.45,0.3,-0.55]),'lewy przedsionek'],[LOC(0.85,0.0,0.1),'prawa komora'],[LOC(-0.7,0.0,-0.1),'lewa komora'],[LOC(0,0,-1.2),'koniuszek']];
+if(SR){const A=SR.an,M={'aorta':A.ao,'pień płucny':A.pt,'ż. główna górna':A.svc,'ż. główna dolna':A.ivc,'prawy przedsionek':A.ra,'lewy przedsionek':A.la,'prawa komora':A.rv,'lewa komora':A.lv,'koniuszek':A.apex,'zastawka trójdzielna':A.tv,'zastawka mitralna':A.mv};
+ for(const L of [LBL,LBL4])for(const e of L)if(M[e[1]])e[0]=M[e[1]]}
 
 /* ---------- wzorce pobudzeń komór ---------- */
 const V=(a,b,c)=>nrm([a,b,c]);
@@ -237,7 +252,7 @@ function css(){if($('ekgcss'))return;const s=document.createElement('style');s.i
 .ektime{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.ektime #ekPlay{width:40px;height:40px;border-radius:50%;border:0;background:var(--t);color:#fff;font-size:14px;cursor:pointer}
 .ekspd{display:flex;background:var(--card,#fff);border:1px solid var(--line);border-radius:999px;padding:3px}.ekspd button{border:0;background:transparent;border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:inherit}.ekspd button[aria-pressed=true]{background:var(--y);color:#0b3b3f}
 #ekScrub{flex:1;min-width:120px;accent-color:#0b5258}.ekph{width:100%;font-size:13.5px;color:var(--mute);min-height:20px}.ekph b{color:var(--ink,#10201f)}
-.ekq .opts{display:grid;gap:6px;margin:10px 0}.ekq .opts button{text-align:left;border:1px solid var(--line);background:transparent;border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer;color:inherit}.ekq .opts button.ok{background:#d9f3e2;border-color:#2fa34f}.ekq .opts button.no{background:#fde2e1;border-color:#e5484d}
+.ekcred{font-size:12px;color:var(--mute);margin:10px 2px 0}.ekq .opts{display:grid;gap:6px;margin:10px 0}.ekq .opts button{text-align:left;border:1px solid var(--line);background:transparent;border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer;color:inherit}.ekq .opts button.ok{background:#d9f3e2;border-color:#2fa34f}.ekq .opts button.no{background:#fde2e1;border-color:#e5484d}
 `;document.head.append(s)}
 function html(){return `<div class="wrap"><div class="ekh"><div><h1>Kurs EKG</h1><p>Obracaj serce, przełączaj elektrody i patrz, jak powstaje zapis.</p></div></div>
  <div class="ektabs" role="group" aria-label="Części kursu">${TABS.map(([k,t])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${t}</button>`).join('')}</div>
@@ -245,7 +260,7 @@ function html(){return `<div class="wrap"><div class="ekh"><div><h1>Kurs EKG</h1
   <div class="ekctl"><button type="button" data-o="con" aria-pressed="true">Układ przewodzący</button><button type="button" data-o="vec" aria-pressed="true">Wektor</button><button type="button" data-o="tor" aria-pressed="true">Elektrody</button><button type="button" data-o="glass" aria-pressed="false">Przezroczyste</button><button type="button" data-o="cut" aria-pressed="false">Przekrój</button><button type="button" data-o="lab" aria-pressed="false">Nazwy</button><button type="button" data-view="front">Przód</button><button type="button" data-view="top">Z góry</button></div></div>
   <div class="ektime"><button type="button" id="ekPlay" aria-pressed="true">❚❚</button><div class="ekspd" role="group" aria-label="Tempo">${[[1,'1×'],[0.5,'½'],[0.25,'¼'],[0.1,'⅒'],[0.04,'1/25']].map(([v,t])=>`<button type="button" data-spd="${v}" aria-pressed="${v===1}">${t}</button>`).join('')}</div><input type="range" id="ekScrub" min="0" max="1000" value="0" aria-label="Przewiń w czasie"><span id="ekPh" class="ekph"></span></div>
   </div><div class="ektx" id="ekTx"></div></div>
- <div class="ekstrip"><div class="ekbar"><b>12 odprowadzeń</b><span class="sp"></span><span class="eklg">świeci, gdy fala zbliża się do elektrody</span><span id="ekInfo">25 mm/s · 10 mm/mV</span></div><canvas id="ekS" aria-label="Zapis 12 odprowadzeń EKG"></canvas></div></div>`}
+ <div class="ekstrip"><div class="ekbar"><b>12 odprowadzeń</b><span class="sp"></span><span class="eklg">świeci, gdy fala zbliża się do elektrody</span><span id="ekInfo">25 mm/s · 10 mm/mV</span></div><canvas id="ekS" aria-label="Zapis 12 odprowadzeń EKG"></canvas></div><p class="ekcred">Anatomia serca: model BodyParts3D, © The Database Center for Life Science, licencja <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.pl" target="_blank" rel="noopener">CC BY-SA 2.1 JP</a> (uproszczony dla Indukcji, udostępniany na tej samej licencji).</p></div>`}
 let pat='N',axis=45,quiz=null;
 function setRhythm(){R=build(tab==='os'?'AX':tab==='quiz'&&quiz?quiz.k:pat,axis);T=0;trail=[];drawStripBase()}
 function txt(){const el=$('ekTx');
@@ -291,7 +306,7 @@ function glInit(){try{gl=gv.getContext('webgl',{antialias:true,alpha:true,premul
  vec3 L1=normalize(vec3(0.45,0.65,0.6)),L2=normalize(vec3(-0.7,-0.25,0.4));float d=max(dot(N,L1),0.)*0.8+max(dot(N,L2),0.)*0.3;
  float s=pow(max(dot(N,normalize(L1+V)),0.),36.)*0.32;float rim=pow(1.-max(dot(N,V),0.),2.2);
  vec3 col=vc.rgb*(0.28+0.8*d)*back+vec3(s)+vc.rgb*vc.a*0.75+vec3(0.55,0.85,0.9)*rim*0.18;
- gl_FragColor=vec4(col,al*(0.75+0.25*rim)+vc.a*0.25*(1.0-al));}`;
+ gl_FragColor=vec4(col,al>0.99?1.0:al*(0.75+0.25*rim)+vc.a*0.25*(1.0-al));}`;
  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
  try{glp=gl.createProgram();gl.attachShader(glp,sh(gl.VERTEX_SHADER,vs));gl.attachShader(glp,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(glp);if(!gl.getProgramParameter(glp,gl.LINK_STATUS))throw 0}catch(e){gl=null;return false}
  gl.getExtension('OES_element_index_uint');
