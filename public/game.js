@@ -206,7 +206,7 @@ window.GAME={
   hud();
   $('gHud').onclick=()=>{location.hash='odznaki'};
  },
- ev,hud,pathHTML,homeHTML,badgesHTML,lvOf,xpTotal,
+ ev,hud,pathHTML,homeHTML,badgesHTML,lvOf,xpTotal,BEAT,
  drawSess,
  leave(){if(sess.n){sess={n:0,ok:0,xp:0,best:0,t0:0,sp:spo2}}flush()},
  bindBadges(){const s=$('gSnd');if(s)s.onchange=()=>{G().snd=s.checked;A.save();if(s.checked)SFX.ok()}},

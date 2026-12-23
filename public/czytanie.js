@@ -26,17 +26,13 @@ function decorate(root){
  root.querySelectorAll('.para>h3:not([data-pic]),.kbody h3:not([data-pic]),.lkey>h2:not([data-pic]),.dbody h4:not([data-pic])').forEach(h=>{h.dataset.pic=1;const e=h.closest('.lkey')?'⭐':pic(h.textContent);if(e)h.insertAdjacentHTML('afterbegin',`<span class="rdpic" aria-hidden="true">${e}</span>`)});
  for(const id of ['fArt','bArt']){const a=document.getElementById(id);if(a&&!a.children.length){const e=pic(((document.getElementById('fQ')||{}).textContent||'')+' '+((document.getElementById('fSec')||{}).textContent||''));if(e)a.innerHTML=`<span class="rdbig" aria-hidden="true">${e}</span>`}}
  root.querySelectorAll('article.reading:not([data-tts]),.kbody:not([data-tts])').forEach(a=>{a.dataset.tts=1;a.insertAdjacentHTML('afterbegin',`<div class="rdbar"><button type="button" class="rdtts" aria-label="Czytaj ten tekst na głos">🔊 Czytaj na głos</button><button type="button" class="rdfoc" aria-pressed="${!!S.focus}">🎯 Po kawałku</button></div>`)});
- const kh=document.getElementById('kHome');if(kh&&!document.getElementById('rdHint'))kh.insertAdjacentHTML('afterend',`<div class="rdhint" id="rdHint"><span style="font-size:26px" aria-hidden="true">📖</span><div><b>Dysleksja, ADHD, zmęczone oczy?</b><br><small>Czytelna czcionka, większe odstępy, tekst po kawałku, czytanie na głos.</small></div><button type="button" class="pri" onclick="CZYT.panel()">Ustaw czytanie</button></div>`);
- inst();
  if(S.focus)scan()}
 /* ---------- instalacja jako aplikacja ---------- */
-let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;inst()});
+let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const ios=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent);
-function inst(){const h=document.getElementById('rdHint');if(!h||document.getElementById('appHint')||standalone()||!(bip||ios()))return;
- h.insertAdjacentHTML('afterend',`<div class="rdhint" id="appHint"><span style="font-size:18px" aria-hidden="true">📲</span><b>Indukcja jako aplikacja na telefonie</b><button type="button" class="pri" id="appBtn">${bip?'Zainstaluj':'Jak dodać?'}</button></div>`);
- document.getElementById('appBtn').onclick=async()=>{if(bip){bip.prompt();const r=await bip.userChoice;if(r.outcome==='accepted')document.getElementById('appHint').remove();bip=null}
-  else alert('Na iPhonie: dotknij przycisku Udostępnij (kwadrat ze strzałką) na dole Safari, potem „Do ekranu początkowego”. Indukcja pojawi się jako aplikacja z ikoną.')}}
+const instHTML=()=>standalone()||!(bip||ios())?'':`<h3>Aplikacja na telefonie</h3><button type="button" class="rdopt" id="appBtn">📲 ${bip?'Zainstaluj Indukcję':'Jak dodać do ekranu?'}</button>`;
+function instBind(){const b=document.getElementById('appBtn');if(b)b.onclick=async()=>{if(bip){bip.prompt();await bip.userChoice;bip=null;b.remove()}else alert('Na iPhonie: dotknij przycisku Udostępnij (kwadrat ze strzałką) na dole Safari, potem „Do ekranu początkowego”. Indukcja pojawi się jako aplikacja z ikoną.')}}
 /* ---------- tryb skupienia: tekst po jednym fragmencie ---------- */
 function scan(){document.querySelectorAll('article.reading:not(.rd-chunked),.kbody:not(.rd-chunked)').forEach(chunk)}
 function chunk(a){const parts=[...a.children].filter(x=>!x.classList.contains('rdbar')&&x.tagName!=='H2');if(parts.length<3)return;
@@ -78,12 +74,13 @@ function panel(){const mb=document.getElementById('mBody');
  ${tog('ruler','Linijka do czytania','jasny pasek prowadzi wzrok za kursorem lub palcem')}
  ${tog('calm','Spokojny ekran','bez animacji i migających efektów')}
  <h3>Czytanie na głos</h3><div class="row">${opt('rate',0.8,'Wolno')}${opt('rate',1,'Normalnie')}${opt('rate',1.2,'Szybciej')}</div>
+ ${instHTML()}
  <p class="note">Przycisk 🔊 jest nad każdą lekcją. Ustawienia zapisują się na tym urządzeniu.</p>
  <div class="row"><button type="button" class="sec" id="rdReset">Przywróć domyślne</button><button type="button" class="pri" id="rdOk">Gotowe</button></div></div>`;
  document.getElementById('modal').classList.remove('hide');document.body.style.overflow='hidden';
  mb.querySelectorAll('.rdopt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;apply();mb.querySelectorAll(`.rdopt[data-k="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b))});
  mb.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{S[c.dataset.t]=c.checked?1:0;apply()});
- document.getElementById('rdReset').onclick=()=>{S=Object.assign({},D);apply();panel()};
+ instBind();document.getElementById('rdReset').onclick=()=>{S=Object.assign({},D);apply();panel()};
  document.getElementById('rdOk').onclick=()=>{document.getElementById('modal').classList.add('hide');document.body.style.overflow=''}}
 function boot(){document.body.appendChild(ruler);const a=document.getElementById('acct');
  if(a&&!document.getElementById('rdBtn')){a.insertAdjacentHTML('beforebegin','<button type="button" id="rdBtn" class="rdbtn" aria-label="Wygodne czytanie: czcionka, odstępy, obrazki, czytanie na głos" title="Wygodne czytanie">Aa</button>');document.getElementById('rdBtn').onclick=panel}

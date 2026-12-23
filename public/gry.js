@@ -49,21 +49,26 @@ function html(i){const out=[];
  if(CLOZE[i])out.push(`<div class="gx" data-g="cloze"><h3>✍️ Uzupełnij z pamięci</h3><p class="gh">Wpisz brakujące słowo albo liczbę. Pisanie z pamięci utrwala mocniej niż wybieranie.</p>${CLOZE[i].map((c,k)=>`<div class="gcl"><label>${esc(c[0])} <span class="gnw"><input data-c="${k}" size="7" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Brakujące słowo">${c[1].startsWith(".")||c[1].startsWith("°")?"":" "}${esc(c[1])}</span></label><button type="button" class="sec" data-chk="${k}">Sprawdź</button><span class="gres" aria-live="polite"></span></div>`).join('')}</div>`);
  if(ERR[i]){const [ok,bad]=ERR[i];out.push(`<div class="gx" data-g="err"><h3>🔎 Znajdź błąd</h3><p class="gh">Jedno zdanie jest fałszywe. Które?</p><div class="kopts">${shuf([...ok.map(x=>[x,0]),[bad,1]]).map(([x,b])=>`<button type="button" data-bad="${b}">${esc(x)}</button>`).join('')}</div><p class="gmsg" aria-live="polite"></p></div>`)}
  return out.length?`<section class="gsec"><h2 class="kph">🎮 Ćwiczenia – utrwal, zanim zrobisz quiz</h2>${out.join('')}</section>`:''}
+const done=(g,ok)=>{if(g._d)return;g._d=1;g.dispatchEvent(new CustomEvent('gdone',{bubbles:true,detail:{ok}}))};
+function items(i){const out=[],x=document.createElement('div');x.innerHTML=html(i);
+ x.querySelectorAll('.gx').forEach(g=>{const t=g.dataset.g,top=g.querySelector('h3').textContent.replace(/^\S+\s/,'');
+  if(t==='cloze')g.querySelectorAll('.gcl').forEach((c,k)=>{out.push({key:'cl'+k,topic:'Uzupełnij: '+CLOZE[i][k][0].slice(0,50)+'…',html:`<div class="gx" data-g="cloze"><h3>✍️ Uzupełnij z pamięci</h3>${c.outerHTML}</div>`})});
+  else out.push({key:t,topic:top,html:g.outerHTML})});return out}
 function bind(i,root){root=root||document;
  root.querySelectorAll('.gx[data-g=label]').forEach(g=>{let sel=null;const msg=g.querySelector('.gmsg');
   g.querySelectorAll('.gchip').forEach(b=>b.onclick=()=>{if(b.disabled)return;g.querySelectorAll('.gchip').forEach(x=>x.classList.toggle('on',x===b));sel=b});
-  const put=s=>{if(!sel||s.classList.contains('done'))return;if(s.dataset.ans===sel.dataset.lab){s.classList.add('done');s.querySelector('text').textContent=sel.dataset.lab;sel.disabled=true;sel.classList.remove('on');sel=null;msg.textContent='Dobrze!';
-    if(!g.querySelector('.gchip:not(:disabled)'))msg.innerHTML='<b>Wszystko na miejscu ✓</b>'}else{s.classList.add('bad');setTimeout(()=>s.classList.remove('bad'),600);msg.textContent=`To nie tu. Spróbuj inne miejsce dla „${sel.dataset.lab}”.`}};
+  const put=s=>{if(!sel||s.classList.contains('done'))return;g._e=g._e||0;if(s.dataset.ans===sel.dataset.lab){s.classList.add('done');s.querySelector('text').textContent=sel.dataset.lab;sel.disabled=true;sel.classList.remove('on');sel=null;msg.textContent='Dobrze!';
+    if(!g.querySelector('.gchip:not(:disabled)')){msg.innerHTML='<b>Wszystko na miejscu ✓</b>';done(g,!g._e)}}else{g._e++;s.classList.add('bad');setTimeout(()=>s.classList.remove('bad'),600);msg.textContent=`To nie tu. Spróbuj inne miejsce dla „${sel.dataset.lab}”.`}};
   g.querySelectorAll('.gslot').forEach(s=>{s.onclick=()=>put(s);s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();put(s)}}})});
  root.querySelectorAll('.gx[data-g=order]').forEach(g=>{const [,it,w]=ORDER[i];let n=0,err=0;const ol=g.querySelector('.gord'),msg=g.querySelector('.gmsg'),ag=g.querySelector('.gagain');
-  g.querySelectorAll('.gchip').forEach(b=>b.onclick=()=>{if(b.disabled)return;if(+b.dataset.k===n){b.disabled=true;ol.insertAdjacentHTML('beforeend',`<li>${esc(it[n])}</li>`);n++;msg.textContent='';if(n===it.length){msg.innerHTML=`<b>${err?'Ułożone ('+err+' pomyłek).':'Bezbłędnie ✓'}</b> ${esc(w)}`;ag.hidden=false}}
+  g.querySelectorAll('.gchip').forEach(b=>b.onclick=()=>{if(b.disabled)return;if(+b.dataset.k===n){b.disabled=true;ol.insertAdjacentHTML('beforeend',`<li>${esc(it[n])}</li>`);n++;msg.textContent='';if(n===it.length){msg.innerHTML=`<b>${err?'Ułożone ('+err+' pomyłek).':'Bezbłędnie ✓'}</b> ${esc(w)}`;ag.hidden=false;done(g,!err)}}
    else{err++;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),500);msg.textContent=`Jeszcze nie „${b.textContent}”. Co jest wcześniej?`}});
   ag.onclick=()=>{const p=g.parentNode,x=document.createElement('div');x.innerHTML=html(i);const ng=x.querySelector('.gx[data-g=order]');g.replaceWith(ng);bind(i,ng.parentNode)}});
  root.querySelectorAll('.gx[data-g=cloze]').forEach(g=>g.querySelectorAll('[data-chk]').forEach(b=>{const k=+b.dataset.chk,c=CLOZE[i][k],inp=g.querySelector(`[data-c="${k}"]`),res=b.nextElementSibling;
-  const chk=()=>{const v=inp.value.trim();if(!v){res.textContent='Wpisz odpowiedź.';return}const ok=c[2].some(a=>same(v,a));inp.classList.toggle('ok',ok);inp.classList.toggle('no',!ok);res.innerHTML=ok?'✓ Dobrze':`✗ Poprawnie: <b>${esc(c[2][0])}</b>`};
+  const chk=()=>{const v=inp.value.trim();if(!v){res.textContent='Wpisz odpowiedź.';return}const ok=c[2].some(a=>same(v,a));inp.classList.toggle('ok',ok);inp.classList.toggle('no',!ok);res.innerHTML=ok?'✓ Dobrze':`✗ Poprawnie: <b>${esc(c[2][0])}</b>`;done(g,ok)};
   b.onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();chk()}}}));
  root.querySelectorAll('.gx[data-g=err]').forEach(g=>g.querySelectorAll('[data-bad]').forEach(b=>b.onclick=()=>{if(g.dataset.done)return;g.dataset.done=1;const ok=b.dataset.bad==='1';
-  g.querySelector('[data-bad="1"]').classList.add('no');if(!ok)b.classList.add('pick');g.querySelector('.gmsg').innerHTML=`<b>${ok?'Trafione ✓':'To zdanie jest prawdziwe.'}</b> Błąd: „${esc(ERR[i][1])}”. ${esc(ERR[i][2])}`}));
+  g.querySelector('[data-bad="1"]').classList.add('no');if(!ok)b.classList.add('pick');done(g,ok);g.querySelector('.gmsg').innerHTML=`<b>${ok?'Trafione ✓':'To zdanie jest prawdziwe.'}</b> Błąd: „${esc(ERR[i][1])}”. ${esc(ERR[i][2])}`}));
  root.querySelectorAll('[data-anim=wektor]').forEach(anim)}
 
 /* ---------- animacja: fala, elektroda i kreska na zapisie ---------- */
@@ -115,5 +120,5 @@ function bindTrening(st,save,redraw){const PD=EKG.PD;let n=0,ok=0;const tot=docu
 /* ---------- ocena pewności ---------- */
 const conf=()=>`<div class="gconfw"><button type="button" class="gconf" aria-pressed="false">🤔 Zgaduję</button><small>Zaznacz przed odpowiedzią, jeśli nie jesteś pewny.</small></div>`;
 function bindConf(q){const b=q.querySelector('.gconf');if(b)b.onclick=()=>{if(q.dataset.done)return;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))}}
-return {html,bind,animHTML,anim,trening,bindTrening,conf,bindConf};
+return {html,items,bind,animHTML,anim,trening,bindTrening,conf,bindConf};
 })();
