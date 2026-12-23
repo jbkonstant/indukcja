@@ -89,6 +89,25 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').classList.contai
 
 /* ---------- dane ---------- */
 const ownHere=()=>st.own.filter(o=>(o.sub||'anest')===S.id);
+/* duże moduły (dużo fiszek) dzielimy na części I, II, III… – klucze kart (hash pytania) się nie zmieniają, a postęp modułu przechodzi na części */
+const ROM=['I','II','III','IV','V','VI'],PARTS={};// PARTS[część]=moduł źródłowy
+function splitBig(){for(const x of Object.values(SUBJ)){const d=DECKS[x.id];if(!d)continue;const P=x.PATH;
+ for(const m of [...P]){const cs=d.cards.filter(c=>c.s===m);if(cs.length<=45)continue;const L=(x.LESSONS||[]).find(l=>l.s===m);
+  let n=Math.ceil(cs.length/35);if(L)n=Math.min(n,L.c.length);if(n<2)continue;
+  const nm=ROM.slice(0,n).map(r=>m+' '+r),cut=(a,i)=>{const z=Math.ceil(a.length/n);return a.slice(i*z,(i+1)*z)};
+  nm.forEach((p,i)=>{PARTS[p]=m;cut(cs,i).forEach(c=>c.s=p)});
+  P.splice(P.indexOf(m),1,...nm);const si=d.sections.indexOf(m);if(si>=0)d.sections.splice(si,1,...nm);
+  if(L)x.LESSONS.splice(x.LESSONS.indexOf(L),1,...nm.map((p,i)=>({...L,s:p,lead:`Część ${i+1} z ${n}. `+(L.lead||''),c:cut(L.c,i),w:cut(L.w||[],i),key:L.key?cut(L.key,i):L.key,n:i?[]:L.n})));
+  const al=(o,f)=>{if(o&&o[m]!=null)nm.forEach((p,i)=>{const v=f(o[m],i);if(v!=null)o[p]=v})};
+  al(x.NUMX,(v,i)=>i?[]:v);al(x.FIGS,(v,i)=>cut(v,i));al(window.DEEP,v=>v);al(window.FOTO_S,(v,i)=>i===n-1?v:null);al(ART.SEC,v=>v);
+  (x.CASES||[]).forEach(c=>{if(c.mod===m)c.mod=nm[n-1]})}}
+ migrateParts()}
+function migrateParts(){const map={};for(const [p,m] of Object.entries(PARTS))(map[m]=map[m]||[]).push(p);
+ const fx=b=>{if(!b)return;for(const [m,ps] of Object.entries(map)){if(b.focus===m)b.focus=ps[0];if(b.secs&&b.secs.includes(m))b.secs=b.secs.flatMap(s=>s===m?ps:s)}};
+ for(const [m,ps] of Object.entries(map)){const o=st.path[m];if(o)ps.forEach(p=>{const q=st.path[p]||{};st.path[p]={read:q.read||o.read,test:Math.max(q.test||0,o.test||0)}});
+  for(const o of st.own)if(o.s===m)o.s=ps[0]}
+ fx(st);Object.values(st.bySub||{}).forEach(fx)}
+const modOf=m=>PATH.includes(m)?m:PATH.find(p=>PARTS[p]===m)||m;// stara nazwa modułu → pierwsza część
 const all=()=>base.concat(ownHere().map(o=>({s:o.s,q:o.q,a:o.a,k:o.k,own:1})));
 const allSecs=()=>{const s=PATH.filter(x=>sections.includes(x));for(const x of sections)if(!s.includes(x))s.push(x);for(const o of ownHere())if(!s.includes(o.s))s.push(o.s);return s};
 const selSecs=()=>st.secs&&st.secs.length?st.secs.filter(x=>allSecs().includes(x)):allSecs();
@@ -174,7 +193,7 @@ function showLesson(s){
   ${L.w.map((w,j)=>`<div class="wbox"><h3>${ab(WIDGETS[w].t)}</h3>${WINTRO[w]?`<p class="wintro">${ab(WINTRO[w])}</p>`:''}<div id="w${j}"></div></div>`).join('')}
  </article>
  ${(()=>{const DD=(window.DEEP||{})[s];if(!DD)return '';const seen=new Map();for(const v of Object.values(DD))for(const r of v.src||[])if(!seen.has(r[0]))seen.set(r[0],r);return `<details class="modsrc"><summary>Źródła modułu (${seen.size})</summary><ol>${[...seen.values()].map(([t,l])=>`<li>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')}</ol></details>`})()}
- ${(()=>{const f=LEKSRC[S.id];const d=f&&LEKD[f];const n=d?d.q.filter(q=>q.m===s&&lekOk(q)).length:0;if(f&&!d)lekData().then(x=>{if(x&&curLesson===s&&x.q.some(q=>q.m===s&&lekOk(q)))showLesson(s)});return n?`<div class="casecta lekcta"><div class="ic">${ART.svg('clipboard')}</div><div><small>${BANK[S.id]?'Pytania z '+BANK[S.id][1]+' do tego modułu':'Pytania z bazy LEK do tego modułu'}</small><b>${n} ${n===1?'pytanie':n<5?'pytania':'pytań'} ${BANK[S.id]?'z kluczem odpowiedzi':'z wyjaśnieniami'}</b></div><button class="pri" data-lekmod="${esc(s)}">Rozwiąż →</button></div>`:''})()}
+ ${(()=>{const f=LEKSRC[S.id];const d=f&&LEKD[f];const n=d?d.q.filter(q=>(q.m===s||PARTS[s]===q.m&&modOf(q.m)===s)&&lekOk(q)).length:0;if(f&&!d)lekData().then(x=>{if(x&&curLesson===s&&x.q.some(q=>q.m===s&&lekOk(q)))showLesson(s)});return n?`<div class="casecta lekcta"><div class="ic">${ART.svg('clipboard')}</div><div><small>${BANK[S.id]?'Pytania z '+BANK[S.id][1]+' do tego modułu':'Pytania z bazy LEK do tego modułu'}</small><b>${n} ${n===1?'pytanie':n<5?'pytania':'pytań'} ${BANK[S.id]?'z kluczem odpowiedzi':'z wyjaśnieniami'}</b></div><button class="pri" data-lekmod="${esc(s)}">Rozwiąż →</button></div>`:''})()}
  ${CASES.filter(c=>c.mod===s).map(c=>`<div class="casecta"><div class="ic">${ART.svg(c.ic)}</div><div><small>Przypadek kliniczny do tego modułu</small><b>${esc(c.title)}</b></div><button class="pri" data-case="${c.id}">Rozwiąż →</button></div>`).join('')}
  <p class="kfoot">Aktualizacja: ${(window.KURS&&KURS.AKT)||''} · Źródła: ${esc(S.src||'notatki i podręczniki')} · <a href="#kurs/recenzja">Kto sprawdził treść</a> · <button type="button" class="lnk" data-report="lekcja|${esc(S.id)}|${esc(s)}" data-rl="${esc(S.name)}: ${esc(s)}">Zgłoś błąd</button></p>
  <div class="nextstep"><div><b>${k.read?'Tekst przeczytany ✓':'Skończyłeś czytać?'}</b><span>Krok 2: utrwal wiedzę na ${k.x.n} fiszkach z tego modułu, potem krok 3: test (${QN} pytań, zaliczenie od ${PASS}%).</span></div><button class="pri" id="lDone">${k.read?'Przejdź do fiszek →':'Oznacz jako przeczytane i przejdź do fiszek →'}</button></div>`;
@@ -409,7 +428,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
  const merge=r=>{if(!r)return false;r=JSON.parse(JSON.stringify(r));const before=JSON.stringify([st.prog,st.days,st.path,st.cases,st.own,st.lek,st.goal,st.g,st.kurs]);if(window.GAME)GAME.merge(r.g);
   for(const [k,v] of Object.entries(r.prog||{}))if(newer(v,st.prog[k]))st.prog[k]=v;
   for(const [k,v] of Object.entries(r.days||{}))st.days[k]=Math.max(st.days[k]||0,v);
-  for(const [k,v] of Object.entries(r.path||{})){const l=st.path[k]||{};st.path[k]={read:l.read||v.read,test:Math.max(l.test||0,v.test||0)}}
+  for(const [k,v] of Object.entries(r.path||{})){const l=st.path[k]||{};st.path[k]={read:l.read||v.read,test:Math.max(l.test||0,v.test||0)}}migrateParts();
   for(const [k,v] of Object.entries(r.cases||{})){const l=st.cases[k];if(!l||v.s>l.s)st.cases[k]=v}
   const ks=new Set(st.own.map(o=>o.k));for(const o of r.own||[])if(!ks.has(o.k))st.own.push(o);
   st.lek=st.lek||{};for(const [k,v] of Object.entries(r.lek||{})){const l=st.lek[k];if(!l||(v.t||0)>(l.t||0))st.lek[k]=v}
@@ -567,13 +586,13 @@ function lekCard(q,pick){const u=new Set(),r=st.lek[q.id],ans=pick!=null;
  <div class="copts">${q.o.map((o,j)=>`<div ${ans?'':`role="button" tabindex="0" data-pick="${j}"`} data-x="${j}" class="${ans?(q.a===j?'ok':j===pick?'no':'dim'):''}"><span><b>${'ABCDE'[j]}.</b> ${ab(o,u)}</span>${ans&&q.a===j?'<i class="mk">✓</i>':ans&&j===pick?'<i class="mk">✗</i>':''}</div>`).join('')}</div>
  ${ans?`<div class="lekexp ${pick===q.a?'good':'bad'}" aria-live="polite"><b>${pick===q.a?'Dobrze!':'Prawidłowa odpowiedź: '+'ABCDE'[q.a]+'.'}</b> ${ab(lekE(q),u)} <button type="button" class="aiask" data-ai="Wyjaśnij mi dokładniej to pytanie: dlaczego prawidłowa jest ta odpowiedź, a pozostałe są błędne? Podaj też, jak to zapamiętać.">✦ Dopytaj asystenta</button></div>
  ${q.w?`<div class="dwarn"><b>Uwaga – aktualność</b>${ab(q.w,u)}</div>`:''}${q.u?`<p class="note">Pytanie niejednoznaczne – ${lekKey()} może przyjmować inną odpowiedź.</p>`:''}
- ${PATH.includes(q.m)?`<a class="lnk lekgo" href="#nauka" data-gomod="${esc(q.m)}">📖 Przeczytaj w module „${esc(q.m)}” →</a>`:''}`:''}</article>`}
+ ${PATH.includes(modOf(q.m))?`<a class="lnk lekgo" href="#nauka" data-gomod="${esc(modOf(q.m))}">📖 Przeczytaj w module „${esc(q.m)}” →</a>`:''}`:''}</article>`}
 function burst(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),c=['#ffd21f','#7fd1c8','#ff6b5b','#0b5258'];for(let i=0;i<14;i++){const d=document.createElement('i');d.className='lconf';const a=Math.random()*Math.PI*2,dist=40+Math.random()*50;d.style.cssText=`left:${r.left+30+Math.random()*40}px;top:${r.top+r.height/2}px;background:${c[i%4]};--x:${Math.cos(a)*dist}px;--y:${Math.sin(a)*dist-20}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),700)}}
 function lekAnswerHTML(q,pick){const u=new Set();
  return `<div class="copts">${q.o.map((o,j)=>`<div class="${q.a===j?'ok':j===pick?'no':''}" data-x="${j}"><span><b>${'ABCDE'[j]}.</b> ${ab(o,u)}</span></div>`).join('')}</div>
  ${q.a==null?`<p class="note">${esc(q.e||'Odpowiedź w przygotowaniu.')}</p>`:`<div class="lekexp"><b>Odpowiedź ${'ABCDE'[q.a]}.</b> ${ab(lekE(q),u)}</div>`}
  ${q.w?`<div class="dwarn"><b>Uwaga – aktualność</b>${ab(q.w,u)}</div>`:''}${q.u?`<p class="note">Pytanie niejednoznaczne – ${lekKey()} może przyjmować inną odpowiedź.</p>`:''}
- ${PATH.includes(q.m)?`<button class="lnk" data-gomod="${esc(q.m)}">Doczytaj w module „${esc(q.m)}” →</button>`:''}`}
+ ${PATH.includes(modOf(q.m))?`<button class="lnk" data-gomod="${esc(modOf(q.m))}">Doczytaj w module „${esc(q.m)}” →</button>`:''}`}
 function drawLekQ(){const v=$('v-lek'),q=lk.qs[lk.i],u=new Set();
  if(!q){const t=Math.round((Date.now()-lk.t0)/60000);const pct=Math.round(lk.score/lk.qs.length*100);
   v.innerHTML=`<div class="lekhead"><div><small>${lk.exam?'Egzamin':'Nauka'} zakończony</small><h2>${lk.score} z ${lk.qs.length} (${pct}%)</h2><p>${lk.exam?`Czas: ${t} min (na LEK-u to średnio 72 s na pytanie). Próg zdania LEK to 56%.`:''} ${pct>=56?'Dobry wynik.':'Wróć do błędnych pytań i doczytaj wskazane moduły.'}</p></div></div>
@@ -664,6 +683,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-subj
 $('subjBtn').onclick=()=>{$('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg(S.icon)}</div><div><small>Przedmiot</small><h2>Wybierz przedmiot</h2></div></div><p class="mlead">Każdy przedmiot ma własną ścieżkę nauki, fiszki, testy, przypadki kliniczne i słownik. Postęp zapisuje się osobno dla każdego.</p><div class="subjpick" style="margin-top:14px">${Object.values(SUBJ).map(x=>{const k=subjStats(x.id);return `<button type="button" class="sj ${x.id===S.id?'on':''}" data-subj="${x.id}"><span class="ic">${ART.svg(x.icon)}</span><span class="sjb"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small><em>${k.n} fiszek · ${k.done}/${k.mods} modułów</em></span></button>`}).join('')}</div>`;$('modal').classList.remove('hide');document.body.style.overflow='hidden';$('mClose').focus()};
 
 Promise.all(Object.values(SUBJ).map(x=>fetch(x.deck).then(r=>r.json()).then(d=>{DECKS[x.id]={sections:d.sections,cards:d.cards.map(c=>({s:c.s,q:c.q,a:c.a,k:hash(c.ok||c.q),id:c.id}))}}))).then(()=>{
+ splitBig();
  $('cMode').value=st.cMode||'due';
  if(window.KMAP)KMAP.init({SUBJ,DECKS,esc,known,prog:()=>st.prog,
   enter:id=>{closeModal();setSubject(id,true);location.hash='start';scrollTo(0,0)},
