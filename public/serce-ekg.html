@@ -30,11 +30,19 @@ nav button[aria-current=page]{color:var(--ink);font-weight:650;border-color:var(
 #phase{grid-column:2/-1;color:var(--mut);font-size:15px;min-height:1.6em}
 input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--sea)}
 #panel{padding:6px 0 30px}#panel p{margin-top:10px;max-width:62ch}#panel ul{padding-left:19px;margin-top:8px}#panel li{margin:4px 0}
-.lay{margin-top:14px}.lay button{display:flex;width:100%;align-items:center;gap:14px;min-height:48px;padding:0;text-align:left;border-bottom:1px solid var(--line);color:var(--mut)}
+.lay{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lay button{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;width:auto!important;min-height:76px!important;padding:10px 12px!important;border:2px solid var(--line)!important;border-radius:16px;background:var(--card,#fff);color:var(--mut);font-weight:650;line-height:1.2;transition:border-color .15s,background .15s}
+.lay button::before{display:none!important}.lay button{align-items:flex-start!important;text-align:left!important;justify-content:flex-start!important}.lay button .li{font-size:22px}.lay button[aria-pressed=true]{border-color:var(--sea)!important;background:light-dark(#e5f3f1,#123a37);color:var(--ink)}
+.lay button[aria-pressed=true]::after{content:'widoczne';font-size:11px;font-weight:700;color:var(--sea);text-transform:uppercase;letter-spacing:.04em}
+#linfo{margin-top:14px;padding:12px 14px;border-radius:14px;background:light-dark(#fff6d6,#3a3214);line-height:1.45;min-height:3em}#linfo b{display:block;margin-bottom:2px}
+.xx{}.lay button{display:flex;width:100%;align-items:center;gap:14px;min-height:48px;padding:0;text-align:left;border-bottom:1px solid var(--line);color:var(--mut)}
 .lay button::before{content:"";width:34px;height:20px;border-radius:99px;background:radial-gradient(circle at 10px 10px,#fff 7px,#0000 7.6px),light-dark(#b9c8c6,#42544f);flex:none}
 .lay button[aria-pressed=true]{color:var(--ink)}.lay button[aria-pressed=true]::before{background:radial-gradient(circle at 24px 10px,#fff 7px,#0000 7.6px),var(--sea)}
-.pat{columns:2;column-gap:24px;margin-top:10px}.pat button{display:block;width:100%;text-align:left;padding:6px 0;min-height:40px;line-height:1.25;color:var(--mut);break-inside:avoid;font-size:15px}
-.pat button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.pat{margin-top:6px}.pat h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.patg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.pat button{display:flex;flex-direction:column;justify-content:space-between;gap:6px;text-align:left;padding:10px 11px;min-height:84px;border:2px solid var(--line);border-radius:14px;background:var(--card,#fff);color:var(--ink);font-size:14px;font-weight:650;line-height:1.2;transition:border-color .15s,transform .1s}
+.pat button:hover{border-color:var(--sea)}.pat button:active{transform:scale(.98)}.pat button[aria-pressed=true]{border-color:var(--sea);background:light-dark(#e5f3f1,#123a37);box-shadow:0 0 0 3px light-dark(#0b525822,#7fd1c833)}
+.pat button canvas{width:100%;height:26px;display:block;border-radius:6px}
+#pmw{margin:4px 0 12px;padding:10px;border-radius:16px;background:light-dark(#f3f8f7,#0e2f2c);border:1px solid var(--line)}#pmw small{color:var(--mut);display:block;margin-bottom:6px}#pm{display:block;width:100%;border-radius:8px}
 #pinfo{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
 .lv button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;width:100%;min-height:52px;align-items:center;text-align:left;padding:0;border-bottom:1px solid var(--line)}
 .lv button:disabled{color:#8a9b9c;cursor:default}.lv span:first-child{color:var(--mut)}.lv span:last-child{color:var(--star);font-size:15px;letter-spacing:2px}
@@ -47,7 +55,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--sea)}
 .ans .ok{border-color:var(--good);background:light-dark(#e4f4ea,#143524)}.ans .bad{border-color:var(--bad);background:light-dark(#fbe9e7,#43201c)}
 .strip{display:block;width:100%;margin-top:14px;border-radius:8px}
 #fb{margin-top:16px}#fb>b.y{color:var(--good)}#fb>b.n{color:var(--bad)}#fb .ex{margin-top:14px;color:var(--mut);font-size:15px}
-.big{font-size:34px;font-weight:700}
+.big{font-size:34px;font-weight:700}.ghint{margin:6px 0 0;font-size:13.5px;color:var(--mut)}.gxp{color:#d98a00;font-weight:700}
 #ecgc{margin-top:26px}#ecgc .h{display:flex;flex-wrap:wrap;gap:0 16px;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:6px}
 #paper{position:relative}#ecg{display:block;width:100%;border-radius:8px;cursor:pointer}
 #paper button{position:absolute;color:#14282a;border-radius:6px;background:#ffffffb0;padding:0 6px;font-size:14px;font-weight:700;line-height:20px}
@@ -230,6 +238,17 @@ const vp=i=>[V[i*3],V[i*3+1],V[i*3+2]],nid=n=>NM.findIndex(x=>x[0].startsWith(n)
 const R=HEART.rng,ML=[['fat',R[0],[.62,.42,.16],1],['mus',R[1],[.5,.16,.13],1],['ves',R[2],[.42,.26,.2],1],['cor',R[3],[.5,.05,.04],0],['cor',R[4],[.16,.12,.24],0],['val',[R[5][0],HEART.vn],[.5,.34,.24],0],['val',[R[5][0]+HEART.vn,R[5][1]-HEART.vn],[.42,.12,.1],0],['ner',[i0.length,ti.length],[.9,.75,.35],0]];
 {const a=nid('Prawa tętnica wień'),b=nid('Zatoka wień'),c=nid('Zastawka trój'),d=nid('Mięsień brod'),e=nid('Tkanka');for(let i=nw;i<nv;i++){const l=lab[i],k=i>=nb?(l==NL.gang?[226,160,60]:[244,218,120]):l>=e?null:l>=d?[140,58,48]:l>=c?[226,204,172]:l>=b?[70,74,122]:[184,50,40];if(k)col.set(k,i*3)}}
 const LAY=[['fat','Tkanka tłuszczowa'],['mus','Mięsień sercowy'],['cor','Naczynia wieńcowe'],['ves','Wielkie naczynia'],['val','Zastawki i mięśnie brodawkowate'],['ner','Unerwienie'],['cond','Układ przewodzący'],['el','Elektrody'],['vec','Wektor serca']];
+const LIC={fat:'🧈',mus:'🫀',cor:'🩸',ves:'🔴',val:'🚪',ner:'🧠',cond:'⚡',el:'📍',vec:'➡️'};
+// co daje warstwa dla zrozumienia EKG – pokazywane po kliknięciu
+const LINF={fat:'Tłuszcz nasierdziowy otacza tętnice wieńcowe. Zdejmij go, żeby zobaczyć naczynia i mięsień pod spodem.',
+ mus:'Mięsień komór to główne źródło zespołu QRS. Im grubsza ściana (np. w przeroście), tym wyższe załamki R i głębsze S.',
+ cor:'Tętnice wieńcowe karmią mięsień. Zamknięcie jednej z nich daje uniesienie ST w odprowadzeniach, które „patrzą” na jej obszar: LAD → V1–V4, RCA → II, III, aVF.',
+ ves:'Aorta, pień płucny i żyły główne pomagają się zorientować: prawa strona serca jest na ekranie po lewej.',
+ val:'Zastawki oddzielają przedsionki od komór. Pierścień między nimi nie przewodzi prądu – jedyną drogą jest węzeł AV i pęczek Hisa.',
+ ner:'Nerw błędny zwalnia serce (wydłuża PR), układ współczulny je przyspiesza. Tak oddech i stres zmieniają rytm zatokowy.',
+ cond:'Włącz i patrz na iskry: węzeł SA → przedsionki (załamek P) → postój w węźle AV (odcinek PR) → pęczek Hisa i odnogi → włókna Purkinjego (zespół QRS).',
+ el:'Elektroda świeci, gdy fala pobudzenia biegnie w jej stronę – wtedy na zapisie kreska idzie w górę. Kliknij elektrodę, aby wybrać jej odprowadzenie.',
+ vec:'Wektor to suma wszystkich prądów serca w danej chwili. Jego rzut na oś odprowadzenia daje wysokość kreski. Przesuń suwak osi poniżej.'};
 
 /* aktywacja */
 const mm=(x,y,z)=>[(x-20)/34,(y-1238)/34,(z-125)/34],dA=new Float32Array(nw),angT=new Float32Array(nw),dV={};
@@ -414,7 +433,38 @@ function drawE(){
   c.strokeStyle='#10181a';c.lineWidth=EW<560?1.1:1.6;trace(c,s,x0,y,mmx,w0,st.t,w0);c.restore();
   const g=hidden()?0:cl(at(s,st.t)/.7,0,1);labs[l].style.background=g>.05?`rgba(255,210,31,${.35+.65*g})`:'';labs[l].style.boxShadow=g>.3?`0 0 ${12*g}px #ffd21f`:''});
  c.strokeStyle='#0b525899';c.lineWidth=1.5;c.beginPath();for(const x of[cx,cx+cw]){c.moveTo(x,0);c.lineTo(x,EH)}c.stroke();
+ marks(c,LEADS,i=>[i>5?cw:0,(i%6+.5)*rh+(OFF+bases[LEADS[i]])*mmx],mmx,w0);
 }
+
+/* ================= STRZAŁKI: charakterystyczna cecha każdej patologii na zapisie ================= */
+// [odprowadzenie, gdzie w pobudzeniu, podpis]; gdzie: P, PR, QRS, ST, T, f (linia przed QRS), delta
+const MK={sin:[['II','P','P przed każdym QRS']],tach:[['II','QRS','QRS gęsto: >100/min']],brad:[['II','f','długa przerwa: <60/min']],
+ af:[['V1','f','fale f zamiast P'],['II','QRS','RR niemiarowe']],fl:[['II','f','zęby piły – fale F']],av1:[['II','PR','PR > 200 ms']],
+ wen:[['II','PR','PR rośnie, potem P bez QRS']],mob:[['II','PR','PR stały, nagle P bez QRS']],av3:[['II','P','P bez związku z QRS']],
+ lbbb:[['V1','QRS','szeroki, ujemny QS'],['V6','QRS','szeroki R bez q']],rbbb:[['V1','QRS','rSR′ – „uszy królika”'],['V6','QRS','szerokie S']],
+ ste_a:[['V2','ST','uniesienie ST'],['III','ST','obniżenie lustrzane']],ste_i:[['III','ST','uniesienie ST'],['aVL','ST','obniżenie lustrzane']],
+ lvh:[['V1','QRS','głębokie S'],['V5','QRS','wysokie R']],rvh:[['V1','QRS','wysokie R w V1'],['I','QRS','głębokie S – oś w prawo']],
+ hk:[['V3','T','wysoki, spiczasty T']],wpw:[['II','delta','fala delta, krótki PR']],pvc:[['II','QRS','szeroki QRS bez P']],
+ vt:[['II','QRS','szerokie QRS, szybko']],vf:[['II','f','chaos – brak QRS']]};
+const MOFF={P:b=>b.p!=null?b.p+45:null,PR:b=>b.p!=null?(b.p+90+b.q)/2:null,QRS:b=>b.q+35,ST:b=>b.q+140,T:b=>b.q+(P[st.pat].tp||285),f:b=>b.q-170,delta:b=>b.q+12};
+// znajdź ostatnie już narysowane pobudzenie, przy którym cecha jest widoczna
+function markT(kind,w0){const pt=P[st.pat],f=MOFF[kind];if(pt.vf||!pt.b.length)return st.t-400>w0?st.t-400:null;let best=null;
+ const bs=pt.b.filter(b=>kind!=='QRS'||st.pat!=='pvc'||b.k!=='n');
+ for(const b of bs){for(const sh of[0,-LOOP,LOOP]){const bb={...b,p:b.p!=null?b.p+sh:null,q:b.q+sh},tm=f(bb);if(tm==null)continue;if(tm>=w0+80&&tm<=st.t-60&&(best==null||tm>best))best=tm}}return best}
+function arrow(c,x,y,txt,m,up){const L=Math.max(22,m*5.5),d=up?-1:1,y1=y+d*(L+4);c.save();c.strokeStyle='#e5484d';c.fillStyle='#e5484d';c.lineWidth=2.4;
+ c.beginPath();c.moveTo(x,y1);c.lineTo(x,y+d*6);c.stroke();c.beginPath();c.moveTo(x,y+d*1);c.lineTo(x-6,y+d*10);c.lineTo(x+6,y+d*10);c.closePath();c.fill();
+ c.font='700 12px system-ui,sans-serif';const tw=c.measureText(txt).width+12,tx=Math.max(2,Math.min(x-tw/2,c.canvas.width/(c.getTransform().a||1)-tw-2)),H=c.canvas.height/(c.getTransform().d||1),ty=Math.max(2,Math.min(H-20,up?y1-20:y1+2));
+ c.fillStyle='#e5484d';c.beginPath();c.roundRect?c.roundRect(tx,ty,tw,18,9):c.rect(tx,ty,tw,18);c.fill();c.fillStyle='#fff';c.fillText(txt,tx+6,ty+13);c.restore()}
+function marks(c,leads,place,m,w0){if(st.tab!='pat'||hidden())return;for(const [l,kind,txt] of MK[st.pat]||[]){const i=leads.indexOf(l);if(i<0)continue;const tm=markT(kind,w0);if(tm==null)continue;
+ const [x0,yb]=place(i),x=x0+(tm-w0)*m/40,v=at(sig.S[l],tm),y=yb-v*10*m;arrow(c,x,y,txt,m,v>=-0.05||kind==='f')}}
+/* Duży monitor obok modelu w zakładce Patologie: odprowadzenia z cechą danej patologii */
+function drawPM(){const cv=$('#pm');if(!cv)return;const ls=[...new Set((MK[st.pat]||[]).map(x=>x[0]))];while(ls.length<2)ls.push(ls[0]=='II'?'V1':'II');
+ const w=cv.clientWidth,m=w/75,rh=20*m,h=rh*2,r=fit(cv,w,h);cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);grid(c,w,h,m);
+ const w0=Math.floor(st.t/WIN)*WIN;c.lineJoin='round';
+ ls.forEach((l,i)=>{const yb=(i+.55)*rh+bases[l]*m;c.fillStyle='#5b6b6a';c.font='700 12px system-ui';c.fillText(l,4,i*rh+14);
+  c.save();c.beginPath();c.rect(0,i*rh,w,rh);c.clip();c.strokeStyle='#12292b30';c.lineWidth=1.1;trace(c,sig.S[l],0,yb,m,st.t-WIN+60,w0,w0-WIN);c.strokeStyle='#10181a';c.lineWidth=1.8;trace(c,sig.S[l],0,yb,m,w0,st.t,w0);c.restore()});
+ const cx=(st.t-w0)*m/40;c.strokeStyle='#0b5258aa';c.lineWidth=1.5;c.beginPath();c.moveTo(cx,0);c.lineTo(cx,h);c.stroke();
+ marks(c,ls,i=>[0,(i+.55)*rh+bases[ls[i]]*m],m,w0)}
 const mc=$('#monc');
 function drawM(){const w=mc.clientWidth,h=46,r=fit(mc,w,h),c=mc.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);const s=sig.S[st.lead],n=2200,b=bases[st.lead];
  c.strokeStyle='#4dff8e';c.lineWidth=1.8;c.lineJoin='round';c.shadowColor='#2bff7a';c.shadowBlur=7;c.beginPath();for(let x=0;x<=w-5;x+=1){const y=h/2+b*1.25-at(s,st.t-n*(1-x/(w-5)))*12.5;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
@@ -443,10 +493,15 @@ function phase(){
 /* ================= PANELE ================= */
 const pn=$('#panel');
 function panel(){
- if(st.tab=='serce'){pn.innerHTML=`<h2>Zdejmij warstwę</h2><p>Najedź na strukturę albo jej dotknij, a zobaczysz nazwę. Przeciągnij, żeby obrócić.</p><div class="lay">${LAY.map(([k,n])=>`<button data-l="${k}" aria-pressed="${st.L[k]}">${n}</button>`).join('')}</div>${st.L.vec?`<h3>Oś serca</h3><p style="margin:0"><b id="axf"></b></p><input id="axs" type="range" min="-150" max="180" step="5" value="${st.axis??45}" aria-label="Oś serca w stopniach"><canvas class="strip" id="axc" role="img" aria-label="Odprowadzenia I, aVF i II"></canvas>`:''}`;axis()}
- if(st.tab=='pat'){pn.innerHTML=`<h2>Patologie</h2><div class="pat" role="group" aria-label="Wzorce EKG">${IDS.map(i=>`<button data-pat="${i}" aria-pressed="${i==st.pat}">${P[i].n}</button>`).join('')}</div><div id="pinfo" aria-live="polite"></div>`;patInfo()}
+ if(st.tab=='serce'){pn.innerHTML=`<h2>Zdejmij warstwę</h2><p>Najedź na strukturę albo jej dotknij, a zobaczysz nazwę. Przeciągnij, żeby obrócić.</p><div class="lay">${LAY.map(([k,n])=>`<button data-l="${k}" aria-pressed="${st.L[k]}"><span class="li" aria-hidden="true">${LIC[k]}</span>${n}</button>`).join('')}</div><div id="linfo" aria-live="polite"><b>Kliknij warstwę</b>Każda pokazuje albo chowa część serca – i mówi, co z tego wynika dla zapisu EKG.</div>${st.L.vec?`<h3>Oś serca</h3><p style="margin:0"><b id="axf"></b></p><input id="axs" type="range" min="-150" max="180" step="5" value="${st.axis??45}" aria-label="Oś serca w stopniach"><canvas class="strip" id="axc" role="img" aria-label="Odprowadzenia I, aVF i II"></canvas>`:''}`;axis()}
+ if(st.tab=='pat'){const GN={rytm:'Rytmy',blok:'Bloki przewodzenia',komory:'Komory',niedo:'Niedokrwienie i elektrolity'};
+  pn.innerHTML=`<h2>Patologie</h2><div id="pmw"><small>Na żywo, zsynchronizowane z sercem · czerwona strzałka pokazuje cechę rozpoznawczą</small><canvas id="pm" role="img" aria-label="Zapis EKG wybranej patologii z zaznaczoną cechą"></canvas></div><div class="pat" role="group" aria-label="Wzorce EKG">${Object.keys(GN).map(g=>`<h4>${GN[g]}</h4><div class="patg">${IDS.filter(i=>P[i].g==g).map(i=>`<button data-pat="${i}" aria-pressed="${i==st.pat}"><span>${P[i].n}</span><canvas data-th="${i}" aria-hidden="true"></canvas></button>`).join('')}</div>`).join('')}</div><div id="pinfo" aria-live="polite"></div>`;
+  thumbs();patInfo();dirty=true}
  if(st.tab=='gra')game()}
 function axis(){const c=$('#axc');if(!c)return;const a=st.axis??45;$('#axf').textContent=mn(a)+'° – '+AXN[axC(a)].replace(/ \(.*/,'').toLowerCase();c._d=()=>drawStatic(c,'sin',['I','aVF','II'],4200,a);c._d()}
+function thumbs(){document.querySelectorAll('canvas[data-th]').forEach(cv=>{const id=cv.dataset.th,w=cv.clientWidth||120,h=26,r=fit(cv,w,h),c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);
+  const S=sigOf(id).S.II,b=base(S),t0=(P[id].b[1]||P[id].b[0]||{q:600}).q-400;c.strokeStyle=cv.closest('[aria-pressed=true]')?'#0b5258':'#5b6b6a';c.lineWidth=1.4;c.beginPath();
+  for(let x=0;x<=w;x++){const y=h*.62-(at(S,t0+x/w*2400)-b*0)*h*.32;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()})}
 function patInfo(){const p=P[st.pat];$('#pinfo').innerHTML=`<h2>${p.n}</h2><h3>Cechy w EKG</h3><ul>${CE[st.pat].map(x=>`<li>${x}</li>`).join('')}</ul><h3>Co się dzieje w sercu</h3><p>${p.m}</p><h3>Dlaczego zapis tak wygląda</h3><p>${p.w}</p>`}
 function setSig(){sig=st.axis!=null?build('sin',st.axis):sigOf(st.pat);for(const l of LEADS)bases[l]=base(sig.S[l]);dirty=true}
 function setPat(id,axis=null){st.pat=id;st.axis=axis;setSig()}
@@ -494,29 +549,32 @@ function dek(id,fin){
  return T}
 const LVL=[
 {n:'Mapa serca',i:'Zanim odczytasz zapis, musisz wiedzieć, na co patrzysz. Znajdź struktury na modelu. Obracaj go swobodnie, bo część leży z tyłu.',L:{fat:false,el:false},z:.82,
- f:()=>mix([pk('Kliknij prawą komorę',[lb('Prawa komora'),lb('Stożek')],'Prawa komora tworzy większość przedniej powierzchni serca. V1 i V2 leżą najbliżej niej.'),pk('Kliknij lewą komorę',[lb('Lewa komora'),lb('Koniuszek')],'Lewa komora leży po lewej stronie pacjenta i z tyłu, na ekranie po prawej. Ma najgrubszą ścianę i dominuje w zapisie QRS.'),pk('Kliknij prawy przedsionek',[lb('Prawy przeds'),lb('Uszko prawego')],'Prawy przedsionek leży po prawej stronie pacjenta, na ekranie po lewej. W jego górnej części znajduje się węzeł SA.'),pk('Obróć serce i kliknij lewy przedsionek',[lb('Lewy przeds'),lb('Uszko lewego')],'Lewy przedsionek leży z tyłu i uchodzą do niego żyły płucne. Z przodu widać tylko jego uszko.',{see:Math.PI}),pk('Kliknij gałąź międzykomorową przednią (LAD)',[lb('Gałąź międzykomorowa przednia')],'Biegnie z przodu, w bruździe między komorami, ku koniuszkowi. Jej zamknięcie powoduje zawał ściany przedniej.'),pk('Kliknij prawą tętnicę wieńcową (RCA)',[lb('Prawa tętnica wień'),lb('Gałąź brzeżna prawa')],'Biegnie w bruździe między prawym przedsionkiem a prawą komorą. Zwykle zaopatruje ścianę dolną.'),pk('Kliknij żyłę główną górną',[lb('Żyła główna górna')],'Uchodzi od góry do prawego przedsionka. Przy jej ujściu leży węzeł SA.')])},
+ f:()=>mix([pk('🫀 Znajdź prawą komorę – to ona leży tuż za mostkiem',[lb('Prawa komora'),lb('Stożek')],'Prawa komora tworzy większość przedniej powierzchni serca. V1 i V2 leżą najbliżej niej.'),pk('💪 Znajdź lewą komorę – najgrubszy mięsień serca',[lb('Lewa komora'),lb('Koniuszek')],'Lewa komora leży po lewej stronie pacjenta i z tyłu, na ekranie po prawej. Ma najgrubszą ścianę i dominuje w zapisie QRS.'),pk('Znajdź prawy przedsionek – to tu mieszka rozrusznik serca',[lb('Prawy przeds'),lb('Uszko prawego')],'Prawy przedsionek leży po prawej stronie pacjenta, na ekranie po lewej. W jego górnej części znajduje się węzeł SA.'),pk('🔄 Obróć serce i znajdź lewy przedsionek (z tyłu!)',[lb('Lewy przeds'),lb('Uszko lewego')],'Lewy przedsionek leży z tyłu i uchodzą do niego żyły płucne. Z przodu widać tylko jego uszko.',{see:Math.PI}),pk('🩸 Znajdź tętnicę „wdowiarkę” – gałąź przednią zstępującą (LAD)',[lb('Gałąź międzykomorowa przednia')],'Biegnie z przodu, w bruździe między komorami, ku koniuszkowi. Jej zamknięcie powoduje zawał ściany przedniej.'),pk('🩸 Znajdź prawą tętnicę wieńcową (RCA)',[lb('Prawa tętnica wień'),lb('Gałąź brzeżna prawa')],'Biegnie w bruździe między prawym przedsionkiem a prawą komorą. Zwykle zaopatruje ścianę dolną.'),pk('Znajdź żyłę główną górną – wpada do serca od góry',[lb('Żyła główna górna')],'Uchodzi od góry do prawego przedsionka. Przy jej ujściu leży węzeł SA.')])},
 {n:'Droga impulsu',i:'Impuls powstaje w węźle SA, zwalnia w węźle AV, a potem szybko obiega komory. Klikaj elementy układu przewodzącego w kolejności, w jakiej dociera do nich pobudzenie.',L:{fat:false,cor:false,cond:true,el:false},z:.95,keep:1,
- f:()=>[pk('Gdzie zaczyna się pobudzenie?',['sa'],'Węzeł SA leży przy ujściu żyły głównej górnej. Pobudza się sam 60–100 razy na minutę.',{at:0}),pk('Fala przeszła przez przedsionki. Gdzie teraz zwalnia?',['av'],'Węzeł AV zatrzymuje impuls na około 0,1 s. Dzięki temu przedsionki zdążą opróżnić się do komór. W zapisie to odcinek PR.',{at:95}),pk('Którędy impuls przechodzi do komór?',['his'],'Pęczek Hisa to jedyne prawidłowe elektryczne połączenie przedsionków z komorami.',{at:115}),pk('Co prowadzi impuls do prawej komory?',['rbb'],'Prawa odnoga biegnie po prawej stronie przegrody do mięśnia brodawkowatego przedniego.',{at:135}),pk('A do lewej komory?',['laf','lpf'],'Lewa odnoga dzieli się na wiązkę przednią i tylną.',{at:135}),pk('Co roznosi impuls pod wsierdziem?',['pr','pl'],'Włókna Purkinjego pobudzają mięsień od wsierdzia ku nasierdziu. Powstaje zespół QRS.',{at:158})]},
+ f:()=>[pk('⚡ Gdzie rodzi się każde uderzenie serca? Kliknij naturalny rozrusznik.',['sa'],'Węzeł SA leży przy ujściu żyły głównej górnej. Pobudza się sam 60–100 razy na minutę.',{at:0}),pk('⏸️ Fala obiegła przedsionki. Gdzie impuls robi krótki postój? (na EKG to odcinek PR)',['av'],'Węzeł AV zatrzymuje impuls na około 0,1 s. Dzięki temu przedsionki zdążą opróżnić się do komór. W zapisie to odcinek PR.',{at:95}),pk('🌉 Kliknij jedyny „most” elektryczny z przedsionków do komór',['his'],'Pęczek Hisa to jedyne prawidłowe elektryczne połączenie przedsionków z komorami.',{at:115}),pk('➡️ Którą „autostradą” impuls jedzie do prawej komory?',['rbb'],'Prawa odnoga biegnie po prawej stronie przegrody do mięśnia brodawkowatego przedniego.',{at:135}),pk('⬅️ A którą do lewej komory?',['laf','lpf'],'Lewa odnoga dzieli się na wiązkę przednią i tylną.',{at:135}),pk('🕸️ Ostatni etap: sieć włókien, która w ułamku sekundy pobudza całe komory. Kliknij ją.',['pr','pl'],'Włókna Purkinjego pobudzają mięsień od wsierdzia ku nasierdziu. Powstaje zespół QRS.',{at:158})]},
 {n:'Załamki',i:'P to pobudzenie przedsionków. Odcinek PR to postój w węźle AV. QRS to pobudzenie komór, ST to czas, gdy całe komory są pobudzone, a T to ich repolaryzacja. Wskaż je na zapisie.',L:{fat:false,cond:true,el:false},z:.82,
- f:()=>mix([['załamek P','P','To pobudzenie przedsionków. Trwa do 120 ms, czyli do 3 małych kratek.'],['odcinek PR','PR','Płaski fragment między końcem P a początkiem QRS. Impuls czeka wtedy w węźle AV.'],['zespół QRS','QRS','Pobudzenie komór. Zwykle trwa do 110 ms, czyli niecałe 3 małe kratki.'],['odcinek ST','ST','Fragment od końca QRS do początku T. Jego uniesienie może oznaczać świeży zawał.'],['załamek T','T','Repolaryzacja komór. Zwykle ma ten sam kierunek co QRS.']].map(([n,k,w])=>({t:'wave',q:`Kliknij ${n}`,k,why:w})))},
+ f:()=>mix([['załamek P','P','To pobudzenie przedsionków. Trwa do 120 ms, czyli do 3 małych kratek.'],['odcinek PR','PR','Płaski fragment między końcem P a początkiem QRS. Impuls czeka wtedy w węźle AV.'],['zespół QRS','QRS','Pobudzenie komór. Zwykle trwa do 110 ms, czyli niecałe 3 małe kratki.'],['odcinek ST','ST','Fragment od końca QRS do początku T. Jego uniesienie może oznaczać świeży zawał.'],['załamek T','T','Repolaryzacja komór. Zwykle ma ten sam kierunek co QRS.']].map(([n,k,w])=>({t:'wave',q:`👆 Kliknij na zapisie: ${n}`,k,why:w})))},
 {n:'Elektrody',i:'Elektrody V1–V6 otaczają serce łukiem. Kolejność i miejsce mają znaczenie: przesunięcie o jedno międzyżebrze może naśladować chorobę. Pamiętaj, że lewa strona pacjenta jest na ekranie po prawej.',L:{fat:false,el:true},z:.64,
- f:()=>mix(['V1','V2','V3','V4','V5','V6']).map(k=>({t:'place',q:`Gdzie przykleisz ${k}?`,k,why:`${k}: ${EN[k][1]}.`}))},
+ f:()=>mix(['V1','V2','V3','V4','V5','V6']).map(k=>({t:'place',q:`📍 Przyklej elektrodę ${k} – kliknij właściwe miejsce na klatce`,k,why:`${k}: ${EN[k][1]}.`}))},
 {n:'Oś serca',i:'Wektor biegnący ku elektrodzie daje wychylenie w górę, a od niej w dół. Najpierw spójrz na I i aVF. Oba dodatnie: oś prawidłowa. I dodatnie, aVF ujemne: sprawdź II, a jeśli też jest ujemne, oś odchyla się w lewo. I ujemne, aVF dodatnie: w prawo. Oba ujemne: oś skrajna.',L:{fat:false,el:false,vec:true},z:.82,
  f:()=>{const c=[rnd([20,50,75]),rnd([-45,-60,-70]),rnd([110,125,140]),rnd([-115,-130])].map(a=>ch('Jaka to oś?',AXN.map((n,i)=>[n,{axis:AXE[i]},['I','aVF','II']]),axC(a),axWhy(a),{hide:1,axis:a,strip:['I','aVF','II']}));return[{t:'slide',q:'Ustaw suwakiem oś prawidłową',k:0},...mix(c),{t:'slide',q:'Teraz odchyl oś w lewo',k:1},{t:'slide',q:'I jeszcze w prawo',k:2}]}},
 {n:'Dekalog: zapis prawidłowy',i:'Każdy zapis opisuj w tej samej kolejności, a niczego nie pominiesz: technika, rytm, częstość, oś, P, PR, QRS, ST, T, QT. Zacznij od zdrowego serca.',L:{fat:false,cond:true,vec:true,el:false},z:.82,h:4,f:()=>dek('sin')},
 {n:'Dekalog: pacjent',i:'Ta sama lista dziesięciu kroków, ale w zapisie coś jest nie tak. Na końcu postaw rozpoznanie.',L:{fat:false,cond:true,vec:true,el:false},z:.82,h:4,f:()=>dek(rnd(['av1','lbbb','lvh','brad','ste_a','ste_i']),1)},
 {n:'Gdzie leży problem?',i:'Z zapisu odczytasz miejsce uszkodzenia. Obejrzyj 12 odprowadzeń pod modelem i kliknij chory element na sercu.',L:{fat:false,cond:true,el:false},z:.82,
- f:()=>mix([['rbbb',['rbb'],'Które włókno nie przewodzi?'],['lbbb',['laf','lpf'],'Które włókno nie przewodzi?'],['av3',['av','his'],'Gdzie zatrzymuje się każde pobudzenie?'],['ste_a',[lb('Gałąź międzykomorowa przednia'),lb('Pień lewej')],'Która tętnica się zamknęła?'],['ste_i',[lb('Prawa tętnica wień'),lb('Gałąź międzykomorowa tylna'),lb('Gałąź brzeżna prawa')],'Która tętnica się zamknęła?'],['wen',['av'],'Który element męczy się z uderzenia na uderzenie?']]).map(([p,ok,q])=>pk(q,ok,`${P[p].n}. ${CE[p].slice(0,3).join('. ')}.`,{pat:p,hide:1,ecg:1}))},
+ f:()=>mix([['rbbb',['rbb'],'🔍 Zapis pokazuje blok. Kliknij odnogę albo wiązkę, która przestała przewodzić.'],['lbbb',['laf','lpf'],'🔍 Zapis pokazuje blok. Kliknij odnogę albo wiązkę, która przestała przewodzić.'],['av3',['av','his'],'🚧 Przedsionki i komory biją każde swoim rytmem. Gdzie impuls utyka?'],['ste_a',[lb('Gałąź międzykomorowa przednia'),lb('Pień lewej')],'🚨 Uniesienie ST wskazuje ścianę serca. Kliknij tętnicę, która się zamknęła.'],['ste_i',[lb('Prawa tętnica wień'),lb('Gałąź międzykomorowa tylna'),lb('Gałąź brzeżna prawa')],'🚨 Uniesienie ST wskazuje ścianę serca. Kliknij tętnicę, która się zamknęła.'],['wen',['av'],'😮‍💨 PR wydłuża się z każdym uderzeniem, aż jedno wypada. Który element serca „męczy się”?']]).map(([p,ok,q])=>pk(q,ok,`${P[p].n}. ${CE[p].slice(0,3).join('. ')}.`,{pat:p,hide:1,ecg:1}))},
 {n:'Dyżur',i:'Osiem zapisów, bez podpowiedzi. Rozpoznaj każdy z nich.',L:{fat:false,cond:true,vec:true,el:false},z:.82,
- f:()=>mix(IDS).slice(0,8).map(id=>{const ot=mix(IDS.filter(i=>i!=id)),s=ot.filter(i=>P[i].g==P[id].g).slice(0,2),o=mix([id,...s,...ot.filter(i=>!s.includes(i)).slice(0,3-s.length)]);return ch('Co to za zapis?',o.map(i=>[P[i].n,i,['II','V1','V6']]),o.indexOf(id),CE[id].join('. ')+'.',{hide:1,ecg:1,pat:id,strip:['II','V1','V6']})})}];
+ f:()=>mix(IDS).slice(0,8).map(id=>{const ot=mix(IDS.filter(i=>i!=id)),s=ot.filter(i=>P[i].g==P[id].g).slice(0,2),o=mix([id,...s,...ot.filter(i=>!s.includes(i)).slice(0,3-s.length)]);return ch('🩺 Dyżur: co pokazuje monitor?',o.map(i=>[P[i].n,i,['II','V1','V6']]),o.indexOf(id),CE[id].join('. ')+'.',{hide:1,ecg:1,pat:id,strip:['II','V1','V6']})})}];
 const LV=LVL;let save=[];try{save=JSON.parse(localStorage.getItem('kursEKG')||'[]');if(!Array.isArray(save))save=[]}catch{}
+let XPT=+(localStorage.getItem('kursEKG-xp')||0)||0;
+// punkty: lokalnie i wspólnie z kursem w Indukcji
+function xp(n){XPT+=n;try{localStorage.setItem('kursEKG-xp',XPT)}catch{}try{host&&host.KURS&&host.KURS.xp&&host.KURS.xp(n)}catch{}}
 const keep=()=>{try{localStorage.setItem('kursEKG',JSON.stringify(save))}catch{}},hearts=(n,m)=>'♥'.repeat(n)+'♡'.repeat(Math.max(0,m-n));
 function game(){
- if(!G){const nx=LVL.findIndex((_,i)=>!save[i]);pn.innerHTML=`<h2>Od impulsu do rozpoznania</h2><p>${nx<0?'Gra ukończona. Możesz powtórzyć dowolny poziom.':'Dziewięć poziomów. Każdy odblokowuje następny.'}</p><div class="lv" style="margin-top:12px">${LVL.map((l,i)=>`<button data-g="lvl" data-i="${i}" ${i&&!save[i-1]?'disabled':''} class="${i==nx?'now':''}"><span>${i+1}</span><span>${l.n}</span><span aria-label="${save[i]?'gwiazdki: '+save[i]+' z 3':i==nx?'następny':i&&!save[i-1]?'zablokowany':''}">${save[i]?'★'.repeat(save[i])+'☆'.repeat(3-save[i]):''}</span></button>`).join('')}</div>${save.length?'<button class="txt" data-g="reset">Zacznij od nowa</button>':''}`;return}
+ if(!G){const nx=LVL.findIndex((_,i)=>!save[i]);pn.innerHTML=`<h2>Od impulsu do rozpoznania</h2><p>${nx<0?'Gra ukończona. Możesz powtórzyć dowolny poziom.':`Dziewięć poziomów, każdy odblokowuje następny. Za każdą dobrą odpowiedź +10 XP, za serię +5, za gwiazdkę +20. Masz już <b class="gxp">⚡ ${XPT} XP</b>.`}</p><div class="lv" style="margin-top:12px">${LVL.map((l,i)=>`<button data-g="lvl" data-i="${i}" ${i&&!save[i-1]?'disabled':''} class="${i==nx?'now':''}"><span>${i+1}</span><span>${l.n}</span><span aria-label="${save[i]?'gwiazdki: '+save[i]+' z 3':i==nx?'następny':i&&!save[i-1]?'zablokowany':''}">${save[i]?'★'.repeat(save[i])+'☆'.repeat(3-save[i]):''}</span></button>`).join('')}</div>${save.length?'<button class="txt" data-g="reset">Zacznij od nowa</button>':''}`;return}
  const l=LVL[G.l];
  if(!G.task){pn.innerHTML=G.end?`<h2>${G.end>0?'Poziom ukończony':'Koniec prób'}</h2>${G.end>0?`<p class="big" style="color:var(--star)" aria-label="gwiazdki: ${G.end} z 3">${'★'.repeat(G.end)}${'☆'.repeat(3-G.end)}</p><p>${G.l<8?`Odblokowano: ${LVL[G.l+1].n}.`:'To był ostatni poziom. Umiesz już opisać EKG krok po kroku.'}</p>`:'<p>Błędy pokazały, co warto powtórzyć. Zadania wylosują się na nowo.</p>'}${G.end>0&&G.l<8?`<button class="go" data-g="lvl" data-i="${G.l+1}">Następny poziom</button>`:`<button class="go" data-g="lvl" data-i="${G.l}">Zagraj jeszcze raz</button>`}<br><button class="txt" data-g="menu">Wszystkie poziomy</button>`:`<div class="top"><span>Poziom ${G.l+1} z 9</span></div><h2 style="margin-top:6px">${l.n}</h2><p>${l.i}</p><button class="go" data-g="start">Zaczynamy</button><br><button class="txt" data-g="menu">Wszystkie poziomy</button>`;return}
  const t=G.task,f=G.fb;
- let h=`<div class="top"><span>${l.n}</span><b aria-label="pozostałe próby: ${G.life}">${hearts(G.life,G.max)}</b></div><div class="bar"><i style="width:${G.done/G.n*100}%"></i></div><h2>${t.q}</h2>`;
+ let h=`<div class="top"><span>${l.n} · <span class="gxp">⚡ ${XPT} XP</span></span><b aria-label="pozostałe próby: ${G.life}">${hearts(G.life,G.max)}</b></div><div class="bar"><i style="width:${G.done/G.n*100}%"></i></div><h2>${t.q}</h2>${!f&&(t.t=='pick'||t.t=='place')?`<p class="ghint">👆 Odpowiedź zaznacz na modelu serca ${innerWidth<861?'powyżej':'obok'}</p>`:''}`;
  if(t.strip)h+=`<canvas class="strip" id="gs" role="img" aria-label="Zapis EKG, odprowadzenia ${t.strip.join(', ')}"></canvas>`;
  if(t.t=='wave')h+=`<canvas class="strip" id="gw" style="cursor:pointer" role="img" aria-label="Jeden cykl serca w odprowadzeniu II. Kliknij właściwy fragment."></canvas>`;
  if(t.t=='slide')h+=`<canvas class="strip" id="gs" role="img" aria-label="Odprowadzenia I, aVF i II"></canvas><input id="axr" type="range" min="-150" max="180" step="5" value="${st.axis}" aria-label="Oś serca w stopniach" ${f?'disabled':''}><p id="axv" style="margin:0">Oś ${mn(st.axis)}°</p>${f?'':'<button class="go" data-g="slide">Sprawdź</button>'}`;
@@ -535,7 +593,7 @@ function beat(c,k,bad){const w=c.clientWidth,m=w/(WV/40),h=w*.62,r=fit(c,w,h),g=
 function startTask(){const l=LVL[G.l],t=G.task=G.q[0];G.fb=G.show=null;setHot(null);tip();layers(l.L);if(t.t=='pick'&&!l.keep)go(0,.1,l.L.el?EZ():l.z);
  if(t.t=='slide'){setPat('sin',t.k==0?-80:50)}else setPat(t.pat||'sin',t.axis??null);
  if(t.pat||t.axis!=null){st.t=0;st.play=true}if(t.ecg)setLead('II');panel();sync();if(innerWidth<861&&(t.t=='choice'||t.t=='wave'||t.t=='slide'))pn.scrollIntoView({block:'start'});else if(innerWidth<861)$('main').scrollIntoView({block:'start'})}
-function answer(ok,x={}){const t=G.task;if(G.fb)return;G.fb={ok,why:t.why||'',...x};
+function answer(ok,x={}){const t=G.task;if(G.fb)return;G.fb={ok,why:t.why||'',...x};G.cb=ok?(G.cb||0)+1:0;if(ok)xp(10+(G.cb>=3?5:0));
  if(ok){G.q.shift();G.done++;if(t.t=='place')G.placed.add(t.k)}else{G.life--;const q=G.q.shift();LVL[G.l].keep||t.t=='slide'?G.q.unshift(q):G.q.push(q)}
  if(t.t=='pick'){const k=t.ok[0];G.show={key:k,n:typeof k=='number'?NM[k]:CK[k]};if(!ok&&t.see)go(t.see,.15);if(t.at!=null&&ok){st.t=(P.sin.b[1].p+t.at)%LOOP;st.sp=.04;st.play=true}hot=null;setHot(G.show)}
  if(t.t=='place'){G.show={key:t.k,n:EN[t.k]};hot=null;setHot(G.show)}
@@ -548,7 +606,7 @@ function gameClick(a,i){i=+i;
  if(a=='reset'){save=[];keep();panel()}
  if(a=='lvl'&&(!i||save[i-1])){G={l:i};st.sp=.25;layers(LVL[i].L);setPat('sin');go(0,.1,LVL[i].L.el?EZ():LVL[i].z);panel();sync()}
  if(a=='start'){const l=LVL[G.l];G.q=l.f();G.n=G.q.length;G.done=0;G.life=G.max=l.h||3;G.placed=new Set();startTask()}
- if(a=='next'){st.sp=.25;if(!G.life){G.task=null;G.end=-1;panel();sync()}else if(!G.q.length){G.task=null;G.end=Math.max(1,3-(G.max-G.life));save[G.l]=Math.max(save[G.l]||0,G.end);keep();layers(LVL[G.l].L);panel();sync()}else startTask()}
+ if(a=='next'){st.sp=.25;if(!G.life){G.task=null;G.end=-1;panel();sync()}else if(!G.q.length){G.task=null;G.end=Math.max(1,3-(G.max-G.life));save[G.l]=Math.max(save[G.l]||0,G.end);xp(G.end*20);keep();layers(LVL[G.l].L);panel();sync()}else startTask()}
  if(a=='ans'){const t=G.task,o=t.o[i];answer(i==t.ok,{i,ex:i!=t.ok&&o[1]?o:null})}
  if(a=='slide'){const t=G.task,k=axC(st.axis);answer(k==t.k,{msg:`To ${AXN[k].replace(/^./,c=>c.toLowerCase())}.`,why:axWhy(st.axis)})}}
 pn.addEventListener('input',e=>{if(e.target.id=='axs'){st.axis=+e.target.value;setSig();axis()}if(e.target.id=='axr'){st.axis=+e.target.value;setSig();$('#axv').textContent=`Oś ${mn(st.axis)}°`;$('#gs')._d()}});
@@ -561,12 +619,12 @@ for(const l of LEADS){const b=labs[l]=document.createElement('button');b.textCon
 const cutYaw=-Math.atan2(Cn[0],Cn[2]),cutPitch=Math.min(1.448,Math.atan2(Cn[1],hyp(Cn[0],Cn[2])));
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;tip();
  if(d.tab)setTab(d.tab);
- else if(d.l){st.L[d.l]=!st.L[d.l];if(d.l=='el'&&st.L.el&&st.zoom>.8)go(st.yaw,st.pitch,EZ());if(d.l=='vec'){if(!st.L.vec)setPat('sin');panel();$('[data-l=vec]').focus()}sync()}
+ else if(d.l){st.L[d.l]=!st.L[d.l];{const li=$('#linfo');if(li)li.innerHTML=`<b>${LIC[d.l]} ${LAY.find(x=>x[0]==d.l)[1]}${st.L[d.l]?'':' – schowane'}</b>${LINF[d.l]}`}if(d.l=='el'&&st.L.el&&st.zoom>.8)go(st.yaw,st.pitch,EZ());if(d.l=='vec'){if(!st.L.vec)setPat('sin');panel();$('[data-l=vec]').focus()}sync()}
  else if('cut' in d){st.cut=!st.cut;st.cut?go(cutYaw,cutPitch,Math.max(st.zoom,1)):go(0,.08);sync()}
  else if(d.v)go(0,d.v=='f'?.08:1.35);
  else if(d.s){st.sp=+d.s;sync()}
  else if(d.lab)setLead(d.lab);
- else if(d.pat){lastPat=d.pat;setPat(d.pat);document.querySelectorAll('[data-pat]').forEach(x=>x.setAttribute('aria-pressed',x==b));patInfo();if(innerWidth<861)$('#pinfo').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})}
+ else if(d.pat){lastPat=d.pat;setPat(d.pat);st.t=0;st.play=true;document.querySelectorAll('[data-pat]').forEach(x=>x.setAttribute('aria-pressed',x==b));thumbs();patInfo();if(innerWidth<861)$('#pinfo').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})}
  else if(d.g)gameClick(d.g,d.i);
  else if(b.id=='play'){st.play=!st.play;sync()}});
 $('#seek').addEventListener('input',e=>{st.t=+e.target.value;st.play=false;sync()});
@@ -587,7 +645,7 @@ function size(){const v=$('#view');if(!v.clientWidth)return;W=v.clientWidth;Hh=v
 let prev=performance.now(),ph='',tick=false;
 // gdy zmienia się tylko czas, a fala nie jest widoczna na sercu, sceny 3D nie trzeba rysować od nowa
 function render(full=true){if(full||st.L.cond||st.L.vec){cam();SC=Math.min(W,Hh)*1.45*st.zoom;glowAt(st.t);if(draw3)draw3();overlay()}
- if(!$('#ecgc').hidden)drawE();if(!$('#mon').hidden)drawM();
+ if(!$('#ecgc').hidden)drawE();if(st.tab=='pat')drawPM();if(!$('#mon').hidden)drawM();
  const s=phase();if(s!=ph)$('#phase').textContent=ph=s;const k=$('#seek');if(document.activeElement!=k||st.play)k.value=st.t;k.setAttribute('aria-valuetext',(st.t/1000).toFixed(1).replace('.',',')+' s z 9 s')}
 function frame(now){if(window.__pause){prev=now;requestAnimationFrame(frame);return}const d=Math.min(100,now-prev);prev=now;
  if(st.play){st.t=(st.t+d*st.sp)%LOOP;tick=true}

@@ -245,7 +245,7 @@ function landing(){const p=price(),n=L.filter((_,i)=>done(i)).length,nx=L.findIn
 
  <section><h2>Twoja ścieżka</h2>${pathHTML()}</section>
  ${weakHTML()}
- <section><h2>Co umiesz po kursie</h2><ul class="kcan">${['ocenisz każdy zapis w stałej kolejności: rytm, częstość, oś, odstępy, ST i T','policzysz częstość i zmierzysz PR, QRS i QTc','wyznaczysz oś z trzech odprowadzeń','rozpoznasz bloki AV, bloki odnóg i WPW','odróżnisz migotanie i trzepotanie przedsionków, częstoskurcz i migotanie komór','wskażesz ścianę zawału i tętnicę, rozpoznasz przerost i hiperkaliemię'].map(x=>`<li>${x}</li>`).join('')}</ul></section>
+ <details class="kcand"><summary><span>🎯 Co umiesz po kursie</span><small>6 umiejętności · rozwiń</small></summary><ul class="kcan">${['ocenisz każdy zapis w stałej kolejności: rytm, częstość, oś, odstępy, ST i T','policzysz częstość i zmierzysz PR, QRS i QTc','wyznaczysz oś z trzech odprowadzeń','rozpoznasz bloki AV, bloki odnóg i WPW','odróżnisz migotanie i trzepotanie przedsionków, częstoskurcz i migotanie komór','wskażesz ścianę zawału i tętnicę, rozpoznasz przerost i hiperkaliemię'].map(x=>`<li>${x}</li>`).join('')}</ul></details>
  <section class="kprice"><div><small>Cena</small><b>${(p/100).toFixed(2).replace('.',',')} zł</b><span>jednorazowo, dostęp na rok</span></div>
   <div><p>Teraz trwa test: cały kurs jest otwarty za darmo. Pełna wersja dostanie rozszerzone przypadki z prawdziwymi zapisami, comiesięczne nowe EKG i powtórki przed LEK. Zapisz się, a dostaniesz ją jako pierwszy, w cenie dla pierwszych osób.</p>
   <form id="kJoin" class="kjoin" novalidate><label class="sr" for="kMail">E-mail</label><input id="kMail" type="email" autocomplete="email" placeholder="twoj@email.pl" required maxlength="190">
@@ -382,5 +382,5 @@ function heroHTML(){const n=L.filter((_,i)=>done(i)).length,nx=L.findIndex((_,i)
  ${n?`<div class="kprog"><span class="sjp"><i style="width:${n/L.length*100}%"></i></span><em>${n} z ${L.length} lekcji</em></div>`:''}
  <div class="row"><a class="pri big" href="${KP}#kurs/${nx<0?'swiadectwo':nx+1}">${nx<0?'Twoje świadectwo':n?'Kontynuuj lekcję '+(nx+1):'Zacznij lekcję 1'} →</a><a class="kghost" href="${KP||'#kurs'}">Cały kurs</a></div></div>
  <svg viewBox="0 0 300 120" aria-hidden="true" class="kwave"><path d="M0 70h60l8-8 8 8h14l6 8 10-58 10 74 8-24h30l14-14 14 14h100" fill="none" stroke="#ffd21f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>`}
-return {init:c=>{ctx=c},draw,heroHTML,ev,L,ZR,AKT,_t:()=>({n:L.length,q:L.reduce((a,l)=>a+l.q.length,0)})};
+return {xp:n=>{XP(n);ctx&&ctx.save()},init:c=>{ctx=c},draw,heroHTML,ev,L,ZR,AKT,_t:()=>({n:L.length,q:L.reduce((a,l)=>a+l.q.length,0)})};
 })();
