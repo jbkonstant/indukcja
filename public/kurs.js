@@ -202,8 +202,8 @@ const FL=[[FIG.papier,'Papier EKG: kratki to czas (poziomo) i napięcie (pionowo
 [S_('AVB1','I stopień: PR długi, ale stały.',['II']),S_('W','Wenckebach: PR rośnie, aż jedno P wypada.',['II']),S_('M2','Mobitz II: PR stały, nagle P bez QRS.',['II']),S_('AVB3','III stopień: P i QRS niezależne.',['II']),S_('LBBB','Blok lewej odnogi: szeroki QRS, V1 ujemny, V6 dodatni.',['V1','V6']),S_('RBBB','Blok prawej odnogi: rsR′ w V1.',['V1','V6']),S_('WPW','WPW: krótki PR i fala delta.',['II','V5'])],
 [FIG.tachy,'Szybki rytm? Najpierw szerokość QRS i miarowość.',S_('AF','Migotanie przedsionków.',['II','V1']),S_('AFL','Trzepotanie przedsionków.',['II']),S_('PVC','Pobudzenie przedwczesne komorowe.',['II']),S_('VT','Częstoskurcz komorowy.',['II']),S_('VF','Migotanie komór.',['II'])],
 [FIG.sciany,'Ściany serca i ich odprowadzenia.',S_('STA','Zawał ściany przedniej: ST w górę w V1–V4.',['V1','V2','V3','V4']),S_('STI','Zawał ściany dolnej.',['II','III','aVF','aVL']),S_('LVH','Przerost lewej komory.',['V1','V5']),S_('K','Hiperkaliemia: wysokie, wąskie T.',['II','V3'])]];
-function figsHTML(i){const f=FL[i]||[],out=[];for(let k=0;k<f.length;k++){const x=f[k];if(x==='ANIM'){if(window.GRY)out.push(`<figure class="kfig kfigw">${GRY.animHTML()}<figcaption>${esc(f[k+1])}</figcaption></figure>`);k++}else if(typeof x==='string'&&x.startsWith('<svg')){out.push(`<figure class="kfig">${x}<figcaption>${esc(f[k+1])}</figcaption></figure>`);k++}else if(x&&x.k)out.push(`<figure class="kfig"><canvas data-ekg="${x.k}" data-l="${x.l.join(',')}" data-ms="4000" aria-label="${esc(x.c)}"></canvas><figcaption>${esc(x.c)}</figcaption></figure>`)}
- return out.length?`<section class="kpics"><h2 class="kph">👀 Najpierw obrazki</h2><div class="kfigs">${out.join('')}</div></section>`:''}
+function figItems(i){const f=FL[i]||[],out=[];for(let k=0;k<f.length;k++){const x=f[k];if(x==='ANIM'){if(window.GRY)out.push(`<figure class="kfig kfigw">${GRY.animHTML()}<figcaption>${esc(f[k+1])}</figcaption></figure>`);k++}else if(typeof x==='string'&&x.startsWith('<svg')){out.push(`<figure class="kfig">${x}<figcaption>${esc(f[k+1])}</figcaption></figure>`);k++}else if(x&&x.k)out.push(`<figure class="kfig"><canvas data-ekg="${x.k}" data-l="${x.l.join(',')}" data-ms="4000" aria-label="${esc(x.c)}"></canvas><figcaption>${esc(x.c)}</figcaption></figure>`)}
+ return out}
 const PASS=0.75,PRICES=[999]; // cena w groszach (9,99 zł); liczniki i lista zapisują grosze, np. zapis_999
 let ctx=null,cur=null,RZ=0;
 const KP=window.claude?'':'kurs-ekg'; // na claude.ai nie ma osobnej strony kursu
@@ -242,10 +242,10 @@ function landing(){const p=price(),n=L.filter((_,i)=>done(i)).length,nx=L.findIn
  <div class="row"><a class="pri big" href="#kurs/${nx<0?'swiadectwo':nx+1}" id="kGo">${nx<0?'Twoje świadectwo':n?'Kontynuuj: lekcja '+(nx+1):'Zacznij lekcję 1 – za darmo'} →</a><a class="kghost" href="#ekg">Serce 3D</a><a class="kghost" href="#ekg/gra">Zagraj</a></div>
  ${n?`<div class="kprog"><span class="sjp"><i style="width:${n/L.length*100}%"></i></span><em>${n} z ${L.length} lekcji zaliczonych</em></div>`:''}</div></div>
  <div class="wrap kland">
+
+ <section><h2>Twoja ścieżka</h2>${pathHTML()}</section>
+ ${weakHTML()}
  <section><h2>Co umiesz po kursie</h2><ul class="kcan">${['ocenisz każdy zapis w stałej kolejności: rytm, częstość, oś, odstępy, ST i T','policzysz częstość i zmierzysz PR, QRS i QTc','wyznaczysz oś z trzech odprowadzeń','rozpoznasz bloki AV, bloki odnóg i WPW','odróżnisz migotanie i trzepotanie przedsionków, częstoskurcz i migotanie komór','wskażesz ścianę zawału i tętnicę, rozpoznasz przerost i hiperkaliemię'].map(x=>`<li>${x}</li>`).join('')}</ul></section>
- <section><h2>Program</h2><ol class="kprogl">${L.map((l,i)=>`<li><a href="#kurs/${i+1}"><b>${i+1}. ${esc(l.t)}</b><small>${l.min} min · quiz ${l.q.length} pytań</small>${pill(i)}</a></li>`).join('')}
-  <li><a href="#kurs/trening"><b>🔀 Trening mieszany</b><small>10 losowych zapisów ze wszystkich lekcji – wracaj tu co kilka dni</small></a></li>
-  <li><a href="#kurs/swiadectwo"><b>Świadectwo ukończenia</b><small>po zaliczeniu wszystkich quizów (min. ${PASS*100}%)</small>${allDone()?'<span class="kok">gotowe ✓</span>':''}</a></li></ol></section>
  <section class="kprice"><div><small>Cena</small><b>${(p/100).toFixed(2).replace('.',',')} zł</b><span>jednorazowo, dostęp na rok</span></div>
   <div><p>Teraz trwa test: cały kurs jest otwarty za darmo. Pełna wersja dostanie rozszerzone przypadki z prawdziwymi zapisami, comiesięczne nowe EKG i powtórki przed LEK. Zapisz się, a dostaniesz ją jako pierwszy, w cenie dla pierwszych osób.</p>
   <form id="kJoin" class="kjoin" novalidate><label class="sr" for="kMail">E-mail</label><input id="kMail" type="email" autocomplete="email" placeholder="twoj@email.pl" required maxlength="190">
@@ -263,32 +263,81 @@ function qHTML(x,i,pfx){return `<div class="kq" id="${pfx}${i}"><p class="kqq"><
  ${pfx==='kq'&&window.GRY?GRY.conf():''}<div class="kopts">${order(x).map(j=>`<button type="button" data-k="${j}">${esc(x.o[j])}</button>`).join('')}</div><div class="kexp" aria-live="polite"></div>
  ${pfx==='kq'?`<button type="button" class="lnk krep" data-report="kurs-ekg|L${cur+1}-P${i+1}" data-rl="${esc(x.q)}">Zgłoś błąd w pytaniu</button>`:''}</div>`}
 const ORD={};function order(x){const k=x.q;if(!ORD[k]){const o=x.o.map((_,j)=>j);for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}ORD[k]=o}return ORD[k]}
-function lesson(i){const l=L[i],r=K().l[i],warm=l.warm||l.q[l.q.length-1];
- return `<div class="wrap klesson"><a class="kback" href="#kurs">← Kurs EKG</a>
- <div class="klh"><small>Lekcja ${i+1} z ${L.length} · ${l.min} min</small><h1>${esc(l.t)}</h1><p class="kmeta">Aktualizacja: ${AKT} · Recenzja: <a href="#kurs/recenzja">w przygotowaniu</a></p>
- <div class="kgoal"><b>Po tej lekcji:</b> ${l.cel.join('; ')}.</div></div>
- <div class="kwarm">${qHTML(warm,0,'kw')}</div>
- ${figsHTML(i)}
- <article class="kbody">${l.b}</article>
- <a class="klab" href="#ekg/${EKG.lab(l.lab[0],l.lab[1])}"><span>▶</span><div><b>Sprawdź w modelu 3D</b><small>${esc(l.lab[2])}</small></div></a>
- ${window.GRY?GRY.html(i):''}
- <section class="kquiz"><h2>Quiz do lekcji ${i+1}</h2><p class="note">Zaliczenie od ${PASS*100}% poprawnych. Po każdej odpowiedzi zobaczysz wyjaśnienie.${r?` Najlepszy wynik: ${Math.round(r.q*100)}%.`:''}</p>
- ${l.q.map((x,j)=>qHTML(x,j,'kq')).join('')}<div id="kRes" aria-live="polite"></div></section>
- <details class="modsrc" open><summary>Źródła lekcji (${l.z.length})</summary><ol>${l.z.map(z=>`<li>${esc(ZR[z])}</li>`).join('')}</ol></details>
- <p class="kfoot"><button type="button" class="lnk" data-report="kurs-ekg|L${i+1}" data-rl="Lekcja ${i+1}: ${esc(l.t)}">Zgłoś błąd w lekcji</button></p></div>`}
-function bindLesson(i){const l=L[i],ans={},warm=l.warm||l.q[l.q.length-1];if(window.GRY)GRY.bind(i,document.getElementById('v-kurs'));
- const drawAll=()=>document.querySelectorAll('#v-kurs canvas[data-ekg]').forEach(c=>window.EKG&&EKG.drawStatic&&EKG.drawStatic(c,c.dataset.ekg,c.dataset.l?c.dataset.l.split(','):undefined,+c.dataset.ms));
- requestAnimationFrame(drawAll);if(!RZ){RZ=1;addEventListener('resize',()=>{if(location.hash.startsWith('#kurs/'))document.querySelectorAll('#v-kurs canvas[data-ekg]').forEach(c=>EKG.drawStatic(c,c.dataset.ekg,c.dataset.l?c.dataset.l.split(','):undefined,+c.dataset.ms))})}
- const wire=(x,el,cb)=>{if(window.GRY)GRY.bindConf(el);el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;const k=+b.dataset.k,ok=k===x.a,cf=el.querySelector('.gconf'),sure=cf&&!cf.classList.contains('on');
-  if(sure&&x.e){const kk=K();kk.pb=kk.pb||{};if(!ok)kk.pb[x.e]=(kk.pb[x.e]||0)+1;ctx.save()}
-  b.classList.add(ok?'ok':'no');el.querySelector(`[data-k="${x.a}"]`).classList.add('ok');
-  el.querySelector('.kexp').innerHTML=`${!ok&&sure?'<p class="gwarn">Byłeś pewny, a to pomyłka – takie pytania są najgroźniejsze. Ten temat wróci w treningu mieszanym.</p>':''}<p><b>${ok?'Dobrze.':'Poprawna odpowiedź: '+esc(x.o[x.a])+'.'}</b> ${esc(x.w)}</p>${x.e&&window.EKG&&EKG.PD&&EKG.PD[x.e]?`<p class="kn"><b>${esc(EKG.PD[x.e][1])}.</b> ${esc(EKG.PD[x.e][3])}</p>`:''}`;cb(ok)})};
- wire(warm,$('kw0'),()=>ev('start'));
- l.q.forEach((x,j)=>wire(x,$('kq'+j),ok=>{ans[j]=ok;ev('start');if(Object.keys(ans).length===l.q.length){const sc=l.q.filter((_,k)=>ans[k]).length/l.q.length,kk=K();
-  kk.l[i]={q:Math.max(sc,(kk.l[i]||{}).q||0),at:Date.now()};ctx.save();if(i===0&&sc>=PASS)ev('czesc1');if(allDone())ev('koniec');
-  $('kRes').innerHTML=`<div class="kres ${sc>=PASS?'ok':''}"><b>${Math.round(sc*100)}%</b><span>${sc>=PASS?'Lekcja zaliczona.':'Jeszcze nie – przeczytaj wyjaśnienia i spróbuj ponownie.'}</span>
-   ${sc>=PASS?(i<L.length-1?`<a class="pri" href="#kurs/${i+2}">Lekcja ${i+2} →</a>`:`<a class="pri" href="#kurs/swiadectwo">Odbierz świadectwo →</a>`):`<button class="pri" type="button" id="kAgain">Spróbuj ponownie</button>`}</div>`;
-  const a=$('kAgain');if(a)a.onclick=()=>{l.q.forEach(x=>delete ORD[x.q]);draw('kurs/'+(i+1));scrollTo(0,document.querySelector('.kquiz').offsetTop-70)}}}));}
+/* ================= LEKCJA KROK PO KROKU (styl Duolingo) =================
+   Jedna karta na raz, pasek postępu, natychmiastowa informacja zwrotna, wznowienie w miejscu przerwania.
+   Monitorowanie: czas i błędy każdego kroku (st.kurs.m) + anonimowe zbiorcze liczniki błędów (stats/bledy). */
+const open_=i=>i===0||done(i-1);
+const M=()=>{const k=K();k.m=k.m||{};return k.m};
+const XP=n=>{const k=K();k.xp=(k.xp||0)+n;if(window.GAME&&GAME.ev)try{GAME.ev('xp',{n})}catch(e){}};
+async function blad(key,bad){const d=await db();if(!d)return;const inc=firebase.firestore.FieldValue.increment(1),o={[key+'_n']:inc};if(bad)o[key+'_e']=inc;d.collection('stats').doc('bledy').set(o,{merge:true}).catch(()=>{})}
+function chunks(html){const t=document.createElement('div');t.innerHTML=html;const out=[];let cur=[];
+ for(const el of [...t.children]){if((el.tagName==='H3'&&cur.length)||cur.length>=2){out.push(cur);cur=[]}cur.push(el.outerHTML)}if(cur.length)out.push(cur);return out.map(c=>c.join(''))}
+function buildSteps(i){const l=L[i],st=[],warm=l.warm||l.q[l.q.length-1];
+ st.push({t:'q',key:'pre',topic:'Zgadnij: '+warm.q,x:warm,pre:1});
+ figItems(i).forEach((h,k)=>st.push({t:'info',key:'fig'+k,head:'👀 Zobacz',html:h}));
+ chunks(l.b).forEach((h,k)=>st.push({t:'info',key:'txt'+k,head:'📖 Przeczytaj',html:`<article class="kbody dltxt">${h}</article>`}));
+ st.push({t:'info',key:'lab',head:'🫀 Sprawdź w modelu 3D',html:`<a class="klab" href="#ekg/${window.EKG&&EKG.lab?EKG.lab(l.lab[0],l.lab[1]):''}"><span>▶</span><div><b>Otwórz serce 3D</b><small>${esc(l.lab[2])}</small></div></a><p class="note">Możesz też przejść dalej – serce zawsze znajdziesz w kursie.</p>`});
+ if(window.GRY)GRY.items(i).forEach(g=>st.push({t:'gx',key:g.key,topic:g.topic,html:g.html}));
+ l.q.forEach((x,j)=>st.push({t:'q',key:'q'+j,topic:x.q,x,j}));return st}
+let P=null;
+function play(i){const l=L[i],v=$('v-kurs'),steps=buildSteps(i),rec=K().l[i]||{};let k=rec.k||0;if(k>=steps.length)k=0;
+ P={i,steps,k,ok:0,tot:0,combo:0,xp:0,t0:0};
+ v.innerHTML=`<div class="dl"><div class="dltop"><a href="#kurs" class="dlx" aria-label="Zamknij lekcję i wróć do ścieżki">✕</a><div class="dlbar" role="progressbar" aria-label="Postęp lekcji" aria-valuemin="0" aria-valuemax="${steps.length}"><i></i></div><span class="dlxp" aria-live="polite">⚡ 0 XP</span></div>
+ <div class="dlwrap"><small class="dlles">Lekcja ${i+1} · ${esc(l.t)}${k?' · wznowiono':''}</small><div class="dlcard" id="dlCard"></div></div>
+ <div class="dlfoot" id="dlFoot"><div class="dlin"><div class="dlmsg" id="dlMsg" aria-live="polite"></div><button type="button" class="pri big" id="dlNext">Dalej</button></div></div></div>`;
+ $('dlNext').onclick=next;show()}
+function show(){const s=P.steps[P.k],c=$('dlCard'),f=$('dlFoot'),bar=document.querySelector('.dlbar');
+ bar.firstElementChild.style.width=(P.k/P.steps.length*100)+'%';bar.setAttribute('aria-valuenow',P.k);f.className='dlfoot';$('dlMsg').innerHTML='';P.t0=Date.now();
+ const kk=K();kk.l[P.i]=Object.assign(kk.l[P.i]||{},{k:P.k});ctx.save();
+ if(s.t==='info'){c.innerHTML=`<h2 class="dlh">${s.head}</h2>${s.html}`;setNext(true,'Dalej')}
+ else if(s.t==='gx'){c.innerHTML=s.html;GRY.bind(P.i,c);setNext(false,'Rozwiąż, żeby przejść dalej');addSkip();c.addEventListener('gdone',e=>finish(s,e.detail.ok),{once:true})}
+ else{c.innerHTML=qHTML(s.x,s.j||0,s.pre?'kw':'kq');const el=c.firstElementChild;if(s.pre)el.querySelector('.kqq b').textContent='🤔 Zgadnij, zanim się nauczysz – pomyłka teraz pomaga zapamiętać.';
+  if(!s.pre&&window.GRY){el.querySelector('.kopts').insertAdjacentHTML('beforebegin',GRY.conf());GRY.bindConf(el)}
+  setNext(false,'Wybierz odpowiedź');
+  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;const ok=+b.dataset.k===s.x.a,cf=el.querySelector('.gconf'),sure=cf&&!cf.classList.contains('on');
+   b.classList.add(ok?'ok':'no');el.querySelector(`[data-k="${s.x.a}"]`).classList.add('ok');
+   if(!ok&&sure&&s.x.e){const k2=K();k2.pb=k2.pb||{};k2.pb[s.x.e]=(k2.pb[s.x.e]||0)+1}
+   const pd=s.x.e&&window.EKG&&EKG.PD&&EKG.PD[s.x.e];
+   $('dlMsg').innerHTML=`<b>${ok?['Świetnie!','Dobrze!','Tak jest!'][Math.random()*3|0]:'Poprawna odpowiedź: '+esc(s.x.o[s.x.a])}</b>${!ok&&sure?'<span class="dlwarn">Byłeś pewny – ten temat wróci w treningu.</span>':''}<p>${esc(s.x.w)}</p>${pd?`<p class="dlpd"><b>${esc(pd[1])}.</b> ${esc(pd[3])}</p>`:''}`;
+   finish(s,ok)})}
+ c.querySelectorAll('canvas[data-ekg]').forEach(cv=>requestAnimationFrame(()=>window.EKG&&EKG.drawStatic(cv,cv.dataset.ekg,cv.dataset.l?cv.dataset.l.split(','):undefined,+cv.dataset.ms)));
+ if(window.GRY)c.querySelectorAll('[data-anim=wektor]').forEach(GRY.anim);
+ scrollTo(0,0)}
+function setNext(on,t){const b=$('dlNext');b.disabled=!on;b.textContent=t}
+function addSkip(){$('dlMsg').innerHTML='<button type="button" class="lnk" id="dlSkip">Pomiń to ćwiczenie</button>';$('dlSkip').onclick=()=>finish(P.steps[P.k],false,true)}
+function finish(s,ok,skip){if(P.done===P.k)return;P.done=P.k;const m=M(),key='L'+(P.i+1)+':'+s.key,r=m[key]||{n:0,e:0,t:0};r.n++;if(!ok)r.e++;r.t+=Math.min(600000,Date.now()-P.t0);r.last=Date.now();r.topic=(s.topic||'').slice(0,90);m[key]=r;
+ if(!skip)blad('L'+(P.i+1)+'-'+s.key,!ok);
+ if(s.t==='q'&&!s.pre){P.tot++;if(ok)P.ok++}if(ok&&!skip){P.combo++;const g=10+(P.combo>=3?5:0);P.xp+=g;XP(g)}else P.combo=0;
+ document.querySelector('.dlxp').textContent=`⚡ ${P.xp} XP${P.combo>=3?' · 🔥 '+P.combo:''}`;
+ $('dlFoot').className='dlfoot '+(skip?'':ok?'good':'bad');if(skip)$('dlMsg').innerHTML='Pominięte – zapisałem to jako temat do powtórki.';
+ ctx.save();ev('start');setNext(true,'Dalej')}
+function next(){if(P.k<P.steps.length-1){P.k++;P.done=-1;show();return}end()}
+function end(){const i=P.i,sc=P.tot?P.ok/P.tot:0,kk=K(),old=kk.l[i]||{};kk.l[i]={q:Math.max(sc,old.q||0),at:Date.now(),k:0};if(sc>=PASS){XP(50);P.xp+=50}ctx.save();
+ if(i===0&&sc>=PASS)ev('czesc1');if(allDone())ev('koniec');
+ const weak=Object.entries(M()).filter(([k,r])=>k.startsWith('L'+(i+1)+':')&&r.e).map(([k,r])=>r.topic).slice(0,4),l=L[i];
+ $('dlFoot').className='dlfoot';document.querySelector('.dlbar i').style.width='100%';document.querySelector('.dlxp').textContent=`⚡ ${P.xp} XP`;
+ $('dlCard').innerHTML=`<div class="dlend"><div class="dlbig">${sc>=PASS?'🎉':'💪'}</div><h2>${sc>=PASS?'Lekcja zaliczona!':'Prawie – jeszcze raz?'}</h2><p class="dlsc"><b>${Math.round(sc*100)}%</b> poprawnych w quizie (zaliczenie od ${PASS*100}%) · <b>+${P.xp} XP</b></p>
+ ${weak.length?`<div class="dlweak"><b>Na to zwróć uwagę:</b><ul>${weak.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`:'<p>Bez błędów w ćwiczeniach – brawo.</p>'}
+ <details class="modsrc"><summary>Źródła lekcji (${l.z.length}) · aktualizacja ${AKT}</summary><ol>${l.z.map(z=>`<li>${esc(ZR[z])}</li>`).join('')}</ol></details>
+ <p class="kfoot"><button type="button" class="lnk" data-report="kurs-ekg|L${i+1}" data-rl="Lekcja ${i+1}: ${esc(l.t)}">Zgłoś błąd w lekcji</button></p></div>`;
+ const b=$('dlNext');b.disabled=false;
+ if(sc>=PASS){b.textContent=i<L.length-1?`Lekcja ${i+2} →`:'Odbierz świadectwo →';b.onclick=()=>location.hash=i<L.length-1?'#kurs/'+(i+2):'#kurs/swiadectwo'}
+ else{b.textContent='Powtórz lekcję';b.onclick=()=>{L[i].q.forEach(x=>delete ORD[x.q]);play(i)}}}
+/* ---------- ścieżka kursu ---------- */
+const _bc={};const buildCount=i=>_bc[i]||(_bc[i]=buildSteps(i).length);
+function pathHTML(){const B=window.GAME&&GAME.BEAT?GAME.BEAT:()=>'';let h='';const cur=L.findIndex((_,i)=>!done(i));
+ const node=(i,lab,sub,href,cls,pct,ico,ticks)=>`<div class="gprow ${i%2?'r':'l'}"><div class="gplab ${cls}"><small>${sub}</small><b>${lab}</b>${ticks||''}</div>
+  ${cls==='lock'?`<span class="mod gnode lock" style="--p:0" aria-label="${lab} – zablokowane"><span class="gdisc"><span class="glock">🔒</span></span></span>`:`<a class="mod gnode ${cls}" href="${href}" style="--p:${pct}" aria-label="${lab}"><span class="gdisc">${ico}</span></a>`}<div class="gpgap"></div></div>`;
+ L.forEach((l,i)=>{const r=K().l[i]||{},o=open_(i),d=done(i),cls=d?'done':i===cur?'cur':o?'open':'lock',pct=d?100:Math.round(Math.min(1,(r.k||0)/buildCount(i))*100);
+  if(i)h+=`<div class="gseg ${done(i-1)?'done':o?'open':'lock'}">${B(done(i-1)?'done':o?'open':'lock')}</div>`;
+  h+=node(i,esc(l.t),`Lekcja ${i+1} · ${l.min} min${i===cur?' · <b class="gnow">tu jesteś</b>':''}`,'#kurs/'+(i+1),cls,pct,d?'<span class="gok">ZAL.</span>':`<span class="dlnum">${i+1}</span>`,r.q?`<span class="gticks"><i class="on">quiz ${Math.round(r.q*100)}%</i></span>`:'')});
+ h+=`<div class="gseg open">${B('open')}</div>`+node(8,'Trening mieszany','10 losowych zapisów · wracaj co kilka dni','#kurs/trening','open',0,'<span class="dlnum">🔀</span>');
+ h+=`<div class="gseg ${allDone()?'done':'lock'}">${B(allDone()?'done':'lock')}</div>`+node(9,'Świadectwo',allDone()?'gotowe do odebrania':'po zaliczeniu 8 lekcji','#kurs/swiadectwo',allDone()?'cur':'lock',allDone()?100:0,'<span class="dlnum">🎓</span>');
+ return `<div class="gpath dlpath">${h}</div>`}
+function weakHTML(){const m=K().m||{},w=Object.entries(m).filter(([,r])=>r.e).sort((a,b)=>b[1].e/b[1].n-a[1].e/a[1].n||b[1].e-a[1].e).slice(0,5),pb=Object.keys(K().pb||{});
+ if(!w.length&&!pb.length)return '';const PD=window.EKG&&EKG.PD||{};
+ return `<section class="dlwk"><h2>🎯 Twoje słabe punkty</h2><p class="note">Na podstawie Twoich odpowiedzi w lekcjach.</p><ul>${w.map(([k,r])=>{const n=+k.slice(1,k.indexOf(':'));return `<li><a href="#kurs/${n}"><span>${esc(r.topic||'ćwiczenie')}</span><small>lekcja ${n} · błędy ${r.e} z ${r.n}</small></a></li>`}).join('')}
+ ${pb.slice(0,4).map(k=>PD[k]?`<li><a href="#kurs/trening"><span>Zapis: ${esc(PD[k][1])}</span><small>pewna pomyłka – w treningu wraca częściej</small></a></li>`:'').join('')}</ul><a class="pri" href="#kurs/trening">Trening słabych punktów →</a></section>`}
 function cert(){const ok=allDone(),nm=ls('ind-cert-name')||'',d=(K().cert||{}).d;
  if(!ok)return `<div class="wrap klesson"><a class="kback" href="#kurs">← Kurs EKG</a><h1>Świadectwo ukończenia</h1><p>Świadectwo odblokujesz po zaliczeniu wszystkich ${L.length} quizów (min. ${PASS*100}% w każdym).</p><ol class="kprogl">${L.map((l,i)=>`<li><a href="#kurs/${i+1}"><b>${i+1}. ${esc(l.t)}</b>${pill(i)}</a></li>`).join('')}</ol></div>`;
  return `<div class="wrap klesson"><a class="kback" href="#kurs">← Kurs EKG</a><div class="kcform"><label class="kfl">Imię i nazwisko na świadectwie (zostaje tylko na tym urządzeniu)<input id="cNm" maxlength="80" value="${esc(nm)}"></label><button class="pri" type="button" id="cPr">Drukuj lub zapisz jako PDF</button></div>
@@ -320,7 +369,7 @@ const regulamin=()=>`<div class="wrap klesson kdoc"><a class="kback" href="#kurs
  <h3>6. Zgłoszenia i reklamacje</h3><p>Błędy w treściach zgłaszasz przyciskiem „Zgłoś błąd”. Reklamacje – na adres kontaktowy; odpowiadamy w ciągu 14 dni.</p>
  <h3>7. Postanowienia końcowe</h3><p>Do umowy stosuje się prawo polskie. Konsument może skorzystać z pozasądowych sposobów rozpatrywania sporów.</p></div>`;
 function draw(h){const v=$('v-kurs');if(!v||!ctx)return;const sub=(h||'').split('/')[1]||'';const n=+sub;
- if(n>=1&&n<=L.length){cur=n-1;v.innerHTML=lesson(cur);bindLesson(cur)}
+ if(n>=1&&n<=L.length){if(!open_(n-1)){location.replace('#kurs');return}cur=n-1;play(cur)}
  else if(sub==='swiadectwo'){v.innerHTML=cert();bindCert()}
  else if(sub==='trening'&&window.GRY){const go=()=>{v.innerHTML=GRY.trening(K(),ctx.save);GRY.bindTrening(K(),ctx.save,go)};go()}
  else if(sub==='recenzja')v.innerHTML=recenzja();

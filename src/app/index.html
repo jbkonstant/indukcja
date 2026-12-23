@@ -628,33 +628,33 @@ body.onhome #acct{margin-left:auto}
 <div class="modal hide" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mcard"><button class="mclose" id="mClose" aria-label="Zamknij">✕</button><div id="mBody"></div></div></div>
 <div class="pop hide" id="pop" role="status"><b id="popK"></b><span id="popV"></span><small id="popD"></small><button id="popX" aria-label="Zamknij">✕</button><a href="#" id="popMore">Pełne wyjaśnienie →</a></div>
 
-<script src="art.js?v=202612232146" defer></script>
-<script src="glossary.js?v=202612232146" defer></script>
-<script src="terms.js?v=202612232146" defer></script>
-<script src="figs.js?v=202612232146" defer></script>
-<script src="learn.js?v=202612232146" defer></script>
-<script src="explain.js?v=202612232146" defer></script>
-<script src="cases.js?v=202612232146" defer></script>
-<script src="psych.js?v=202612232146" defer></script>
-<script src="onko.js?v=202612232146" defer></script>
-<script src="sadowa.js?v=202612232146" defer></script>
-<script src="photos.js?v=202612232146" defer></script>
-<script src="deep-anest.js?v=202612232146" defer></script>
-<script src="deep-psych.js?v=202612232146" defer></script>
-<script src="fmt-anest.js?v=202612232146" defer></script>
-<script src="fmt-psych.js?v=202612232146" defer></script>
-<script src="fmt-onko.js?v=202612232146" defer></script>
-<script src="anest-extra.js?v=202612232146" defer></script>
-<script src="graph.js?v=202612232146" defer></script>
-<script src="tresci.js?v=202612232146" defer></script>
-<script src="firebase-config.js?v=202612232146" defer></script>
-<script src="game.js?v=202612232146" defer></script>
-<script src="ekg.js?v=202612232146" defer></script>
-<script src="gry.js?v=202612232146" defer></script>
-<script src="kurs.js?v=202612232146" defer></script>
-<script src="czytanie.js?v=202612232146" defer></script>
-<script src="app.js?v=202612232146" defer></script>
-<script src="assistant.js?v=202612232146" defer></script>
+<script src="art.js?v=202612232149" defer></script>
+<script src="glossary.js?v=202612232149" defer></script>
+<script src="terms.js?v=202612232149" defer></script>
+<script src="figs.js?v=202612232149" defer></script>
+<script src="learn.js?v=202612232149" defer></script>
+<script src="explain.js?v=202612232149" defer></script>
+<script src="cases.js?v=202612232149" defer></script>
+<script src="psych.js?v=202612232149" defer></script>
+<script src="onko.js?v=202612232149" defer></script>
+<script src="sadowa.js?v=202612232149" defer></script>
+<script src="photos.js?v=202612232149" defer></script>
+<script src="deep-anest.js?v=202612232149" defer></script>
+<script src="deep-psych.js?v=202612232149" defer></script>
+<script src="fmt-anest.js?v=202612232149" defer></script>
+<script src="fmt-psych.js?v=202612232149" defer></script>
+<script src="fmt-onko.js?v=202612232149" defer></script>
+<script src="anest-extra.js?v=202612232149" defer></script>
+<script src="graph.js?v=202612232149" defer></script>
+<script src="tresci.js?v=202612232149" defer></script>
+<script src="firebase-config.js?v=202612232149" defer></script>
+<script src="game.js?v=202612232149" defer></script>
+<script src="ekg.js?v=202612232149" defer></script>
+<script src="gry.js?v=202612232149" defer></script>
+<script src="kurs.js?v=202612232149" defer></script>
+<script src="czytanie.js?v=202612232149" defer></script>
+<script src="app.js?v=202612232149" defer></script>
+<script src="assistant.js?v=202612232149" defer></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#oSec,#oQ,#oA,#sQ').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 
 <style>
@@ -1030,6 +1030,24 @@ a.pri,button.pri,.pri.big,.kghost,.rdhint button{border-radius:999px}
 .kmapd>summary:hover{background:#ffffff17;border-color:#ffd21f88}.kmapd>summary:after{display:none!important}.kmapt{display:grid;gap:6px;justify-items:start}.kmapt b{font-size:22px;color:#fff}.kmapt small{color:#cfe9e5;font-size:15px;line-height:1.45;max-width:46ch}
 .kmapb{margin-top:6px;border-radius:999px;background:var(--y);color:#10201f;font-weight:800;padding:9px 18px}.kmapb:after{content:'Otwórz mapę →'}.kmapd[open] .kmapb:after{content:'Zwiń mapę ↑'}.kmapd[open] .kmapb{background:#ffffff1f;color:#fff}.kmapart{width:100%;height:auto}
 @media(max-width:640px){.kmapd>summary{grid-template-columns:minmax(0,1fr);padding:18px}.kmapart{max-width:220px}}
+/* lekcja kursu EKG krok po kroku */
+.dl{max-width:760px;margin:0 auto;padding:14px 16px 140px}.dltop{display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5;background:var(--bg,#fff);padding:10px 0}
+.dlx{font-size:22px;color:var(--mute);text-decoration:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%}.dlx:hover{background:var(--soft,#eef3f2)}
+.dlbar{flex:1;height:14px;border-radius:99px;background:var(--line);overflow:hidden}.dlbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fa34f,#7fd18a);border-radius:99px;transition:width .35s}
+.dlxp{font-weight:800;color:#d98a00;white-space:nowrap;font-size:15px}.dlles{color:var(--mute);display:block;margin:6px 0 10px}
+.dlcard{min-height:40vh}.dlcard .kq,.dlcard .gx{border:0;padding:0;background:none}.dlcard .kqq{font-size:20px;line-height:1.4}.dlh{font-size:22px;margin:0 0 12px}
+.dlcard .kopts button{font-size:17px;padding:14px 16px;border-width:2px;border-bottom-width:4px;border-radius:16px}.dlcard .kopts button:active{transform:translateY(2px);border-bottom-width:2px}
+.dltxt{font-size:18px}.dlcard .kfig{margin:0}
+.dlfoot{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card,#fff);border-top:2px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.dlin{max-width:760px;margin:0 auto;display:flex;gap:14px;align-items:center;justify-content:space-between}.dlmsg{flex:1;max-height:34vh;overflow:auto;line-height:1.45}.dlmsg p{margin:4px 0 0}.dlmsg .dlpd{font-size:14px;color:#3d4f4d}
+.dlfoot.good{background:#d9f3e2;border-color:#9fd8b0}.dlfoot.good .dlmsg>b{color:#145c2b;font-size:19px}.dlfoot.bad{background:#fde2e1;border-color:#f3b2b0}.dlfoot.bad .dlmsg>b{color:#8b1d1d;font-size:17px}
+.dlfoot .pri.big{min-width:170px}.dlfoot .pri:disabled{background:var(--line);color:var(--mute);cursor:default}.dlfoot.bad .pri{background:#e5484d;color:#fff}.dlfoot.good .pri{background:#2fa34f;color:#fff}
+.dlwarn{display:block;font-weight:700;color:#8b1d1d;font-size:14px;margin-top:2px}
+@media(max-width:600px){.dlin{flex-direction:column;align-items:stretch}.dlfoot .pri.big{width:100%}.dlcard .kqq{font-size:18px}}
+.dlend{text-align:center}.dlbig{font-size:64px}.dlsc{font-size:18px}.dlweak{text-align:left;background:#fff6d6;border-radius:16px;padding:12px 16px;margin:14px 0}
+.dlpath{margin:10px 0}.dlpath a.gnode{text-decoration:none}.dlnum{font:900 24px system-ui;color:#fff}.gnode.cur .dlnum{color:#10201f}
+.dlwk{background:var(--card);border:2px solid var(--y);border-radius:22px;padding:18px 20px}.dlwk ul{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:6px}.dlwk li a{display:flex;justify-content:space-between;gap:10px;color:inherit;text-decoration:none;padding:10px 12px;border-radius:12px;background:var(--soft,#f3f6f5)}.dlwk small{color:var(--mute);white-space:nowrap}
+body.onkurs .dlfoot~*{display:none}
 </style>
 </body>
 </html>
