@@ -333,7 +333,7 @@ function pathHTML(){const B=window.GAME&&GAME.BEAT?GAME.BEAT:()=>'';let h='';con
   h+=node(i,esc(l.t),`Lekcja ${i+1} · ${l.min} min${i===cur?' · <b class="gnow">tu jesteś</b>':''}`,'#kurs/'+(i+1),cls,pct,d?'<span class="gok">ZAL.</span>':`<span class="dlnum">${i+1}</span>`,r.q?`<span class="gticks"><i class="on">quiz ${Math.round(r.q*100)}%</i></span>`:'')});
  h+=`<div class="gseg open">${B('open')}</div>`+node(8,'Trening mieszany','10 losowych zapisów · wracaj co kilka dni','#kurs/trening','open',0,'<span class="dlnum">🔀</span>');
  h+=`<div class="gseg ${allDone()?'done':'lock'}">${B(allDone()?'done':'lock')}</div>`+node(9,'Świadectwo',allDone()?'gotowe do odebrania':'po zaliczeniu 8 lekcji','#kurs/swiadectwo',allDone()?'cur':'lock',allDone()?100:0,'<span class="dlnum">🎓</span>');
- return `<div class="gpath dlpath">${h}</div>`}
+ return `<div class="gpath dlpath" data-seed="kurs-ekg">${h}</div>`}
 function weakHTML(){const m=K().m||{},w=Object.entries(m).filter(([,r])=>r.e).sort((a,b)=>b[1].e/b[1].n-a[1].e/a[1].n||b[1].e-a[1].e).slice(0,5),pb=Object.keys(K().pb||{});
  if(!w.length&&!pb.length)return '';const PD=window.EKG&&EKG.PD||{};
  return `<section class="dlwk"><h2>🎯 Twoje słabe punkty</h2><p class="note">Na podstawie Twoich odpowiedzi w lekcjach.</p><ul>${w.map(([k,r])=>{const n=+k.slice(1,k.indexOf(':'));return `<li><a href="#kurs/${n}"><span>${esc(r.topic||'ćwiczenie')}</span><small>lekcja ${n} · błędy ${r.e} z ${r.n}</small></a></li>`}).join('')}

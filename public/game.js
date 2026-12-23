@@ -169,7 +169,7 @@ function pathHTML(){const S=A.S(),PATH=S.PATH,g=G();let firstOpen=-1,h='';
    h+=`<div class="gseg kit">${BEAT(ready?'done':'lock')}<button type="button" class="gchest ${got?'got':ready?'ready':''}" data-chest="${key}" aria-label="${got?'Apteczka otwarta':ready?'Otwórz apteczkę z nagrodą':'Apteczka – ukończ wcześniejsze moduły'}" title="Apteczka: nagroda za ukończenie etapu">${got?'✓':'🧰'}</button></div>`}});
  const all=PATH.every(m=>A.doneIn(S.id,m));
  h+=`<div class="gseg ${all?'done':'lock'}">${BEAT(all?'done':'lock')}</div><div class="gprow fin"><span class="gtrophy">${all?'🎓':'🏥'}</span><b>${all?'Przedmiot zaliczony – wpis w indeksie':'Meta: egzamin z przedmiotu „'+A.esc(S.name)+'”'}</b></div>`;
- return `<div class="gpath">${h}</div>`}
+ return `<div class="gpath" data-seed="${A.esc(S.id)}">${h}</div>`}
 document.addEventListener('click',e=>{
  const n=e.target.closest('.gnode[data-lock]');if(n){e.stopImmediatePropagation();e.preventDefault();const PATH=A.S().PATH,i=PATH.indexOf(n.dataset.m);enqueue({type:'lock',m:n.dataset.m,prev:PATH[i-1]});return}
  const c=e.target.closest('.gchest');if(c){const g=G(),key=c.dataset.chest;if(g.chest[key])return;if(!c.classList.contains('ready')){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');return}
@@ -216,4 +216,33 @@ window.GAME={
   g.best=Math.max(g.best||0,r.best||0);for(const k in r.f||{})g.f[k]=1;if(r.init)g.init=1},
  out(){const g=G();return {xp:g.xp,b:g.b,chest:g.chest,best:g.best,f:g.f,init:g.init||0}}
 };
+})();
+
+/* ---------- ścieżka-wąż: każdy przedmiot ma własny kształt (z ziarna) ---------- */
+(function(){
+ const hs=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+ const NS='http://www.w3.org/2000/svg',COL=['#ffd21f','#7fd1c8','#ff9b8a','#9cc2ff','#b8e07a'];
+ function snake(el){if(!el.offsetParent)return;const sd=hs(el.dataset.seed||'x'),r=n=>((sd>>>n)%1000)/1000;
+  const f=.55+r(0)*.6,ph=r(10)*6.28,b=r(20)*.4,f2=1.7+r(5);el.classList.add('snk');
+  const mob=innerWidth<=560,W=el.clientWidth,A=mob?32:Math.min(120,W*.18);
+  const items=[...el.children].filter(c=>c.matches('.gprow,.gseg.kit'));
+  const X=items.map((c,k)=>{const t=k*.5;return (Math.sin(t*f*2+ph)+b*Math.sin(t*f2*2))/(1+b)*A+(mob?A:0)});
+  // podpis po tej stronie, z której droga nie nadchodzi
+  items.forEach((c,k)=>{const x=X[k];c.style.transform=`translateX(${x.toFixed(1)}px)`;
+   if(!mob&&c.matches('.gprow:not(.fin)')){const o=x-((X[k-1]??x)+(X[k+1]??x))/2,s=Math.abs(o)>4?o>0:x>=0;c.classList.toggle('r',s);c.classList.toggle('l',!s)}});
+  requestAnimationFrame(()=>{const R=el.getBoundingClientRect(),P=[];let cur=-1;
+   items.forEach(c=>{const n=c.querySelector('.gnode,.gchest,.gtrophy');if(!n)return;const q=n.getBoundingClientRect();
+    if(n.matches('.cur')||(cur<0&&n.matches('.lock')))cur=cur<0?P.length:cur;P.push([q.left+q.width/2-R.left,q.top+q.height/2-R.top])});
+   if(P.length<2)return;const d=a=>a.map((p,i)=>{if(!i)return `M${p}`;const p0=a[i-2]||a[i-1],p1=a[i-1],p3=a[i+1]||p;
+    return `C${p1[0]+(p[0]-p0[0])/6},${p1[1]+(p[1]-p0[1])/6} ${p[0]-(p3[0]-p1[0])/6},${p[1]-(p3[1]-p1[1])/6} ${p}`}).join('');
+   let sv=el.querySelector(':scope>svg.groad');if(!sv){sv=document.createElementNS(NS,'svg');sv.setAttribute('class','groad');sv.setAttribute('aria-hidden','true');el.prepend(sv)}
+   sv.setAttribute('width',R.width);sv.setAttribute('height',R.height);const w=mob?30:40,all=d(P),rest=cur>=0?d(P.slice(cur)):'';
+   const t=Math.round(w*.62),rot=sd%5;
+   sv.innerHTML=`<path d="${all}" stroke="#0b4f53" stroke-opacity=".16" stroke-width="${w+6}"/><path d="${all}" stroke="#fff" stroke-width="${w}"/>`+
+    COL.map((c,i)=>`<path d="${all}" stroke="${COL[(i+rot)%5]}" stroke-width="${w-6}" stroke-dasharray="${t-3} ${t*4+3}" stroke-dashoffset="${-i*t}"/>`).join('')+
+    (rest?`<path d="${rest}" stroke="#e9efed" stroke-opacity=".82" stroke-width="${w-4}"/>`:'');
+   sv.querySelectorAll('path').forEach(p=>{p.setAttribute('fill','none');p.setAttribute('stroke-linecap','butt')})})}
+ const run=()=>document.querySelectorAll('.gpath').forEach(snake);let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(run,60)};
+ new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType==1&&(n.matches('.gpath')||n.querySelector&&n.querySelector('.gpath')))))later()}).observe(document.documentElement,{childList:true,subtree:true});
+ addEventListener('resize',later);addEventListener('hashchange',later);document.fonts&&document.fonts.ready.then(later);later();
 })();
