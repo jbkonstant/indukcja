@@ -304,6 +304,9 @@ function show(){const s=P.steps[P.k],c=$('dlCard'),f=$('dlFoot'),bar=document.qu
  if(window.GRY)c.querySelectorAll('[data-anim=wektor]').forEach(GRY.anim);
  scrollTo(0,0)}
 function setNext(on,t){const b=$('dlNext');b.disabled=!on;b.textContent=t}
+// spacja (i Enter) = „Dalej”, gdy przycisk jest aktywny
+document.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;const b=document.getElementById('dlNext');if(!b||b.disabled||!b.offsetParent)return;
+ const t=e.target;if(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable)return;if(e.key==='Enter'&&t!==b&&/BUTTON|A/.test(t.tagName))return;e.preventDefault();b.click()});
 function addSkip(){$('dlMsg').innerHTML='<button type="button" class="lnk" id="dlSkip">Pomiń to ćwiczenie</button>';$('dlSkip').onclick=()=>finish(P.steps[P.k],false,true)}
 function finish(s,ok,skip){if(P.done===P.k)return;P.done=P.k;const m=M(),key='L'+(P.i+1)+':'+s.key,r=m[key]||{n:0,e:0,t:0};r.n++;if(!ok)r.e++;r.t+=Math.min(600000,Date.now()-P.t0);r.last=Date.now();r.topic=(s.topic||'').slice(0,90);m[key]=r;
  if(!skip)blad('L'+(P.i+1)+'-'+s.key,!ok);

@@ -479,8 +479,9 @@ document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('mod')){e.target.click();return}})
 document.addEventListener('keydown',e=>{
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(view==='fiszki'&&e.key===' '&&$('cNext')){e.preventDefault();$('cNext').click();return}
  if(view==='fiszki'){if(e.key===' '||(e.key==='Enter'&&!/BUTTON|A/.test(e.target.tagName))){e.preventDefault();flip()}else if(flipped&&/^[123]$/.test(e.key))rate(+e.key-1)}
- else if(view==='test'&&!$('qRun').classList.contains('hide')){if(e.key==='Enter'&&!$('qNext').classList.contains('hide')){e.preventDefault();nextQ()}else if(/^[1-4]$/.test(e.key)){const b=$('qCh').children[+e.key-1];if(b&&!answered)b.click()}}
+ else if(view==='test'&&!$('qRun').classList.contains('hide')){if((e.key==='Enter'||e.key===' ')&&!$('qNext').classList.contains('hide')){e.preventDefault();nextQ()}else if(/^[1-4]$/.test(e.key)){const b=$('qCh').children[+e.key-1];if(b&&!answered)b.click()}}
 });
 
 
