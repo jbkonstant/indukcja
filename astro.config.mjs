@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://indukcja.pl',
+  site: 'https://indukcjamed.pl',
   output: 'static',
   build: { format: 'directory' },
   compressHTML: false,

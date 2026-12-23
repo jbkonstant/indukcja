@@ -1,6 +1,6 @@
 # Indukcja
 
-Aplikacja do nauki medycyny (fiszki, lekcje, testy, kurs EKG) zbudowana w Astro i hostowana na GitHub Pages pod domeną **indukcja.pl**.
+Aplikacja do nauki medycyny (fiszki, lekcje, testy, kurs EKG) zbudowana w Astro i hostowana na GitHub Pages pod domeną **indukcjamed.pl**.
 
 ## Uruchomienie lokalne
 
@@ -20,7 +20,7 @@ npm run build    # gotowa strona w dist/
 
 1. Utwórz repozytorium na GitHubie i wypchnij do niego ten katalog (gałąź `main`).
 2. W repozytorium: **Settings → Pages → Source: GitHub Actions**.
-3. W **Settings → Pages → Custom domain** wpisz `indukcja.pl` i po weryfikacji DNS zaznacz **Enforce HTTPS**.
+3. W **Settings → Pages → Custom domain** wpisz `indukcjamed.pl` i po weryfikacji DNS zaznacz **Enforce HTTPS**.
 
 ## DNS u rejestratora domeny
 
@@ -34,7 +34,7 @@ npm run build    # gotowa strona w dist/
 | AAAA | @ | 2606:50c0:8001::153 |
 | AAAA | @ | 2606:50c0:8002::153 |
 | AAAA | @ | 2606:50c0:8003::153 |
-| CNAME | www | NAZWA-UŻYTKOWNIKA.github.io |
+| CNAME | www | jbkonstant.github.io |
 
 Zmiany DNS mogą potrzebować do 24–48 h. Warto też zweryfikować domenę na koncie GitHub (Settings → Pages → Verified domains), żeby nikt inny nie mógł jej podpiąć.
 
