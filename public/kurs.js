@@ -307,12 +307,12 @@ function setNext(on,t){const b=$('dlNext');b.disabled=!on;b.textContent=t}
 function addSkip(){$('dlMsg').innerHTML='<button type="button" class="lnk" id="dlSkip">Pomiń to ćwiczenie</button>';$('dlSkip').onclick=()=>finish(P.steps[P.k],false,true)}
 function finish(s,ok,skip){if(P.done===P.k)return;P.done=P.k;const m=M(),key='L'+(P.i+1)+':'+s.key,r=m[key]||{n:0,e:0,t:0};r.n++;if(!ok)r.e++;r.t+=Math.min(600000,Date.now()-P.t0);r.last=Date.now();r.topic=(s.topic||'').slice(0,90);m[key]=r;
  if(!skip)blad('L'+(P.i+1)+'-'+s.key,!ok);
- if(s.t==='q'&&!s.pre){P.tot++;if(ok)P.ok++}if(ok&&!skip){P.combo++;const g=10+(P.combo>=3?5:0);P.xp+=g;XP(g)}else P.combo=0;
+ if(s.t==='q'&&!s.pre){P.tot++;if(ok)P.ok++}try{const F=GAME.SFX;skip||(!ok?F.bad():P.combo>=2&&P.combo%5==4?F.combo():F.ok())}catch{}if(ok&&!skip){P.combo++;const g=10+(P.combo>=3?5:0);P.xp+=g;XP(g)}else P.combo=0;
  document.querySelector('.dlxp').textContent=`⚡ ${P.xp} XP${P.combo>=3?' · 🔥 '+P.combo:''}`;
  $('dlFoot').className='dlfoot '+(skip?'':ok?'good':'bad');if(skip)$('dlMsg').innerHTML='Pominięte – zapisałem to jako temat do powtórki.';
  ctx.save();ev('start');setNext(true,'Dalej')}
 function next(){if(P.k<P.steps.length-1){P.k++;P.done=-1;show();return}end()}
-function end(){const i=P.i,sc=P.tot?P.ok/P.tot:0,kk=K(),old=kk.l[i]||{};kk.l[i]={q:Math.max(sc,old.q||0),at:Date.now(),k:0};if(sc>=PASS){XP(50);P.xp+=50}ctx.save();
+function end(){const i=P.i,sc=P.tot?P.ok/P.tot:0,kk=K(),old=kk.l[i]||{};kk.l[i]={q:Math.max(sc,old.q||0),at:Date.now(),k:0};if(sc>=PASS){XP(50);P.xp+=50;try{GAME.SFX.win()}catch{}}ctx.save();
  if(i===0&&sc>=PASS)ev('czesc1');if(allDone())ev('koniec');
  const weak=Object.entries(M()).filter(([k,r])=>k.startsWith('L'+(i+1)+':')&&r.e).map(([k,r])=>r.topic).slice(0,4),l=L[i];
  $('dlFoot').className='dlfoot';document.querySelector('.dlbar i').style.width='100%';document.querySelector('.dlxp').textContent=`⚡ ${P.xp} XP`;

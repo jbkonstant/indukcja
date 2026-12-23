@@ -22,7 +22,7 @@ addEventListener('pointerdown',e=>{lastPt={x:e.clientX,y:e.clientY}},true);
 let ac=null;
 function tone(seq){if(!G().snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
  seq.forEach(([f,d,at,type,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(v||.09,t+at+.015);g.gain.exponentialRampToValueAtTime(.0001,t+at+d);o.connect(g).connect(ac.destination);o.start(t+at);o.stop(t+at+d+.05)})}catch(e){}}
-const SFX={ok:()=>tone([[660,.12,0],[990,.18,.08]]),mid:()=>tone([[520,.14,0,'triangle',.07]]),bad:()=>tone([[220,.18,0,'triangle',.06]]),
+const SFX={ok:()=>tone([[1047,.16,0,'sine',.08],[2094,.12,0,'sine',.015],[1568,.32,.075,'sine',.08],[3136,.2,.075,'sine',.015]]),mid:()=>tone([[520,.14,0,'triangle',.07]]),bad:()=>tone([[220,.18,0,'triangle',.06]]),
  combo:()=>tone([[784,.1,0],[988,.1,.07],[1319,.2,.14]]),
  win:()=>tone([[523,.16,0],[659,.16,.12],[784,.16,.24],[1047,.4,.36,'sine',.1]]),
  badge:()=>tone([[880,.12,0,'triangle'],[1175,.12,.1,'triangle'],[1568,.35,.2,'sine',.1]])};
@@ -206,7 +206,7 @@ window.GAME={
   hud();
   $('gHud').onclick=()=>{location.hash='odznaki'};
  },
- ev,hud,pathHTML,homeHTML,badgesHTML,lvOf,xpTotal,BEAT,
+ ev,hud,SFX,pathHTML,homeHTML,badgesHTML,lvOf,xpTotal,BEAT,
  drawSess,
  leave(){if(sess.n){sess={n:0,ok:0,xp:0,best:0,t0:0,sp:spo2}}flush()},
  bindBadges(){const s=$('gSnd');if(s)s.onchange=()=>{G().snd=s.checked;A.save();if(s.checked)SFX.ok()}},

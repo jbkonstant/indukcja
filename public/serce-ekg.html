@@ -593,7 +593,7 @@ function beat(c,k,bad){const w=c.clientWidth,m=w/(WV/40),h=w*.62,r=fit(c,w,h),g=
 function startTask(){const l=LVL[G.l],t=G.task=G.q[0];G.fb=G.show=null;setHot(null);tip();layers(l.L);if(t.t=='pick'&&!l.keep)go(0,.1,l.L.el?EZ():l.z);
  if(t.t=='slide'){setPat('sin',t.k==0?-80:50)}else setPat(t.pat||'sin',t.axis??null);
  if(t.pat||t.axis!=null){st.t=0;st.play=true}if(t.ecg)setLead('II');panel();sync();if(innerWidth<861&&(t.t=='choice'||t.t=='wave'||t.t=='slide'))pn.scrollIntoView({block:'start'});else if(innerWidth<861)$('main').scrollIntoView({block:'start'})}
-function answer(ok,x={}){const t=G.task;if(G.fb)return;G.fb={ok,why:t.why||'',...x};G.cb=ok?(G.cb||0)+1:0;if(ok)xp(10+(G.cb>=3?5:0));
+function answer(ok,x={}){const t=G.task;if(G.fb)return;G.fb={ok,why:t.why||'',...x};G.cb=ok?(G.cb||0)+1:0;try{const F=host&&host.GAME&&host.GAME.SFX;F&&(ok?F.ok():F.bad())}catch{}if(ok)xp(10+(G.cb>=3?5:0));
  if(ok){G.q.shift();G.done++;if(t.t=='place')G.placed.add(t.k)}else{G.life--;const q=G.q.shift();LVL[G.l].keep||t.t=='slide'?G.q.unshift(q):G.q.push(q)}
  if(t.t=='pick'){const k=t.ok[0];G.show={key:k,n:typeof k=='number'?NM[k]:CK[k]};if(!ok&&t.see)go(t.see,.15);if(t.at!=null&&ok){st.t=(P.sin.b[1].p+t.at)%LOOP;st.sp=.04;st.play=true}hot=null;setHot(G.show)}
  if(t.t=='place'){G.show={key:t.k,n:EN[t.k]};hot=null;setHot(G.show)}
