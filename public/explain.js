@@ -11,7 +11,7 @@ window.NUMX = {
  ['↑ 50%','Rzut serca w ciąży','Serce ciężarnej pompuje o połowę więcej krwi na minutę – szybciej bije i wyrzuca więcej krwi w każdym skurczu.'],
  ['↓ 30%','FRC – zapas powietrza w płucach','Uniesiona przepona zmniejsza ilość powietrza zostającego w płucach po wydechu, więc w czasie bezdechu ciężarna bardzo szybko traci tlen.'],
  ['↓ 30–40%','MAC w ciąży','Ciężarna potrzebuje mniej gazu anestetycznego do uzyskania tego samego efektu.'],
- ['II trymestr','Najlepszy czas na pilny zabieg','W I trymestrze ryzyko wad i poronienia jest największe, w III – porodu przedwczesnego i trudności technicznych.'],
+ ['II trymestr','Najlepszy czas na zabieg konieczny, ale niepilny','Zabiegu pilnego nie odkłada się w żadnym trymestrze. Gdy można chwilę poczekać, wybiera się II trymestr: w I ryzyko poronienia jest największe, w III – porodu przedwczesnego i trudności technicznych. Planowe zabiegi – po porodzie.'],
  ['4 h','KTG po urazie ciężarnej','Minimum 4 godziny zapisu tętna płodu, by wykluczyć bezobjawowe odklejenie łożyska.']],
 'Leki w znieczuleniu ogólnym':[
  ['TOF > 0,9','Warunek bezpiecznej ekstubacji','TOF to 4 impulsy elektryczne podane na nerw; porównujemy siłę 4. i 1. skurczu mięśnia. Stosunek powyżej 0,9 oznacza, że mięśnie oddechowe i gardła odzyskały siłę.'],
@@ -35,10 +35,10 @@ window.NUMX = {
 'Ostra niewydolność oddechowa':[
  ['1–6 l/min','Przepływ tlenu przez wąsy','Kaniule donosowe dają FiO₂ 24–40%. Większy przepływ nie ma sensu i wysusza śluzówki.'],
  ['24–50%','FiO₂ maski Venturiego','Maska z dyszą zasysającą powietrze daje stałe, dokładnie znane stężenie tlenu – przydatne w POChP.'],
- ['> 60% przez 48 h','Toksyczne stężenie tlenu','Długie oddychanie wysokim stężeniem tlenu uszkadza płuca – stosuj najniższe stężenie dające SaO₂ ≥ 90%.'],
+ ['> 60% przez 48 h','Toksyczne stężenie tlenu','Długie oddychanie wysokim stężeniem tlenu uszkadza płuca – celuj w SpO₂ 94–98% (przy ryzyku hiperkapnii 88–92%), bez nadmiaru tlenu.'],
  ['> 48 h','Definicja VAP','Zapalenie płuc rozwijające się po co najmniej 48 h wentylacji mechanicznej.']],
 'ARDS':[
- ['50–70%','Śmiertelność w ARDS','Ciężkie, rozlane uszkodzenie płuc wciąż zabija ponad połowę chorych.'],
+ ['35–46%','Śmiertelność w ARDS','W badaniu LUNG SAFE zmarło ok. 35% chorych z postacią łagodną, 40% z umiarkowaną i 46% z ciężką.'],
  ['6 ml/kg','Objętość oddechowa w ARDS','Liczona na należną (idealną) masę ciała, a nie rzeczywistą – mały oddech chroni uszkodzone płuca.'],
  ['≤ 30 cmH₂O','Ciśnienie plateau','Ciśnienie w pęcherzykach pod koniec wdechu; wyższe rozrywa płuca (barotrauma).']],
 'Resuscytacja krążeniowo-oddechowa':[

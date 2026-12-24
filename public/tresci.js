@@ -6,8 +6,8 @@ window.TRESCI={
   anest:{zrodlo:'notatki założyciela',status:'własny – do potwierdzenia'},
   psych:{zrodlo:'notatki założyciela',status:'własny – do potwierdzenia'},
   onko:{zrodlo:'notatki założyciela',status:'własny – do potwierdzenia'},
-  laryng:{zrodlo:'notatki: Wiktoria Siemieniuk',status:'od autora – brak zgody'},
-  sadowa:{zrodlo:'notatki: Wiktoria Siemieniuk',status:'od autora – brak zgody'},
+  laryng:{zrodlo:'notatki autorki',status:'czeka na zgodę autorki – tylko wersja prywatna'},
+  sadowa:{zrodlo:'notatki autorki',status:'czeka na zgodę autorki – tylko wersja prywatna'},
   ekg:{zrodlo:'Indukcja (napisane od zera)',status:'własny'}
  },
  bazy:{
@@ -16,6 +16,8 @@ window.TRESCI={
   'laryng-gielda.json':{zrodlo:'Giełda laryngologiczna',status:'giełda – źródło nieznane'},
   'sad-baza.json':{zrodlo:'Sądobaza',status:'giełda – źródło nieznane'}
  },
- publiczne:['anest','psych','onko','sadowa'],
- bazyPubliczne:['sad-baza.json']
+ publiczne:['anest','psych','onko'],
+ bazyPubliczne:[],
+ // konta i lista oczekujących: wyłączone, dopóki polityka prywatności i regulamin są szkicem
+ konta:false
 };

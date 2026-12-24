@@ -38,7 +38,7 @@ const KIND={
  N:{dur:92,lobes:[[16,7,V(-0.35,0.05,0.8),0.28],[46,11,V(0.72,-0.5,-0.32),1.65],[74,9,V(0.05,0.6,-0.8),0.45]],T:[290,52,V(0.62,-0.58,0.18),0.36]},
  LBBB:{dur:150,lobes:[[28,16,V(0.6,-0.1,-0.4),0.8],[82,24,V(0.75,-0.28,-0.6),1.9],[124,13,V(0.4,0.3,-0.6),0.45]],T:[320,60,V(-0.6,0.25,0.6),0.42]},
  RBBB:{dur:132,lobes:[[16,7,V(-0.35,0.05,0.8),0.28],[46,11,V(0.72,-0.5,-0.32),1.5],[74,9,V(0.05,0.6,-0.8),0.35],[110,14,V(-0.65,0.1,0.72),0.8]],T:[300,55,V(0.55,-0.5,-0.55),0.3]},
- LVH:{dur:100,lobes:[[16,7,V(-0.35,0.05,0.8),0.3],[50,13,V(0.6,-0.45,-0.6),2.9],[80,9,V(0.05,0.6,-0.8),0.5]],T:[300,55,V(-0.55,0.4,0.6),0.32]},
+ LVH:{dur:100,lobes:[[16,7,V(-0.35,0.05,0.8),0.3],[50,13,V(0.6,-0.45,-0.6),2.9],[80,9,V(0.05,0.6,-0.8),0.5]],T:[300,55,V(-0.55,0.4,0.6),0.32],ST:[V(-0.6,0.4,0.5),0.12]},
  RVH:{dur:96,lobes:[[16,7,V(-0.3,0.0,0.8),0.3],[48,12,V(-0.45,-0.65,0.6),1.5],[76,9,V(0.4,0.2,-0.7),0.5]],T:[300,55,V(0.3,-0.6,-0.6),0.3]},
  K:{dur:108,lobes:[[18,8,V(-0.35,0.05,0.8),0.26],[52,13,V(0.72,-0.5,-0.32),1.45],[84,10,V(0.05,0.6,-0.8),0.4]],T:[255,26,V(0.5,-0.5,0.7),1.05]},
  WPW:{dur:128,lobes:[[16,16,V(0.62,-0.45,0.3),0.42],[62,11,V(0.72,-0.5,-0.32),1.6],[92,9,V(0.05,0.6,-0.8),0.4]],T:[320,55,V(-0.3,0.3,0.1),0.2]},
@@ -48,7 +48,7 @@ const KIND={
 /* ---------- rytmy i patologie ---------- */
 const PAT=[
  ['N','Rytm zatokowy prawidłowy','Każde pobudzenie zaczyna się w węźle zatokowym: załamek P przed każdym QRS, odstęp PR 120–200 ms, QRS < 120 ms, rytm 60–100/min.','Wektor przedsionków kieruje się w lewo i w dół, więc P jest dodatnie w I, II i aVF, a ujemne w aVR. Wektor komór (QRS) biegnie w lewo, w dół i do tyłu: R rośnie od V1 do V5–V6.'],
- ['TACH','Tachykardia zatokowa','Rytm zatokowy > 100/min – gorączka, ból, odwodnienie, krwawienie, lęk, nadczynność tarczycy.','Kształt P, QRS i T jest prawidłowy, skracają się tylko odstępy między pobudzeniami.'],
+ ['TACH','Tachykardia zatokowa','Rytm zatokowy > 100/min – gorączka, ból, odwodnienie, krwawienie, lęk, nadczynność tarczycy.','Kształt P, QRS i T jest prawidłowy, skracają się odstępy między pobudzeniami, a razem z nimi także odstęp QT.'],
  ['BRAD','Bradykardia zatokowa','Rytm zatokowy < 60/min – sportowcy, sen, β-blokery, hipotermia, niedoczynność tarczycy, wzrost ciśnienia śródczaszkowego.','Wektory są prawidłowe, wydłużają się przerwy między pobudzeniami.'],
  ['AF','Migotanie przedsionków','Chaotyczna aktywność wielu ognisk w przedsionkach (350–600/min). Węzeł AV przepuszcza bodźce przypadkowo.','Brak jednego wektora przedsionków – zamiast P drobne fale f (najlepiej widoczne w V1). Odstępy RR są całkowicie niemiarowe, QRS zwykle wąskie.'],
  ['AFL','Trzepotanie przedsionków','Fala pobudzenia krąży wokół zastawki trójdzielnej ok. 300 razy na minutę; zwykle co druga fala przechodzi do komór (ok. 150/min).','Wektor przedsionków obraca się wciąż w tę samą stronę, a w typowym trzepotaniu biegnie w górę – stąd ujemne „zęby piły” w II, III i aVF.'],
@@ -77,8 +77,8 @@ function build(key,ax){const B=[];let atr=null,L=9000,k='N',hr=72;
  else if(key==='AVB1')sinus(66,'N',320);
  else if(key==='W'){let t=60,i=0;const prs=[170,260,330,null];while(t<L-500){const pr=prs[i%4];B.push({p:t,q:pr?t+pr:null,k:'N'});t+=760;i++}}
  else if(key==='M2'){let t=60,i=0;while(t<L-500){B.push({p:t,q:i%3===2?null:t+170,k:'N'});t+=760;i++}}
- else if(key==='AVB3'){for(let t=60;t<L-300;t+=640)B.push({p:t,q:null,k:'N'});for(let t=400;t<L-500;t+=1600)B.push({p:null,q:t,k:'VT'})}
- else if(key==='PVC'){const rr=60000/70;let t=60,i=0;while(t<L-600){if(i%4===3){B.push({p:null,q:t-rr*0.45,k:'VT'});t+=rr*0.6}else B.push({p:t,q:t+160,k:'N'});t+=rr;i++}}
+ else if(key==='AVB3'){for(let t=60;t<L-300;t+=640)B.push({p:t,q:null,k:'N'});for(let t=400;t<L-500;t+=1530)B.push({p:null,q:t,k:'VT'})}
+ else if(key==='PVC'){const rr=60000/70;let t=60,i=0;while(t<L-600){if(i%4===3){B.push({p:null,q:t-rr*0.3,k:'VT'})}else B.push({p:t,q:t+160,k:'N'});t+=rr;i++}}
  else if(key==='VT'){for(let t=100;t<L-400;t+=350)B.push({p:null,q:t,k:'VT'});for(let t=40;t<L-300;t+=820)B.push({p:t,q:null,k:'N'})}
  else if(key==='AF'){let t=150;const r=mulberry(7);while(t<L-500){B.push({p:null,q:t,k:'N'});t+=420+r()*520}
   const ph=[0,1.3,2.1,0.7];atr=t=>{const s=0.07*Math.sin(t*0.042+ph[0])+0.05*Math.sin(t*0.037+ph[1])+0.04*Math.sin(t*0.051+ph[2]);return mul(V(-0.25,-0.35,0.9),s)}}
@@ -97,12 +97,12 @@ function H(R,t){if(R.vf)return R.vf(t);let h=[0,0,0];
    if(K.ST&&d>K.dur-10&&d<tt+40){const e=Math.min(1,(d-K.dur+10)/30)*Math.min(1,(tt+40-d)/70);h=add(h,mul(K.ST[0],K.ST[1]*e))}}}}
  if(R.atr)h=add(h,R.atr(t));return h}
 /* Statyczny zapis do quizów kursu: wybrane odprowadzenia, 25 mm/s, 10 mm/mV */
-function drawStatic(c,key,leads=['I','II','III','aVF','V1','V5'],ms=5000){const R0=build(key,45),dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth||600;if(W<560)ms=Math.min(ms,3600);const pad=34,mm=(W-pad-6)/(ms/40),rh=Math.max(64,Math.min(110,16*mm)),H0=leads.length*rh;
+function drawStatic(c,key,leads=['I','II','III','aVF','V1','V5'],ms=5000){const R0=build(key,45),dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth||600;if(W<560)ms=Math.min(ms,3600);const pad=34,gn=key==='LVH'?5:10,mm=(W-pad-6)/(ms/40),rh=Math.max(64,gn===5?Math.min(230,34*mm):Math.min(110,16*mm)),H0=leads.length*rh;
  c.width=W*dpr;c.height=H0*dpr;c.style.height=H0+'px';const x=c.getContext('2d');x.scale(dpr,dpr);x.fillStyle='#fff';x.fillRect(0,0,W,H0);
  for(let i=0;i*mm<=W;i++){x.strokeStyle=i%5?'#fbe3e3':'#f4b9b9';x.lineWidth=i%5?0.5:0.9;x.beginPath();x.moveTo(pad+i*mm,0);x.lineTo(pad+i*mm,H0);x.stroke()}
  for(let j=0;j*mm<=H0;j++){x.strokeStyle=j%5?'#fbe3e3':'#f4b9b9';x.lineWidth=j%5?0.5:0.9;x.beginPath();x.moveTo(pad,j*mm);x.lineTo(W,j*mm);x.stroke()}
- leads.forEach((n,r)=>{const l=LEADS.find(z=>z[0]===n);if(!l)return;const y0=r*rh+rh*0.6;x.fillStyle='#555';x.font='700 12px system-ui,sans-serif';x.fillText(n,4,y0-rh*0.2);
-  x.save();x.beginPath();x.rect(0,r*rh,W,rh);x.clip();x.strokeStyle='#222';x.lineWidth=1.2;x.beginPath();for(let t=600,f=true;t<=600+ms;t+=6){const v=dot(H(R0,t),l[1])*l.g;const px=pad+(t-600)/40*mm,py=y0-v*10*mm;f?x.moveTo(px,py):x.lineTo(px,py);f=false}x.stroke();x.restore()})}
+ leads.forEach((n,r)=>{const l=LEADS.find(z=>z[0]===n);if(!l)return;const y0=r*rh+rh*0.6;x.fillStyle='#555';x.font='700 12px system-ui,sans-serif';x.fillText(n,4,y0-rh*0.2);if(gn!==10&&!r){x.font='600 11px system-ui,sans-serif';x.fillStyle='#b4232a';x.fillText('cecha 5 mm/mV – mierzone mm × 2',pad+4,r*rh+13)}
+  x.save();x.beginPath();x.rect(0,r*rh,W,rh);x.clip();x.strokeStyle='#222';x.lineWidth=1.2;x.beginPath();for(let t=600,f=true;t<=600+ms;t+=6){const v=dot(H(R0,t),l[1])*l.g;const px=pad+(t-600)/40*mm,py=y0-v*gn*mm;f?x.moveTo(px,py):x.lineTo(px,py);f=false}x.stroke();x.restore()})}
 
 /* Serce 3D, patologie i gra: osobny dokument w ramce, wczytywany dopiero po wejściu do widoku. */
 const NOWE={N:'sin',TACH:'tach',BRAD:'brad',AF:'af',AFL:'fl',AVB1:'av1',W:'wen',M2:'mob',AVB3:'av3',LBBB:'lbbb',RBBB:'rbbb',STA:'ste_a',STI:'ste_i',LVH:'lvh',RVH:'rvh',K:'hk',WPW:'wpw',PVC:'pvc',VT:'vt',VF:'vf'};

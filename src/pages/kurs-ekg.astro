@@ -8,9 +8,13 @@ const change = (s, a, b) => {
   if (out === s) throw new Error('kurs-ekg: nie znaleziono fragmentu ' + a);
   return out;
 };
-let html = change(page, /<title>[\s\S]*?<\/title>/, `<title>Kurs EKG – lekcje, serce 3D, patologie i gra | Indukcja</title>
-<meta name="description" content="Kurs EKG po polsku: 8 lekcji z quizami, realistyczne serce 3D z warstwami, 20 patologii i gra z dekalogiem opisu zapisu.">
+let html = change(page, /<title>[\s\S]*?<!--\/meta-->/, `<title>Kurs EKG – lekcje, serce 3D, patologie i gra | Indukcja</title>
+<meta name="description" content="Kurs EKG po polsku: 8 lekcji z quizami, realistyczne serce 3D z warstwami, 19 patologii (plus rytm prawidłowy) i gra z dekalogiem opisu zapisu.">
 <link rel="canonical" href="https://indukcjamed.pl/kurs-ekg">
+<meta property="og:title" content="Kurs EKG z sercem 3D | Indukcja">
+<meta property="og:description" content="8 lekcji EKG po polsku, realistyczne serce 3D, patologie z 12 odprowadzeniami i test z odczytu.">
+<meta property="og:image" content="https://indukcjamed.pl/img/ikona-512.png">
+<meta property="og:url" content="https://indukcjamed.pl/kurs-ekg">
 <script>window.KURS_PAGE=1</script>
 <style>#subjBtn,.morew{display:none!important}</style>`);
 html = change(html, /<nav class="nav" aria-label="Sekcje">[\s\S]*?<\/nav>/, nav);

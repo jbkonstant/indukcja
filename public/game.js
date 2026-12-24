@@ -150,9 +150,8 @@ function hud(){const el=$('gHud');if(!el||!A)return;const lv=lvOf(xpTotal());
 
 /* ---------- ścieżka jak w grze ---------- */
 const BEAT=(cls)=>`<svg class="gecg ${cls}" viewBox="0 0 40 70" aria-hidden="true"><path d="${cls==='lock'?'M20 0V70':'M20 0V12Q29 15.5 20 19V26L16 28L38 31.5L6 36L20 38.5V44Q31 49.5 20 55V70'}"/></svg>`;
-function unlocked(sid,PATH,i){if(i===0)return true;const m=PATH[i],st=A.st,p=st.path[m]||{};
- if(A.doneIn(sid,PATH[i-1]))return true;if(p.read||(p.test||0)>0)return true;
- const d=A.DECKS[sid];if(d&&d.cards.some(c=>c.s===m&&st.prog[c.k]))return true;return false}
+// jedna zasada z zakładką „Nauka”: wszystkie moduły są otwarte, ścieżka tylko podpowiada kolejność
+function unlocked(){return true}
 function pathHTML(){const S=A.S(),PATH=S.PATH,g=G();let firstOpen=-1,h='';
  PATH.forEach((m,i)=>{const k=A.steps(m),open=unlocked(S.id,PATH,i);if(firstOpen<0&&open&&!k.done)firstOpen=i});
  PATH.forEach((m,i)=>{const k=A.steps(m),open=unlocked(S.id,PATH,i),cur=i===firstOpen,side=i%2?'r':'l';
