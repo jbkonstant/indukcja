@@ -14,6 +14,8 @@ const SUBJ={
   PATH:NEURO.PATH,LESSONS:NEURO.LESSONS,NUMX:NEURO.NUMX,WINTRO:NEURO.WINTRO,GLOSS:NEURO.GLOSS,TERMS:NEURO.TERMS,CASES:NEURO.CASES,FIGS:NEURO.FIGS,forCard:NEURO.forCard}}:{}),
  ...(window.ZAK?{zak:{id:'zak',name:'Choroby zakaźne',sub:'WZW, HIV, neuroinfekcje, choroby odkleszczowe, tropikalne i szczepienia',deck:'zak.json',icon:'z_virus',hero:'Choroby zakaźne bez zgadywania.',collage:['z_virus','z_liver','z_tick','z_mosq','z_rash','z_vacc'],src:'wytycznych PTN AIDS, EASL, ESCMID, WHO, CDC i Programu Szczepień Ochronnych oraz podręczników chorób zakaźnych',
   PATH:ZAK.PATH,LESSONS:ZAK.LESSONS,NUMX:ZAK.NUMX,WINTRO:ZAK.WINTRO,GLOSS:ZAK.GLOSS,TERMS:ZAK.TERMS,CASES:ZAK.CASES,FIGS:ZAK.FIGS,forCard:ZAK.forCard}}:{}),
+ ...(window.IMMU?{immu:{id:'immu',name:'Immunologia',sub:'odporność wrodzona i nabyta, nadwrażliwość, niedobory, przeszczepy, immunoterapia',deck:'immu.json',icon:'imm_shield',hero:'Immunologia, która ma sens.',collage:['imm_ab','imm_cell','imm_comp','imm_mhc','imm_shield','imm_target'],src:'podręczników Abbasa, Janewaya i Gołąba oraz wytycznych IUIS, EAACI i ESMO',
+  PATH:IMMU.PATH,LESSONS:IMMU.LESSONS,NUMX:IMMU.NUMX,WINTRO:IMMU.WINTRO,GLOSS:IMMU.GLOSS,TERMS:IMMU.TERMS,CASES:IMMU.CASES,FIGS:IMMU.FIGS,forCard:IMMU.forCard}}:{}),
  ...(window.NUKL?{nukl:{id:'nukl',name:'Medycyna nuklearna',sub:'radiofarmaceutyki, scyntygrafia, PET i terapia izotopowa',deck:'nukl.json',icon:'n_trefoil',hero:'Medycyna nuklearna, która świeci jasno.',collage:['n_atom','n_camera','n_thyroid','heart','n_bone','n_pet'],src:'wytycznych EANM, SNMMI i ATA oraz podręczników medycyny nuklearnej',
   PATH:NUKL.PATH,LESSONS:NUKL.LESSONS,NUMX:NUKL.NUMX,WINTRO:NUKL.WINTRO,GLOSS:NUKL.GLOSS,TERMS:NUKL.TERMS,CASES:NUKL.CASES,FIGS:NUKL.FIGS,forCard:NUKL.forCard}}:{}),
  ...(window.LARYNG?{laryng:{id:'laryng',name:'Laryngologia',sub:'ucho, nos, gardło, krtań i ślinianki',deck:'laryng.json',icon:'l_ear',hero:'Laryngologia, która trafia do ucha.',collage:['l_ear','l_fork','l_nose','l_tonsil','l_larynx','l_saliva'],src:'notatek „Laryngologia – notatki”',
@@ -646,7 +648,7 @@ window.__aiCtx=()=>{const o={subject:S?S.name:'',view:VLAB[view]||view,label:'',
 /* ---------- routing ---------- */
 const VIEWS=['home','start','nauka','fiszki','test','przypadki','slownik','wlasne','odznaki','ekg','kurs'];let testMode='fiszki';let view='start';
 function route(){
- let h=location.hash.slice(1);const hf=h;h=h.split('/')[0];if(h==='szukaj')h='slownik';if(h==='lek'){h='test';testMode='lek'}
+ let h=location.hash.slice(1);const hf=h;h=h.split('/')[0];if(h==='szukaj')h='slownik';if(h==='lek'){h='test';testMode='lek'}if(testMode==='lek'&&!LEKSRC[S.id])testMode='fiszki';
  view=VIEWS.includes(h)?h:window.KURS_PAGE?'kurs':'home';document.body.classList.toggle('onhome',view==='home');
  for(const v of VIEWS)$('v-'+v).classList.toggle('hide',v!==view);
  {const ek=view==='kurs'||view==='ekg',fs=document.querySelector('.fsub');if(fs)fs.innerHTML=ek?'Kurs EKG · treść napisana od zera dla Indukcji. ':'Indukcja · treści opracowane na podstawie <span id="footSrc">'+esc(S.src||'')+'</span>. '}
@@ -685,7 +687,7 @@ function setSubject(id,keepView){
  buildLinks();curLesson=null;cc=null;cur=null;recent=[];weak=false;
  document.documentElement.dataset.subject=id;
  $('heroH').textContent=S.hero;$('subjName').textContent=S.name;$('footSrc').textContent=S.src;
- if(!window.KURS_PAGE)document.title='Indukcja – '+S.name.toLowerCase()+' w fiszkach';$('tmLek').textContent=lekLab();
+ if(!window.KURS_PAGE)document.title='Indukcja – '+S.name.toLowerCase()+' w fiszkach';$('tmLek').textContent=lekLab();$('tmLek').hidden=!LEKSRC[S.id];
  save();if(!keepView)route();
 }
 document.addEventListener('click',e=>{const f=e.target.closest('#fRep,#qRep');if(!f)return;const c=f.id==='fRep'?cur:qs&&qs[qi];if(!c){e.stopImmediatePropagation();return}f.dataset.report=(f.id==='fRep'?'fiszka':'test')+'|'+S.id+'|'+(c.id||c.k);f.dataset.rl=String(c.q).slice(0,160)},true);

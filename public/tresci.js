@@ -10,6 +10,7 @@ window.TRESCI={
   sadowa:{zrodlo:'notatki autorki',status:'czeka na zgodę autorki – tylko wersja prywatna'},
   neuro:{zrodlo:'Indukcja (napisane od zera na podstawie wytycznych i podręczników; zakres wg zagadnień na zaliczenie)',status:'własny'},
   nukl:{zrodlo:'Indukcja (napisane od zera na podstawie wytycznych EANM/SNMMI/ATA)',status:'własny'},
+  immu:{zrodlo:'Indukcja (napisane od zera na podstawie podręczników immunologii i wytycznych IUIS, EAACI, ESMO)',status:'własny'},
   zak:{zrodlo:'Indukcja (napisane od zera na podstawie wytycznych PTN AIDS, EASL, ESCMID, WHO, CDC, PSO; zakres wg zagadnień na zaliczenie)',status:'własny'},
   ekg:{zrodlo:'Indukcja (napisane od zera)',status:'własny'}
  },
@@ -22,7 +23,7 @@ window.TRESCI={
   'zak-baza.json':{zrodlo:'Baza zakaźna do 2025 (zbiór studencki)',status:'giełda – źródło nieznane'},
   'nukl-baza.json':{zrodlo:'giełda z medycyny nuklearnej (zbiór studencki)',status:'giełda – źródło nieznane'}
  },
- publiczne:['anest','psych','onko','nukl','neuro','zak','sadowa'],
+ publiczne:['anest','psych','onko','nukl','neuro','zak','immu','sadowa'],
  bazyPubliczne:[],
  // logowanie włączone na prośbę właściciela; lista oczekujących wyłączona, dopóki polityka prywatności jest szkicem
  konta:true,
