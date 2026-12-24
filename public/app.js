@@ -10,6 +10,8 @@ const SUBJ={
   PATH:PSY.PATH,LESSONS:PSY.LESSONS,NUMX:PSY.NUMX,WINTRO:PSY.WINTRO,GLOSS:PSY.GLOSS,TERMS:PSY.TERMS,CASES:PSY.CASES,FIGS:PSY.FIGS,forCard:PSY.forCard},
  onko:{id:'onko',name:'Onkologia',sub:'radioterapia, chemioterapia i nowotwory narządowe',deck:'onko.json',icon:'ribbon',hero:'Onkologia, która porządkuje wiedzę.',collage:['beam','ivbag','helix','ribbon','cells','target'],src:'notatek „Onkologia – notatki”',
   PATH:ONKO.PATH,LESSONS:ONKO.LESSONS,NUMX:ONKO.NUMX,WINTRO:ONKO.WINTRO,GLOSS:ONKO.GLOSS,TERMS:ONKO.TERMS,CASES:ONKO.CASES,FIGS:ONKO.FIGS,forCard:ONKO.forCard},
+ ...(window.NEURO?{neuro:{id:'neuro',name:'Neurologia',sub:'badanie neurologiczne, udar, SM, padaczka, choroby nerwowo-mięśniowe',deck:'neuro.json',icon:'brain',hero:'Neurologia, w której wszystko się łączy.',collage:['brain','neu_eye','neu_reflex','neu_spine','neu_muscle','neu_bolt'],src:'wytycznych ESO, ILAE, EAN i kryteriów McDonalda oraz podręczników neurologii',
+  PATH:NEURO.PATH,LESSONS:NEURO.LESSONS,NUMX:NEURO.NUMX,WINTRO:NEURO.WINTRO,GLOSS:NEURO.GLOSS,TERMS:NEURO.TERMS,CASES:NEURO.CASES,FIGS:NEURO.FIGS,forCard:NEURO.forCard}}:{}),
  ...(window.NUKL?{nukl:{id:'nukl',name:'Medycyna nuklearna',sub:'radiofarmaceutyki, scyntygrafia, PET i terapia izotopowa',deck:'nukl.json',icon:'n_trefoil',hero:'Medycyna nuklearna, która świeci jasno.',collage:['n_atom','n_camera','n_thyroid','heart','n_bone','n_pet'],src:'wytycznych EANM, SNMMI i ATA oraz podręczników medycyny nuklearnej',
   PATH:NUKL.PATH,LESSONS:NUKL.LESSONS,NUMX:NUKL.NUMX,WINTRO:NUKL.WINTRO,GLOSS:NUKL.GLOSS,TERMS:NUKL.TERMS,CASES:NUKL.CASES,FIGS:NUKL.FIGS,forCard:NUKL.forCard}}:{}),
  ...(window.LARYNG?{laryng:{id:'laryng',name:'Laryngologia',sub:'ucho, nos, gardło, krtań i ślinianki',deck:'laryng.json',icon:'l_ear',hero:'Laryngologia, która trafia do ucha.',collage:['l_ear','l_fork','l_nose','l_tonsil','l_larynx','l_saliva'],src:'notatek „Laryngologia – notatki”',
@@ -546,8 +548,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-edeep]');i
  OV={cards:c,deep:d};refreshOv()}catch(e){}})();
 
 /* ---------- pytania LEK ---------- */
-const LEKSRC={anest:'lek-mr.json',psych:null,nukl:'nukl-baza.json',onko:'onko-baza.json',laryng:'laryng-gielda.json',sadowa:'sad-baza.json'};
-const BANK={onko:['Onkobaza','Onkobazy','ob-'],nukl:['Giełda','Giełdy','nm-'],laryng:['Giełda','Giełdy','lg-'],sadowa:['Sądobaza','Sądobazy','sb-']};
+const LEKSRC={anest:'lek-mr.json',psych:null,nukl:'nukl-baza.json',neuro:'neuro-baza.json',onko:'onko-baza.json',laryng:'laryng-gielda.json',sadowa:'sad-baza.json'};
+const BANK={onko:['Onkobaza','Onkobazy','ob-'],nukl:['Giełda','Giełdy','nm-'],neuro:['Neurobaza','Neurobazy','nb-'],laryng:['Giełda','Giełdy','lg-'],sadowa:['Sądobaza','Sądobazy','sb-']};
 if(window.TRESCI&&!TRESCI.pelna)for(const k in LEKSRC)if(LEKSRC[k]&&!TRESCI.bazyPubliczne.includes(LEKSRC[k]))LEKSRC[k]=null;
 const lekLab=()=>BANK[S.id]?BANK[S.id][0]:'Pytania LEK';const lekSrcT=q=>{const b=Object.values(BANK).find(x=>q.id.startsWith(x[2]));return b?b[0]+' · nr '+q.n:'Baza CEM · '+(q.p===2?'cz. 2 · ':'')+'nr '+q.n};
 const lekE=q=>q.e||'Klucz odpowiedzi pochodzi z '+(BANK[S.id]?BANK[S.id][1]:'bazy')+'. Szczegółowe wyjaśnienie tego pytania jest w przygotowaniu – zajrzyj do wskazanego modułu.';
