@@ -153,7 +153,7 @@ function hud(){const el=$('gHud');if(!el||!A)return;const lv=lvOf(xpTotal());
 const BEAT=(cls)=>`<svg class="gecg ${cls}" viewBox="0 0 40 70" aria-hidden="true"><path d="${cls==='lock'?'M20 0V70':'M20 0V12Q29 15.5 20 19V26L16 28L38 31.5L6 36L20 38.5V44Q31 49.5 20 55V70'}"/></svg>`;
 // jedna zasada z zakładką „Nauka”: wszystkie moduły są otwarte, ścieżka tylko podpowiada kolejność
 function unlocked(){return true}
-function pathHTML(){const S=A.S(),PATH=S.PATH,g=G();let firstOpen=-1,h='';
+function pathHTML(){const S=A.S(),BR=S.BRANCH,PATH=BR?S.PATH.filter(m=>!BR.mods.includes(m)):S.PATH,g=G();let firstOpen=-1,h='';
  PATH.forEach((m,i)=>{const k=A.steps(m),open=unlocked(S.id,PATH,i);if(firstOpen<0&&open&&!k.done)firstOpen=i});
  PATH.forEach((m,i)=>{const k=A.steps(m),open=unlocked(S.id,PATH,i),cur=i===firstOpen,side=i%2?'r':'l';
   const pct=(+k.read+(k.x.n?Math.min(1,k.x.seen/k.x.n):0)+ +k.test)/3*100;
@@ -165,6 +165,7 @@ function pathHTML(){const S=A.S(),PATH=S.PATH,g=G();let firstOpen=-1,h='';
    <button type="button" class="mod gnode ${cls}" data-m="${A.esc(m)}" ${open?'':'data-lock="1"'} style="--p:${pct}" aria-label="Moduł ${i+1}: ${A.esc(m)}${k.done?' – ukończony':open?'':' – zablokowany'}">
     <span class="gdisc">${k.done?'<svg class="gchk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':open?A.icon(m):'<span class="glock">🔒</span>'}</span></button>
    <div class="gpgap"></div></div>`;
+  if(BR&&m===BR.at)h+=`<div class="gbr" role="group" aria-label="Odnoga: ${A.esc(BR.name)}"><div class="gbrh">↳ Odnoga: ${A.esc(BR.name)} <span>– moduły dodatkowe</span></div><div class="gbrl">${BR.mods.map((b,j)=>{const kb=A.steps(b);return `<button type="button" class="mod gbrn${kb.done?' done':''}" data-m="${A.esc(b)}"><span class="gdi">${kb.done?'<svg class="gchk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':A.icon(b)}</span><span><small>R${j+1}</small><b>${A.esc(b)}</b></span></button>`}).join('')}</div></div>`;
   if((i+1)%4===0&&i<PATH.length-1){const key=S.id+':'+i,ready=PATH.slice(0,i+1).every(z=>A.doneIn(S.id,z)),got=g.chest[key];
    h+=`<div class="gseg kit">${BEAT(ready?'done':'lock')}<button type="button" class="gchest ${got?'got':ready?'ready':''}" data-chest="${key}" aria-label="${got?'Apteczka otwarta':ready?'Otwórz apteczkę z nagrodą':'Apteczka – ukończ wcześniejsze moduły'}" title="Apteczka: nagroda za ukończenie etapu">${got?'✓':'🧰'}</button></div>`}});
  const all=PATH.every(m=>A.doneIn(S.id,m));

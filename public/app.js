@@ -15,7 +15,7 @@ const SUBJ={
  ...(window.ZAK?{zak:{id:'zak',name:'Choroby zakaźne',sub:'WZW, HIV, neuroinfekcje, choroby odkleszczowe, tropikalne i szczepienia',deck:'zak.json',icon:'z_virus',hero:'Choroby zakaźne bez zgadywania.',collage:['z_virus','z_liver','z_tick','z_mosq','z_rash','z_vacc'],src:'wytycznych PTN AIDS, EASL, ESCMID, WHO, CDC i Programu Szczepień Ochronnych oraz podręczników chorób zakaźnych',
   PATH:ZAK.PATH,LESSONS:ZAK.LESSONS,NUMX:ZAK.NUMX,WINTRO:ZAK.WINTRO,GLOSS:ZAK.GLOSS,TERMS:ZAK.TERMS,CASES:ZAK.CASES,FIGS:ZAK.FIGS,forCard:ZAK.forCard}}:{}),
  ...(window.IMMU?{immu:{id:'immu',name:'Immunologia',sub:'odporność wrodzona i nabyta, nadwrażliwość, niedobory, przeszczepy, immunoterapia',deck:'immu.json',icon:'imm_shield',hero:'Immunologia, która ma sens.',collage:['imm_ab','imm_cell','imm_comp','imm_mhc','imm_shield','imm_target'],src:'podręczników Abbasa, Janewaya i Gołąba oraz wytycznych IUIS, EAACI i ESMO',
-  PATH:IMMU.PATH,LESSONS:IMMU.LESSONS,NUMX:IMMU.NUMX,WINTRO:IMMU.WINTRO,GLOSS:IMMU.GLOSS,TERMS:IMMU.TERMS,CASES:IMMU.CASES,FIGS:IMMU.FIGS,forCard:IMMU.forCard}}:{}),
+  PATH:IMMU.PATH,BRANCH:IMMU.BRANCH,LESSONS:IMMU.LESSONS,NUMX:IMMU.NUMX,WINTRO:IMMU.WINTRO,GLOSS:IMMU.GLOSS,TERMS:IMMU.TERMS,CASES:IMMU.CASES,FIGS:IMMU.FIGS,forCard:IMMU.forCard}}:{}),
  ...(window.NUKL?{nukl:{id:'nukl',name:'Medycyna nuklearna',sub:'radiofarmaceutyki, scyntygrafia, PET i terapia izotopowa',deck:'nukl.json',icon:'n_trefoil',hero:'Medycyna nuklearna, która świeci jasno.',collage:['n_atom','n_camera','n_thyroid','heart','n_bone','n_pet'],src:'wytycznych EANM, SNMMI i ATA oraz podręczników medycyny nuklearnej',
   PATH:NUKL.PATH,LESSONS:NUKL.LESSONS,NUMX:NUKL.NUMX,WINTRO:NUKL.WINTRO,GLOSS:NUKL.GLOSS,TERMS:NUKL.TERMS,CASES:NUKL.CASES,FIGS:NUKL.FIGS,forCard:NUKL.forCard}}:{}),
  ...(window.LARYNG?{laryng:{id:'laryng',name:'Laryngologia',sub:'ucho, nos, gardło, krtań i ślinianki',deck:'laryng.json',icon:'l_ear',hero:'Laryngologia, która trafia do ucha.',collage:['l_ear','l_fork','l_nose','l_tonsil','l_larynx','l_saliva'],src:'notatek „Laryngologia – notatki”',
@@ -52,7 +52,7 @@ function buildLinks(){
 const cardArt=c=>S.forCard(c);
 function deepHTML(d){const u=new Set();
  const B=(d.b||[]).map(([t,x])=>t==='h'?`<h4>${esc(x)}</h4>`:t==='p'?`<p>${ab(x,u)}</p>`:t==='ul'?`<ul>${x.map(i=>`<li>${ab(i,u)}</li>`).join('')}</ul>`:t==='note'?`<div class="dnote"><b>W praktyce</b>${ab(x,u)}</div>`:t==='warn'?`<div class="dwarn"><b>Uwaga – aktualizacja względem skryptu</b>${ab(x,u)}</div>`:t==='fig'?FIGS.render(x):t==='foto'?fotoHTML(x,1):t==='tab'?`<div class="dtab"><table><thead><tr>${x[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${x.slice(1).map(r=>`<tr>${r.map((c,i)=>i?`<td>${ab(c,u)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`:'').join('');
- return B+(d.src&&d.src.length?`<div class="dsrc"><b>Źródła</b><ol>${d.src.map(([t,l])=>`<li>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')}</ol></div>`:'')}
+ return B+(d.src&&d.src.length?`<details class="dsrc"><summary>Źródła</summary><ol>${d.src.map(([t,l])=>`<li>${l?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')}</ol></details>`:'')}
 let deepOf=(s,t)=>((window.DEEP||{})[s]||{})[t];
 function ab(t,used=new Set()){
  let s=esc(t);const ph=[];
@@ -176,6 +176,7 @@ function paraHTML(d,u){
  const LI=/^(?:- |\d+\. )/,list=ls=>{const ol=/^\d+\. /.test(ls.find(l=>!/^ /.test(l))||'');let h=`<${ol?'ol':'ul'} class="plist">`,open=false;for(const l of ls){if(/^ {2,}- /.test(l)){if(!open){h=h.replace(/<\/li>$/,'');h+='<ul>';open=true}h+=`<li>${il(l.replace(/^ +- /,''))}</li>`}else{if(open){h+='</ul></li>';open=false}h+=`<li>${il(l.replace(LI,''))}</li>`}}if(open)h+='</ul></li>';return h+`</${ol?'ol':'ul'}>`};
  const table=ls=>{const r=ls.map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));return `<div class="dtab ltab"><table><thead><tr>${r[0].map(c=>`<th>${il(c)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x=>`<tr>${x.map((c,i)=>i?`<td>${il(c)}</td>`:`<th scope="row">${il(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`};
  return String(d).split(/\n\n+/).map(b=>{const ls=b.split('\n').filter(l=>l.trim());if(!ls.length)return '';
+  if(/^\*\*Źródła:?\*\*:?/.test(ls[0]))return `<details class="srcd"><summary>Źródła</summary><p>${il(ls.join(' ').replace(/^\*\*Źródła:?\*\*:?\s*/,''))}</p></details>`;
   if(ls.every(l=>/^\|/.test(l.trim())))return table(ls);
   if(ls.every(l=>/^> /.test(l)))return `<div class="lnote">${ls.map(l=>il(l.slice(2))).join('<br>')}</div>`;
   if(ls.every(l=>/^ *- /.test(l)||LI.test(l)))return list(ls);
@@ -378,7 +379,7 @@ function showCase(){
  const head=`<button class="bk2" id="cBack">← Wszystkie przypadki</button><div class="chead"><div class="ic">${ART.svg(C.ic)}</div><div><small>${esc(C.mod)} · przypadek kliniczny</small><h2>${esc(C.title)}</h2></div></div>`;
  if(cc.i>=C.steps.length){
   st.cases[C.id]={s:Math.max(cc.score,(st.cases[C.id]||{}).s||0),n:C.steps.length};save();if(!cc.xp){cc.xp=1;window.GAME&&GAME.ev('case',{score:cc.score,n:C.steps.length})}
-  p.innerHTML=`${head}<div class="cbox"><div class="score">${cc.score}/${C.steps.length}</div><p>trafnych decyzji za pierwszym razem</p><h3>Najważniejsze wnioski</h3><p>${ab(C.sum)}</p><h3>Źródła</h3><ul class="srcs">${C.src.map(([t,u])=>u?`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`:`<li>${esc(t)}</li>`).join('')}</ul><div class="row"><button class="pri" data-case="${C.id}">Rozwiąż ponownie</button><button class="sec" data-s="${esc(C.mod)}" data-k="1">Wróć do lekcji: ${esc(C.mod)}</button></div></div>`;
+  p.innerHTML=`${head}<div class="cbox"><div class="score">${cc.score}/${C.steps.length}</div><p>trafnych decyzji za pierwszym razem</p><h3>Najważniejsze wnioski</h3><p>${ab(C.sum)}</p><details class="srcd"><summary>Źródła</summary><ul class="srcs">${C.src.map(([t,u])=>u?`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`:`<li>${esc(t)}</li>`).join('')}</ul></details><div class="row"><button class="pri" data-case="${C.id}">Rozwiąż ponownie</button><button class="sec" data-s="${esc(C.mod)}" data-k="1">Wróć do lekcji: ${esc(C.mod)}</button></div></div>`;
   if(cc.score===C.steps.length)confetti();
  }else{
   const S=C.steps[cc.i],u=new Set();
