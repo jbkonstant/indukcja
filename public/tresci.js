@@ -8,16 +8,19 @@ window.TRESCI={
   onko:{zrodlo:'notatki założyciela',status:'własny – do potwierdzenia'},
   laryng:{zrodlo:'notatki autorki',status:'czeka na zgodę autorki – tylko wersja prywatna'},
   sadowa:{zrodlo:'notatki autorki',status:'czeka na zgodę autorki – tylko wersja prywatna'},
+  nukl:{zrodlo:'Indukcja (napisane od zera na podstawie wytycznych EANM/SNMMI/ATA)',status:'własny'},
   ekg:{zrodlo:'Indukcja (napisane od zera)',status:'własny'}
  },
  bazy:{
   'lek-mr.json':{zrodlo:'pytania LEK (zbiór studencki)',status:'giełda – źródło nieznane'},
   'onko-baza.json':{zrodlo:'Onkobaza (zbiór studencki)',status:'giełda – źródło nieznane'},
   'laryng-gielda.json':{zrodlo:'Giełda laryngologiczna',status:'giełda – źródło nieznane'},
-  'sad-baza.json':{zrodlo:'Sądobaza',status:'giełda – źródło nieznane'}
+  'sad-baza.json':{zrodlo:'Sądobaza',status:'giełda – źródło nieznane'},
+  'nukl-baza.json':{zrodlo:'giełda z medycyny nuklearnej (zbiór studencki)',status:'giełda – źródło nieznane'}
  },
- publiczne:['anest','psych','onko'],
+ publiczne:['anest','psych','onko','nukl','sadowa'],
  bazyPubliczne:[],
- // konta i lista oczekujących: wyłączone, dopóki polityka prywatności i regulamin są szkicem
- konta:false
+ // logowanie włączone na prośbę właściciela; lista oczekujących wyłączona, dopóki polityka prywatności jest szkicem
+ konta:true,
+ lista:false
 };
