@@ -145,7 +145,8 @@ function toast(b){const t=document.createElement('div');t.className='gtoast';t.s
 
 /* ---------- HUD w nagłówku ---------- */
 function hud(){const el=$('gHud');if(!el||!A)return;const lv=lvOf(xpTotal());
- const xp=xpTotal(),pct=lv.max?100:Math.round((xp-lv.from)/(lv.to-lv.from)*100);el.innerHTML=`<span class="glvn" title="Poziom ${lv.n} · ${xp} XP · dziś ${xpToday()} XP"><b>${lv.name}</b><span class="glvbar"><i style="width:${pct}%"></i></span></span>`;
+ const xp=xpTotal(),pct=lv.max?100:Math.round((xp-lv.from)/(lv.to-lv.from)*100);const up=hud.last!=null&&xp>hud.last;hud.last=xp;
+ el.innerHTML=`<span class="glvn${up?' up':''}" title="Poziom ${lv.n} · ${xp} XP łącznie · dziś ${xpToday()} XP"><b>${lv.name}</b><span class="glvrow"><span class="glvbar"><i style="width:${pct}%"></i></span><small class="glvxp">${lv.max?xp+' XP':`${xp-lv.from}/${lv.to-lv.from} XP`}</small></span></span>`;
  el.setAttribute('aria-label',`Poziom ${lv.n}, ${lv.name}. Dziś ${xpToday()} XP. Otwórz profil i odznaki`)}
 
 /* ---------- ścieżka jak w grze ---------- */

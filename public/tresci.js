@@ -10,6 +10,7 @@ window.TRESCI={
   sadowa:{zrodlo:'notatki autorki',status:'czeka na zgodę autorki – tylko wersja prywatna'},
   neuro:{zrodlo:'Indukcja (napisane od zera na podstawie wytycznych i podręczników; zakres wg zagadnień na zaliczenie)',status:'własny'},
   nukl:{zrodlo:'Indukcja (napisane od zera na podstawie wytycznych EANM/SNMMI/ATA)',status:'własny'},
+  zak:{zrodlo:'Indukcja (napisane od zera na podstawie wytycznych PTN AIDS, EASL, ESCMID, WHO, CDC, PSO; zakres wg zagadnień na zaliczenie)',status:'własny'},
   ekg:{zrodlo:'Indukcja (napisane od zera)',status:'własny'}
  },
  bazy:{
@@ -18,9 +19,10 @@ window.TRESCI={
   'laryng-gielda.json':{zrodlo:'Giełda laryngologiczna',status:'giełda – źródło nieznane'},
   'sad-baza.json':{zrodlo:'Sądobaza',status:'giełda – źródło nieznane'},
   'neuro-baza.json':{zrodlo:'Neurobaza (zbiór studencki)',status:'giełda – źródło nieznane'},
+  'zak-baza.json':{zrodlo:'Baza zakaźna do 2025 (zbiór studencki)',status:'giełda – źródło nieznane'},
   'nukl-baza.json':{zrodlo:'giełda z medycyny nuklearnej (zbiór studencki)',status:'giełda – źródło nieznane'}
  },
- publiczne:['anest','psych','onko','nukl','neuro','sadowa'],
+ publiczne:['anest','psych','onko','nukl','neuro','zak','sadowa'],
  bazyPubliczne:[],
  // logowanie włączone na prośbę właściciela; lista oczekujących wyłączona, dopóki polityka prywatności jest szkicem
  konta:true,

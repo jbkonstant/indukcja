@@ -12,6 +12,8 @@ const SUBJ={
   PATH:ONKO.PATH,LESSONS:ONKO.LESSONS,NUMX:ONKO.NUMX,WINTRO:ONKO.WINTRO,GLOSS:ONKO.GLOSS,TERMS:ONKO.TERMS,CASES:ONKO.CASES,FIGS:ONKO.FIGS,forCard:ONKO.forCard},
  ...(window.NEURO?{neuro:{id:'neuro',name:'Neurologia',sub:'badanie neurologiczne, udar, SM, padaczka, choroby nerwowo-mięśniowe',deck:'neuro.json',icon:'brain',hero:'Neurologia, w której wszystko się łączy.',collage:['brain','neu_eye','neu_reflex','neu_spine','neu_muscle','neu_bolt'],src:'wytycznych ESO, ILAE, EAN i kryteriów McDonalda oraz podręczników neurologii',
   PATH:NEURO.PATH,LESSONS:NEURO.LESSONS,NUMX:NEURO.NUMX,WINTRO:NEURO.WINTRO,GLOSS:NEURO.GLOSS,TERMS:NEURO.TERMS,CASES:NEURO.CASES,FIGS:NEURO.FIGS,forCard:NEURO.forCard}}:{}),
+ ...(window.ZAK?{zak:{id:'zak',name:'Choroby zakaźne',sub:'WZW, HIV, neuroinfekcje, choroby odkleszczowe, tropikalne i szczepienia',deck:'zak.json',icon:'z_virus',hero:'Choroby zakaźne bez zgadywania.',collage:['z_virus','z_liver','z_tick','z_mosq','z_rash','z_vacc'],src:'wytycznych PTN AIDS, EASL, ESCMID, WHO, CDC i Programu Szczepień Ochronnych oraz podręczników chorób zakaźnych',
+  PATH:ZAK.PATH,LESSONS:ZAK.LESSONS,NUMX:ZAK.NUMX,WINTRO:ZAK.WINTRO,GLOSS:ZAK.GLOSS,TERMS:ZAK.TERMS,CASES:ZAK.CASES,FIGS:ZAK.FIGS,forCard:ZAK.forCard}}:{}),
  ...(window.NUKL?{nukl:{id:'nukl',name:'Medycyna nuklearna',sub:'radiofarmaceutyki, scyntygrafia, PET i terapia izotopowa',deck:'nukl.json',icon:'n_trefoil',hero:'Medycyna nuklearna, która świeci jasno.',collage:['n_atom','n_camera','n_thyroid','heart','n_bone','n_pet'],src:'wytycznych EANM, SNMMI i ATA oraz podręczników medycyny nuklearnej',
   PATH:NUKL.PATH,LESSONS:NUKL.LESSONS,NUMX:NUKL.NUMX,WINTRO:NUKL.WINTRO,GLOSS:NUKL.GLOSS,TERMS:NUKL.TERMS,CASES:NUKL.CASES,FIGS:NUKL.FIGS,forCard:NUKL.forCard}}:{}),
  ...(window.LARYNG?{laryng:{id:'laryng',name:'Laryngologia',sub:'ucho, nos, gardło, krtań i ślinianki',deck:'laryng.json',icon:'l_ear',hero:'Laryngologia, która trafia do ucha.',collage:['l_ear','l_fork','l_nose','l_tonsil','l_larynx','l_saliva'],src:'notatek „Laryngologia – notatki”',
@@ -548,8 +550,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-edeep]');i
  OV={cards:c,deep:d};refreshOv()}catch(e){}})();
 
 /* ---------- pytania LEK ---------- */
-const LEKSRC={anest:'lek-mr.json',psych:null,nukl:'nukl-baza.json',neuro:'neuro-baza.json',onko:'onko-baza.json',laryng:'laryng-gielda.json',sadowa:'sad-baza.json'};
-const BANK={onko:['Onkobaza','Onkobazy','ob-'],nukl:['Giełda','Giełdy','nm-'],neuro:['Neurobaza','Neurobazy','nb-'],laryng:['Giełda','Giełdy','lg-'],sadowa:['Sądobaza','Sądobazy','sb-']};
+const LEKSRC={anest:'lek-mr.json',psych:null,nukl:'nukl-baza.json',neuro:'neuro-baza.json',zak:'zak-baza.json',onko:'onko-baza.json',laryng:'laryng-gielda.json',sadowa:'sad-baza.json'};
+const BANK={onko:['Onkobaza','Onkobazy','ob-'],nukl:['Giełda','Giełdy','nm-'],neuro:['Neurobaza','Neurobazy','nb-'],zak:['Baza zakaźna','Bazy zakaźnej','zb-'],laryng:['Giełda','Giełdy','lg-'],sadowa:['Sądobaza','Sądobazy','sb-']};
 if(window.TRESCI&&!TRESCI.pelna)for(const k in LEKSRC)if(LEKSRC[k]&&!TRESCI.bazyPubliczne.includes(LEKSRC[k]))LEKSRC[k]=null;
 const lekLab=()=>BANK[S.id]?BANK[S.id][0]:'Pytania LEK';const lekSrcT=q=>{const b=Object.values(BANK).find(x=>q.id.startsWith(x[2]));return b?b[0]+' · nr '+q.n:'Baza CEM · '+(q.p===2?'cz. 2 · ':'')+'nr '+q.n};
 const lekE=q=>q.e||'Klucz odpowiedzi pochodzi z '+(BANK[S.id]?BANK[S.id][1]:'bazy')+'. Szczegółowe wyjaśnienie tego pytania jest w przygotowaniu – zajrzyj do wskazanego modułu.';
@@ -592,13 +594,13 @@ function lekCard(q,pick){const u=new Set(),r=st.lek[q.id],ans=pick!=null;
  <h3 class="lekq">${ab(q.q,u).replace(/\n/g,'<br>')}</h3>
  <div class="copts">${q.o.map((o,j)=>`<div ${ans?'':`role="button" tabindex="0" data-pick="${j}"`} data-x="${j}" class="${ans?(q.a===j?'ok':j===pick?'no':'dim'):''}"><span><b>${'ABCDE'[j]}.</b> ${ab(o,u)}</span>${ans&&q.a===j?'<i class="mk">✓</i>':ans&&j===pick?'<i class="mk">✗</i>':''}</div>`).join('')}</div>
  ${ans?`<div class="lekexp ${pick===q.a?'good':'bad'}" aria-live="polite"><b>${pick===q.a?'Dobrze!':'Prawidłowa odpowiedź: '+'ABCDE'[q.a]+'.'}</b> ${ab(lekE(q),u)} <button type="button" class="aiask" data-ai="Wyjaśnij mi dokładniej to pytanie: dlaczego prawidłowa jest ta odpowiedź, a pozostałe są błędne? Podaj też, jak to zapamiętać.">✦ Dopytaj asystenta</button></div>
- ${q.w?`<div class="dwarn"><b>Uwaga – aktualność</b>${ab(q.w,u)}</div>`:''}${q.u?`<p class="note">Pytanie niejednoznaczne – ${lekKey()} może przyjmować inną odpowiedź.</p>`:''}${!q.u&&!q.e?'<p class="note">Klucz niesprawdzony – odpowiedź pochodzi z bazy i nie ma jeszcze wyjaśnienia.</p>':''}
+ ${q.w?`<div class="dwarn"><b>Uwaga – aktualność</b>${ab(q.w,u)}</div>`:''}${q.u?`<p class="note">Pytanie niejednoznaczne – ${lekKey()} może przyjmować inną odpowiedź.</p>`:''}${!q.u&&!q.e&&!q.k?'<p class="note">Klucz niesprawdzony – odpowiedź pochodzi z bazy i nie ma jeszcze wyjaśnienia.</p>':''}
  ${PATH.includes(modOf(q.m))?`<a class="lnk lekgo" href="#nauka" data-gomod="${esc(modOf(q.m))}">📖 Przeczytaj w module „${esc(q.m)}” →</a>`:''}`:''}</article>`}
 function burst(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),c=['#ffd21f','#7fd1c8','#ff6b5b','#0b5258'];for(let i=0;i<14;i++){const d=document.createElement('i');d.className='lconf';const a=Math.random()*Math.PI*2,dist=40+Math.random()*50;d.style.cssText=`left:${r.left+30+Math.random()*40}px;top:${r.top+r.height/2}px;background:${c[i%4]};--x:${Math.cos(a)*dist}px;--y:${Math.sin(a)*dist-20}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),700)}}
 function lekAnswerHTML(q,pick){const u=new Set();
  return `<div class="copts">${q.o.map((o,j)=>`<div class="${q.a===j?'ok':j===pick?'no':''}" data-x="${j}"><span><b>${'ABCDE'[j]}.</b> ${ab(o,u)}</span></div>`).join('')}</div>
  ${q.a==null?`<p class="note">${esc(q.e||'Odpowiedź w przygotowaniu.')}</p>`:`<div class="lekexp"><b>Odpowiedź ${'ABCDE'[q.a]}.</b> ${ab(lekE(q),u)}</div>`}
- ${q.w?`<div class="dwarn"><b>Uwaga – aktualność</b>${ab(q.w,u)}</div>`:''}${q.u?`<p class="note">Pytanie niejednoznaczne – ${lekKey()} może przyjmować inną odpowiedź.</p>`:''}${!q.u&&!q.e?'<p class="note">Klucz niesprawdzony – odpowiedź pochodzi z bazy i nie ma jeszcze wyjaśnienia.</p>':''}
+ ${q.w?`<div class="dwarn"><b>Uwaga – aktualność</b>${ab(q.w,u)}</div>`:''}${q.u?`<p class="note">Pytanie niejednoznaczne – ${lekKey()} może przyjmować inną odpowiedź.</p>`:''}${!q.u&&!q.e&&!q.k?'<p class="note">Klucz niesprawdzony – odpowiedź pochodzi z bazy i nie ma jeszcze wyjaśnienia.</p>':''}
  ${PATH.includes(modOf(q.m))?`<button class="lnk" data-gomod="${esc(modOf(q.m))}">Doczytaj w module „${esc(q.m)}” →</button>`:''}`}
 function drawLekQ(){const v=$('v-lek'),q=lk.qs[lk.i],u=new Set();
  if(!q){const t=Math.round((Date.now()-lk.t0)/60000);const pct=Math.round(lk.score/lk.qs.length*100);
