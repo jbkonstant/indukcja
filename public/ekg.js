@@ -77,9 +77,9 @@ function build(key,ax){const B=[];let atr=null,L=9000,k='N',hr=72;
  else if(key==='AVB1')sinus(66,'N',320);
  else if(key==='W'){let t=60,i=0;const prs=[170,260,330,null];while(t<L-500){const pr=prs[i%4];B.push({p:t,q:pr?t+pr:null,k:'N'});t+=760;i++}}
  else if(key==='M2'){let t=60,i=0;while(t<L-500){B.push({p:t,q:i%3===2?null:t+170,k:'N'});t+=760;i++}}
- else if(key==='AVB3'){for(let t=60;t<L-300;t+=640)B.push({p:t,q:null,k:'N'});for(let t=400;t<L-500;t+=1530)B.push({p:null,q:t,k:'VT'})}
- else if(key==='PVC'){const rr=60000/70;let t=60,i=0;while(t<L-600){if(i%4===3){B.push({p:null,q:t-rr*0.3,k:'VT'})}else B.push({p:t,q:t+160,k:'N'});t+=rr;i++}}
- else if(key==='VT'){for(let t=100;t<L-400;t+=350)B.push({p:null,q:t,k:'VT'});for(let t=40;t<L-300;t+=820)B.push({p:t,q:null,k:'N'})}
+ else if(key==='AVB3'){for(let t=60;t<L-300;t+=640)B.push({p:t,q:null,k:'N'});for(let t=400;t<L-500;t+=1530)B.push({p:null,q:t,k:'ESC'})}
+ else if(key==='PVC'){const rr=60000/70;let t=60,i=0;while(t<L-600){if(i%4===3){B.push({p:null,q:t-rr*0.3,k:'PVC'})}else B.push({p:t,q:t+160,k:'N'});t+=rr;i++}}
+ else if(key==='VT'){for(let t=100;t<L-400;t+=360)B.push({p:null,q:t,k:'VT'});for(let t=40;t<L-300;t+=820)B.push({p:t,q:null,k:'N'})}
  else if(key==='AF'){let t=150;const r=mulberry(7);while(t<L-500){B.push({p:null,q:t,k:'N'});t+=420+r()*520}
   const ph=[0,1.3,2.1,0.7];atr=t=>{const s=0.07*Math.sin(t*0.042+ph[0])+0.05*Math.sin(t*0.037+ph[1])+0.04*Math.sin(t*0.051+ph[2]);return mul(V(-0.25,-0.35,0.9),s)}}
  else if(key==='AFL'){for(let t=180;t<L-500;t+=400)B.push({p:null,q:t,k:'N'});atr=t=>{const x=(t%200)/200;const s=x<0.7?-0.5*(x/0.7):-0.5+0.5*((x-0.7)/0.3);return mul(V(0.1,0.9,0.3),-(s+0.25)*0.5)}}
@@ -97,16 +97,20 @@ function H(R,t){if(R.vf)return R.vf(t);let h=[0,0,0];
    if(K.ST&&d>K.dur-10&&d<tt+40){const e=Math.min(1,(d-K.dur+10)/30)*Math.min(1,(tt+40-d)/70);h=add(h,mul(K.ST[0],K.ST[1]*e))}}}}
  if(R.atr)h=add(h,R.atr(t));return h}
 /* Statyczny zapis do quizów kursu: wybrane odprowadzenia, 25 mm/s, 10 mm/mV */
-function drawStatic(c,key,leads=['I','II','III','aVF','V1','V5'],ms=5000){const R0=build(key,45),dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth||600;if(W<560)ms=Math.min(ms,3600);const pad=34,gn=key==='LVH'?5:10,mm=(W-pad-6)/(ms/40),rh=Math.max(64,gn===5?Math.min(230,34*mm):Math.min(110,16*mm)),H0=leads.length*rh;
+function sigOf(key){const R=build(key,45);return EKGW.sig(R.B,{L:R.L,step:2,atr:key==='AF'?'af':key==='AFL'?'fl':null,vf:key==='VF'})}
+const SC={};
+function drawStatic(c,key,leads=['I','II','III','aVF','V1','V5'],ms=5000){const S=SC[key]||(SC[key]=sigOf(key)),dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth||600;if(W<560)ms=Math.min(ms,3600);const pad=34,gn=key==='LVH'?5:10,mm=(W-pad-6)/(ms/40);
+ let hi=0,lo=0;for(const n of leads){const s=S[n];if(!s)continue;for(let i=300;i<300+ms/2;i++){if(s[i]>hi)hi=s[i];if(s[i]<lo)lo=s[i]}}
+ const top=Math.min(hi,3)*gn*mm+8,rh=Math.max(64,Math.min(gn===5?260:220,top+Math.min(-lo,3)*gn*mm+10)),H0=leads.length*rh;
  c.width=W*dpr;c.height=H0*dpr;c.style.height=H0+'px';const x=c.getContext('2d');x.scale(dpr,dpr);x.fillStyle='#fff';x.fillRect(0,0,W,H0);
  for(let i=0;i*mm<=W;i++){x.strokeStyle=i%5?'#fbe3e3':'#f4b9b9';x.lineWidth=i%5?0.5:0.9;x.beginPath();x.moveTo(pad+i*mm,0);x.lineTo(pad+i*mm,H0);x.stroke()}
  for(let j=0;j*mm<=H0;j++){x.strokeStyle=j%5?'#fbe3e3':'#f4b9b9';x.lineWidth=j%5?0.5:0.9;x.beginPath();x.moveTo(pad,j*mm);x.lineTo(W,j*mm);x.stroke()}
- leads.forEach((n,r)=>{const l=LEADS.find(z=>z[0]===n);if(!l)return;const y0=r*rh+rh*0.6;x.fillStyle='#555';x.font='700 12px system-ui,sans-serif';x.fillText(n,4,y0-rh*0.2);if(gn!==10&&!r){x.font='600 11px system-ui,sans-serif';x.fillStyle='#b4232a';x.fillText('cecha 5 mm/mV – mierzone mm × 2',pad+4,r*rh+13)}
-  x.save();x.beginPath();x.rect(0,r*rh,W,rh);x.clip();x.strokeStyle='#222';x.lineWidth=1.2;x.beginPath();for(let t=600,f=true;t<=600+ms;t+=6){const v=dot(H(R0,t),l[1])*l.g;const px=pad+(t-600)/40*mm,py=y0-v*gn*mm;f?x.moveTo(px,py):x.lineTo(px,py);f=false}x.stroke();x.restore()})}
+ leads.forEach((n,r)=>{const s=S[n];if(!s)return;const y0=r*rh+Math.min(top,rh-12);x.fillStyle='#555';x.font='700 12px system-ui,sans-serif';x.fillText(n,4,r*rh+16);if(gn!==10&&!r){x.font='600 11px system-ui,sans-serif';x.fillStyle='#b4232a';x.fillText('cecha 5 mm/mV – mierzone mm × 2',pad+4,r*rh+13)}
+  x.save();x.beginPath();x.rect(0,r*rh,W,rh);x.clip();x.strokeStyle='#222';x.lineWidth=1.2;x.lineJoin='round';x.beginPath();for(let t=600,f=true;t<=600+ms;t+=4){const v=s[t/2|0];const px=pad+(t-600)/40*mm,py=y0-v*gn*mm;f?x.moveTo(px,py):x.lineTo(px,py);f=false}x.stroke();x.restore()})}
 
 /* Serce 3D, patologie i gra: osobny dokument w ramce, wczytywany dopiero po wejściu do widoku. */
 const NOWE={N:'sin',TACH:'tach',BRAD:'brad',AF:'af',AFL:'fl',AVB1:'av1',W:'wen',M2:'mob',AVB3:'av3',LBBB:'lbbb',RBBB:'rbbb',STA:'ste_a',STI:'ste_i',LVH:'lvh',RVH:'rvh',K:'hk',WPW:'wpw',PVC:'pvc',VT:'vt',VF:'vf'};
-const WER='202612232201';let fr_=null;
+const WER='202612250400';let fr_=null;
 // hash widoku: #ekg, #ekg/pat, #ekg/pat-av1, #ekg/przed, #ekg/os, #ekg/gra
 function show(h){const v=$('v-ekg');if(!v)return;if(fr_)try{fr_.contentWindow.__pause=false}catch(x){}const c='#'+((h||'').split('/')[1]||'serce');
  if(fr_)fr_.contentWindow.location.replace(fr_.src.split('#')[0]+c); // pełny adres: sam #hash liczyłby się względem strony nadrzędnej
@@ -118,5 +122,5 @@ const lab=(t,p)=>p&&p!=='N'?'pat-'+NOWE[p]:({os:'os',przed:'przed'})[t]||'wektor
 // w lekcjach kursu: po cichu pobierz serce na zapas (nie przy oszczędzaniu danych ani wolnym łączu)
 let pf=0;function prefetch(){const c=navigator.connection||{};if(pf||fr_||c.saveData||/2g|3g/.test(c.effectiveType||''))return;pf=1;const n=Math.min(screen.width,screen.height)<820||(navigator.deviceMemory||8)<=4?1024:2048;
  (window.requestIdleCallback||setTimeout)(()=>['serce-ekg.html?v='+WER,'serce-dane.js?v='+WER,'serce-kolor-'+n+'.webp','serce-normal-'+n+'.webp'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)}),{timeout:4000})}
-return {show,hide,drawStatic,PD,lab,prefetch};
+return {show,hide,drawStatic,PD,lab,prefetch,sigOf};
 })();
