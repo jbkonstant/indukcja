@@ -635,38 +635,38 @@ body.onhome #acct{margin-left:auto}
 <div class="modal hide" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mcard"><button class="mclose" id="mClose" aria-label="Zamknij">✕</button><div id="mBody"></div></div></div>
 <div class="pop hide" id="pop" role="status"><b id="popK"></b><span id="popV"></span><small id="popD"></small><button id="popX" aria-label="Zamknij">✕</button><a href="#" id="popMore">Pełne wyjaśnienie →</a></div>
 
-<script src="art.js?v=202612251244" defer></script>
-<script src="glossary.js?v=202612251244" defer></script>
-<script src="terms.js?v=202612251244" defer></script>
-<script src="figs.js?v=202612251244" defer></script>
-<script src="learn.js?v=202612251244" defer></script>
-<script src="explain.js?v=202612251244" defer></script>
-<script src="cases.js?v=202612251244" defer></script>
-<script src="psych.js?v=202612251244" defer></script>
-<script src="onko.js?v=202612251244" defer></script>
-<script src="nukl.js?v=202612251244" defer></script>
-<script src="neuro.js?v=202612251244" defer></script>
-<script src="zak.js?v=202612251244" defer></script>
-<script src="immu.js?v=202612251244" defer></script>
-<script src="sadowa.js?v=202612251244" defer></script>
-<script src="photos.js?v=202612251244" defer></script>
-<script src="deep-anest.js?v=202612251244" defer></script>
-<script src="deep-psych.js?v=202612251244" defer></script>
-<script src="fmt-anest.js?v=202612251244" defer></script>
-<script src="fmt-psych.js?v=202612251244" defer></script>
-<script src="fmt-onko.js?v=202612251244" defer></script>
-<script src="anest-extra.js?v=202612251244" defer></script>
-<script src="graph.js?v=202612251244" defer></script>
-<script src="tresci.js?v=202612251244" defer></script>
-<script src="firebase-config.js?v=202612251244" defer></script>
-<script src="game.js?v=202612251244" defer></script>
-<script src="ekg-wzory.js?v=202612251244" defer></script>
-<script src="ekg.js?v=202612251244" defer></script>
-<script src="gry.js?v=202612251244" defer></script>
-<script src="kurs.js?v=202612251244" defer></script>
-<script src="czytanie.js?v=202612251244" defer></script>
-<script src="app.js?v=202612251244" defer></script>
-<script src="assistant.js?v=202612251244" defer></script>
+<script src="art.js?v=202612251353" defer></script>
+<script src="glossary.js?v=202612251353" defer></script>
+<script src="terms.js?v=202612251353" defer></script>
+<script src="figs.js?v=202612251353" defer></script>
+<script src="learn.js?v=202612251353" defer></script>
+<script src="explain.js?v=202612251353" defer></script>
+<script src="cases.js?v=202612251353" defer></script>
+<script src="psych.js?v=202612251353" defer></script>
+<script src="onko.js?v=202612251353" defer></script>
+<script src="nukl.js?v=202612251353" defer></script>
+<script src="neuro.js?v=202612251353" defer></script>
+<script src="zak.js?v=202612251353" defer></script>
+<script src="immu.js?v=202612251353" defer></script>
+<script src="sadowa.js?v=202612251353" defer></script>
+<script src="photos.js?v=202612251353" defer></script>
+<script src="deep-anest.js?v=202612251353" defer></script>
+<script src="deep-psych.js?v=202612251353" defer></script>
+<script src="fmt-anest.js?v=202612251353" defer></script>
+<script src="fmt-psych.js?v=202612251353" defer></script>
+<script src="fmt-onko.js?v=202612251353" defer></script>
+<script src="anest-extra.js?v=202612251353" defer></script>
+<script src="graph.js?v=202612251353" defer></script>
+<script src="tresci.js?v=202612251353" defer></script>
+<script src="firebase-config.js?v=202612251353" defer></script>
+<script src="game.js?v=202612251353" defer></script>
+<script src="ekg-wzory.js?v=202612251353" defer></script>
+<script src="ekg.js?v=202612251353" defer></script>
+<script src="gry.js?v=202612251353" defer></script>
+<script src="kurs.js?v=202612251353" defer></script>
+<script src="czytanie.js?v=202612251353" defer></script>
+<script src="app.js?v=202612251353" defer></script>
+<script src="assistant.js?v=202612251353" defer></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#oSec,#oQ,#oA,#sQ').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 
 <style>
@@ -1109,5 +1109,6 @@ const nx=()=>{f.classList.add('fade');setTimeout(()=>{i=(i+1)%Q.length;put();f.c
 button[data-g].on{background:var(--t);color:#fff;border-color:var(--t)}
 .gbr{position:relative;margin:4px auto 10px;max-width:640px;border:1.5px dashed light-dark(#9fc9c3,#2f5a55);border-radius:22px;padding:12px 14px 14px;background:light-dark(#f4faf9,#121e1c)}.gbr::before{content:"";position:absolute;left:50%;top:-14px;height:14px;border-left:3px dashed light-dark(#9fc9c3,#2f5a55)}.gbrh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:light-dark(var(--t),var(--l));margin-bottom:8px}.gbrh span{font-weight:500;text-transform:none;letter-spacing:0;color:var(--mute)}.gbrl{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:thin}.gbrn{all:unset;cursor:pointer;flex:1 1 0;min-width:150px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px;min-height:44px}.gbrn:focus-visible{outline:3px solid var(--y)}.gbrn .gdi{flex:none;width:40px;height:40px;border-radius:50%;background:var(--t);display:grid;place-items:center}.gbrn .gdi svg{width:30px;height:30px}.gbrn b{font-size:13px;line-height:1.25}@media(max-width:560px){.gbrl{flex-direction:column}.gbrn{min-width:0}}.gbrn.done{border-color:var(--ok)}.gbrn small{display:block;font-size:11px;color:var(--mute)}
 </style>
+<style>html{scrollbar-gutter:stable}</style>
 </body>
 </html>

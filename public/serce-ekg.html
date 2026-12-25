@@ -53,7 +53,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--sea)}
 .ans{display:grid;gap:8px;margin-top:16px}.ans button{border:1px solid light-dark(#c3d1cf,#3b4d49);border-radius:12px;padding:9px 14px;min-height:48px;text-align:left;line-height:1.3}
 .ans button:hover:enabled{border-color:var(--sea)}.ans button:disabled{color:inherit;cursor:default}
 .ans .ok{border-color:var(--good);background:light-dark(#e4f4ea,#143524)}.ans .bad{border-color:var(--bad);background:light-dark(#fbe9e7,#43201c)}
-.strip{display:block;width:100%;margin-top:14px;border-radius:8px}
+.strip{display:block;width:100%;margin-top:14px;border-radius:8px;overflow-anchor:none}#pn{scrollbar-gutter:stable}
 #fb{margin-top:16px}#fb>b.y{color:var(--good)}#fb>b.n{color:var(--bad)}#fb .ex{margin-top:14px;color:var(--mut);font-size:15px}
 .big{font-size:34px;font-weight:700}.ghint{margin:6px 0 0;font-size:13.5px;color:var(--mut)}.gxp{color:#d98a00;font-weight:700}
 #ecgc{margin-top:26px}#ecgc .h{display:flex;flex-wrap:wrap;gap:0 16px;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:6px}
@@ -596,10 +596,11 @@ function game(){
  if(t.t=='slide')h+=`<canvas class="strip" id="gs" role="img" aria-label="Odprowadzenia I, aVF i II"></canvas><input id="axr" type="range" min="-150" max="180" step="5" value="${st.axis}" aria-label="Oś serca w stopniach" ${f?'disabled':''}><p id="axv" style="margin:0">Oś ${mn(st.axis)}°</p>${f?'':'<button class="go" data-g="slide">Sprawdź</button>'}`;
  if(t.t=='choice')h+=`<div class="ans" role="group" aria-label="Odpowiedzi">${t.o.map((o,i)=>`<button data-g="ans" data-i="${i}" ${f?'disabled':''} class="${f?i==t.ok?'ok':i==f.i?'bad':'':''}">${o[0]}${f&&i==t.ok?' ✓':f&&i==f.i?' ✗':''}</button>`).join('')}</div>`;
  h+=`<div id="fb" aria-live="polite">${f?`<b class="${f.ok?'y':'n'}">${f.ok?'Dobrze.':f.msg||'Nie tym razem.'}</b><p style="margin-top:4px">${f.why}</p>${f.ex?`<div class="ex">Tak wygląda: ${f.ex[0].toLowerCase()}. Porównaj z zapisem powyżej.</div><canvas class="strip" id="ge" role="img" aria-label="Przykład: ${f.ex[0]}"></canvas>`:''}<button class="go" data-g="next">Dalej</button>`:''}</div>`;
- pn.innerHTML=h;const dr=(id,a)=>{const c=$(id);if(c){c._d=()=>drawStatic(c,...a());c._d()}};
+ pn.innerHTML=h;// rysuj ponownie tylko przy zmianie szerokości (inaczej zmiana wysokości → ResizeObserver → ponowne rysowanie → „skakanie”)
+const dr=(id,a)=>{const c=$(id);if(c){c._d=f=>{const w=c.clientWidth;if(!f&&c._w&&Math.abs(c._w-w)<24)return;c._w=w;drawStatic(c,...a())};c._d(1)}};
  dr('#gs',()=>[t.pat||'sin',t.t=='slide'?['I','aVF','II']:t.strip,4200,t.t=='slide'?st.axis:t.axis]);
  if(f&&f.ex){const e=f.ex[1];dr('#ge',()=>[typeof e=='string'?e:'sin',f.ex[2]||['II'],4200,typeof e=='string'?null:e.axis])}
- const w=$('#gw');if(w){w._d=()=>beat(w,f&&t.k,f&&!f.ok&&f.x);w._d();w.onclick=e=>{if(G.fb)return;const r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*WV,z=ZONE.find(z=>x>=z[1]&&x<z[2]);answer(!!z&&z[0]==t.k,{x,msg:z?`To ${z[3]}.`:'To linia izoelektryczna.'})}}
+ const w=$('#gw');if(w){w._d=g=>{const cw=w.clientWidth;if(!g&&w._w&&Math.abs(w._w-cw)<24)return;w._w=cw;beat(w,f&&t.k,f&&!f.ok&&f.x)};w._d(1);w.onclick=e=>{if(G.fb)return;const r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*WV,z=ZONE.find(z=>x>=z[1]&&x<z[2]);answer(!!z&&z[0]==t.k,{x,msg:z?`To ${z[3]}.`:'To linia izoelektryczna.'})}}
 }
 // jeden cykl w odprowadzeniu II: P zaczyna się w 120 ms, QRS w 280 ms
 const WV=800,B0=P.sin.b[3],ZONE=[['P',115,218,'załamek P'],['PR',218,280,'odcinek PR'],['QRS',280,378,'zespół QRS'],['ST',378,455,'odcinek ST'],['T',455,655,'załamek T']];
@@ -625,7 +626,7 @@ function gameClick(a,i){i=+i;
  if(a=='next'){st.sp=.25;if(!G.life){G.task=null;G.end=-1;panel();sync()}else if(!G.q.length){G.task=null;G.end=Math.max(1,3-(G.max-G.life));save[G.l]=Math.max(save[G.l]||0,G.end);xp(G.end*5);keep();layers(LVL[G.l].L);panel();sync()}else startTask()}
  if(a=='ans'){const t=G.task,o=t.o[i];answer(i==t.ok,{i,ex:i!=t.ok&&o[1]?o:null})}
  if(a=='slide'){const t=G.task,k=axC(st.axis);answer(k==t.k,{msg:`To ${AXN[k].replace(/^./,c=>c.toLowerCase())}.`,why:axWhy(st.axis)})}}
-pn.addEventListener('input',e=>{if(e.target.id=='axs'){st.axis=+e.target.value;setSig();axis()}if(e.target.id=='axr'){st.axis=+e.target.value;setSig();$('#axv').textContent=`Oś ${mn(st.axis)}°`;$('#gs')._d()}});
+pn.addEventListener('input',e=>{if(e.target.id=='axs'){st.axis=+e.target.value;setSig();axis()}if(e.target.id=='axr'){st.axis=+e.target.value;setSig();$('#axv').textContent=`Oś ${mn(st.axis)}°`;$('#gs')._d(1)}});
 
 
 /* ================= STEROWANIE ================= */
@@ -672,7 +673,7 @@ function frame(now){if(window.__pause){prev=now;requestAnimationFrame(frame);ret
 if(!initGL()){const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');cv.gl.replaceWith(c);cv.gl=c;init2D()}
 // osadzenie w Indukcji: wysokość ramki, motyw i zakładka z adresu
 let host=null;try{if(parent!==window&&parent.document)host=parent}catch{}
-if(host){const de=document.documentElement,fit_=()=>de.style.setProperty('--vh',host.innerHeight/100+'px');de.classList.add('emb');if(host.KURS_PAGE)de.classList.add('nonav');const th=host.document.documentElement.dataset.theme;if(th)de.dataset.theme=th;fit_();host.addEventListener('resize',fit_);new ResizeObserver(()=>{const x=document.body.offsetHeight;if(x)frameElement.style.height=x+'px'}).observe(document.body)}
+if(host){const de=document.documentElement,fit_=()=>de.style.setProperty('--vh',host.innerHeight/100+'px');de.classList.add('emb');if(host.KURS_PAGE)de.classList.add('nonav');const th=host.document.documentElement.dataset.theme;if(th)de.dataset.theme=th;fit_();host.addEventListener('resize',fit_);new ResizeObserver(()=>{const x=document.body.offsetHeight;if(x&&Math.abs(x-(parseFloat(frameElement.style.height)||0))>1)frameElement.style.height=x+'px'}).observe(document.body)}
 function fromHash(){const [a,b]=location.hash.slice(1).split('-');if(a=='pat'&&P[b])lastPat=b;setTab(a=='pat'||a=='gra'?a:'serce');
  if(a=='wektor'||a=='os'){Object.assign(st.L,{fat:false,vec:true,cond:a=='wektor',el:false});go(0,.08,.82);panel()}
  if(a=='przed'){Object.assign(st.L,{fat:false,vec:true});st.pole=true;setLead('V2');go(0,1.05,EZ());panel()}sync()}

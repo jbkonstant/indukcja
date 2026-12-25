@@ -110,7 +110,7 @@ function drawStatic(c,key,leads=['I','II','III','aVF','V1','V5'],ms=5000){const 
 
 /* Serce 3D, patologie i gra: osobny dokument w ramce, wczytywany dopiero po wejściu do widoku. */
 const NOWE={N:'sin',TACH:'tach',BRAD:'brad',AF:'af',AFL:'fl',AVB1:'av1',W:'wen',M2:'mob',AVB3:'av3',LBBB:'lbbb',RBBB:'rbbb',STA:'ste_a',STI:'ste_i',LVH:'lvh',RVH:'rvh',K:'hk',WPW:'wpw',PVC:'pvc',VT:'vt',VF:'vf'};
-const WER='202612251330';let fr_=null;
+const WER='202612251400';let fr_=null;
 // hash widoku: #ekg, #ekg/pat, #ekg/pat-av1, #ekg/przed, #ekg/os, #ekg/gra
 function show(h){const v=$('v-ekg');if(!v)return;if(fr_)try{fr_.contentWindow.__pause=false}catch(x){}const c='#'+((h||'').split('/')[1]||'serce');
  if(fr_)fr_.contentWindow.location.replace(fr_.src.split('#')[0]+c); // pełny adres: sam #hash liczyłby się względem strony nadrzędnej
