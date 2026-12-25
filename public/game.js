@@ -94,6 +94,7 @@ function ev(type,d){d=d||{};flags();
  else if(type==='quiz'){if(d.good){addXP(5);SFX.ok()}else SFX.bad()}
  else if(type==='test'){if(d.pass){const x=50+(d.pct>=100?25:0);addXP(x,{x:innerWidth/2,y:innerHeight/3},d.pct>=100?'perfekcyjnie':'moduł zaliczony');SFX.win()}}
  else if(type==='case'){addXP(10*(d.score||0)+10,{x:innerWidth/2,y:innerHeight/3},'przypadek');SFX.win()}
+ else if(type==='xp'){addXP(d.n||0)}
  else if(type==='lek'){addXP(d.good?8:2);d.good?SFX.ok():SFX.bad()}
  else if(type==='goal'){addXP(20,{x:innerWidth/2,y:innerHeight/3},'cel dnia');enqueue({type:'goal'})}
  checkBadges();hud()}
@@ -201,6 +202,7 @@ function badgesHTML(){const xp=xpTotal(),lv=lvOf(xp),g=G(),c=ctx();
 
 /* ---------- API ---------- */
 window.GAME={
+ credit(n){if(!A)return false;if(n>0){const g=G();g.xp['0000-00-00']=(g.xp['0000-00-00']||0)+n;A.save();A.redraw&&A.redraw()}return true},
  init(api){A=api;const g=G();
   if(!g.init){/* jednorazowe przeliczenie dotychczasowych postępów na XP */
    const c=ctx();const legacy=c.kn*10+c.read*25+c.done*50+c.cases*20+c.lekOk*8;if(legacy>0)g.xp['0000-00-00']=legacy;g.init=1;checkBadges(true);A.save()}

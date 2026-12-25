@@ -77,7 +77,7 @@ function build(key,ax){const B=[];let atr=null,L=9000,k='N',hr=72;
  else if(key==='AVB1')sinus(66,'N',320);
  else if(key==='W'){let t=60,i=0;const prs=[170,260,330,null];while(t<L-500){const pr=prs[i%4];B.push({p:t,q:pr?t+pr:null,k:'N'});t+=760;i++}}
  else if(key==='M2'){let t=60,i=0;while(t<L-500){B.push({p:t,q:i%3===2?null:t+170,k:'N'});t+=760;i++}}
- else if(key==='AVB3'){for(let t=60;t<L-300;t+=640)B.push({p:t,q:null,k:'N'});for(let t=400;t<L-500;t+=1530)B.push({p:null,q:t,k:'ESC'})}
+ else if(key==='AVB3'){for(let t=0;t<L-300;t+=600)B.push({p:t,q:null,k:'N'});for(let t=400;t<L-500;t+=1800)B.push({p:null,q:t,k:'ESC'})}
  else if(key==='PVC'){const rr=60000/70;let t=60,i=0;while(t<L-600){if(i%4===3){B.push({p:null,q:t-rr*0.3,k:'PVC'})}else B.push({p:t,q:t+160,k:'N'});t+=rr;i++}}
  else if(key==='VT'){for(let t=100;t<L-400;t+=360)B.push({p:null,q:t,k:'VT'});for(let t=40;t<L-300;t+=820)B.push({p:t,q:null,k:'N'})}
  else if(key==='AF'){let t=150;const r=mulberry(7);while(t<L-500){B.push({p:null,q:t,k:'N'});t+=420+r()*520}
@@ -110,7 +110,7 @@ function drawStatic(c,key,leads=['I','II','III','aVF','V1','V5'],ms=5000){const 
 
 /* Serce 3D, patologie i gra: osobny dokument w ramce, wczytywany dopiero po wejściu do widoku. */
 const NOWE={N:'sin',TACH:'tach',BRAD:'brad',AF:'af',AFL:'fl',AVB1:'av1',W:'wen',M2:'mob',AVB3:'av3',LBBB:'lbbb',RBBB:'rbbb',STA:'ste_a',STI:'ste_i',LVH:'lvh',RVH:'rvh',K:'hk',WPW:'wpw',PVC:'pvc',VT:'vt',VF:'vf'};
-const WER='202612250400';let fr_=null;
+const WER='202612251330';let fr_=null;
 // hash widoku: #ekg, #ekg/pat, #ekg/pat-av1, #ekg/przed, #ekg/os, #ekg/gra
 function show(h){const v=$('v-ekg');if(!v)return;if(fr_)try{fr_.contentWindow.__pause=false}catch(x){}const c='#'+((h||'').split('/')[1]||'serce');
  if(fr_)fr_.contentWindow.location.replace(fr_.src.split('#')[0]+c); // pełny adres: sam #hash liczyłby się względem strony nadrzędnej

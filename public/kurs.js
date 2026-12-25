@@ -268,6 +268,8 @@ const ORD={};function order(x){const k=x.q;if(!ORD[k]){const o=x.o.map((_,j)=>j)
    Monitorowanie: czas i błędy każdego kroku (st.kurs.m) + anonimowe zbiorcze liczniki błędów (stats/bledy). */
 const open_=i=>i===0||done(i-1);
 const M=()=>{const k=K();k.m=k.m||{};return k.m};
+// jednorazowo: dawne punkty kursu × 0,2 i dopisanie ich do wspólnego XP
+const mig=()=>{try{const k=K();if(k.xv!==2&&window.GAME&&GAME.credit){const n=Math.round((k.xp||0)*.2);if(!GAME.credit(n))return;k.xp=n;k.xv=2;ctx&&ctx.save()}}catch(e){}};
 const XP=n=>{const k=K();k.xp=(k.xp||0)+n;if(window.GAME&&GAME.ev)try{GAME.ev('xp',{n})}catch(e){}};
 async function blad(key,bad){const d=await db();if(!d)return;const inc=firebase.firestore.FieldValue.increment(1),o={[key+'_n']:inc};if(bad)o[key+'_e']=inc;d.collection('stats').doc('bledy').set(o,{merge:true}).catch(()=>{})}
 function chunks(html){const t=document.createElement('div');t.innerHTML=html;const out=[];let cur=[];
@@ -310,13 +312,13 @@ document.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;c
 function addSkip(){$('dlMsg').innerHTML='<button type="button" class="lnk" id="dlSkip">Pomiń to ćwiczenie</button>';$('dlSkip').onclick=()=>finish(P.steps[P.k],false,true)}
 function finish(s,ok,skip){if(P.done===P.k)return;P.done=P.k;const m=M(),key='L'+(P.i+1)+':'+s.key,r=m[key]||{n:0,e:0,t:0};r.n++;if(!ok)r.e++;r.t+=Math.min(600000,Date.now()-P.t0);r.last=Date.now();r.topic=(s.topic||'').slice(0,90);m[key]=r;
  if(!skip)blad('L'+(P.i+1)+'-'+s.key,!ok);
- if(s.t==='q'&&!s.pre){P.tot++;if(ok)P.ok++}try{const F=GAME.SFX;skip||(!ok&&s.t!=='gx'?F.bad():P.combo>=2&&P.combo%5==4?F.combo():F.ok())}catch{}if(ok&&!skip){P.combo++;const g=10+(P.combo>=3?5:0);P.xp+=g;XP(g)}else P.combo=0;
+ if(s.t==='q'&&!s.pre){P.tot++;if(ok)P.ok++}try{const F=GAME.SFX;skip||(!ok&&s.t!=='gx'?F.bad():P.combo>=2&&P.combo%5==4?F.combo():F.ok())}catch{}if(ok&&!skip){P.combo++;const g=2+(P.combo>=3?1:0);P.xp+=g;XP(g)}else P.combo=0;
  document.querySelector('.dlxp').textContent=`⚡ ${P.xp} XP${P.combo>=3?' · 🔥 '+P.combo:''}`;
  const gx=s.t==='gx'&&!skip;// ukończone ćwiczenie zawsze na zielono – błędy i tak trafiają do powtórek
  $('dlFoot').className='dlfoot '+(skip?'':ok||gx?'good':'bad');if(skip)$('dlMsg').innerHTML='Pominięte – zapisałem to jako temat do powtórki.';else if(gx)$('dlMsg').innerHTML='<b>✓ Ćwiczenie ukończone</b>'+(ok?'':'<br><small>Pomyłki zapisałem do powtórki.</small>');
  ctx.save();ev('start');setNext(true,'Dalej')}
 function next(){if(P.k<P.steps.length-1){P.k++;P.done=-1;show();return}end()}
-function end(){const i=P.i,sc=P.tot?P.ok/P.tot:0,kk=K(),old=kk.l[i]||{};kk.l[i]={q:Math.max(sc,old.q||0),at:Date.now(),k:0};if(sc>=PASS){XP(50);P.xp+=50;try{GAME.SFX.win()}catch{}}ctx.save();
+function end(){const i=P.i,sc=P.tot?P.ok/P.tot:0,kk=K(),old=kk.l[i]||{};kk.l[i]={q:Math.max(sc,old.q||0),at:Date.now(),k:0};if(sc>=PASS){XP(15);P.xp+=15;try{GAME.SFX.win()}catch{}}ctx.save();
  if(i===0&&sc>=PASS)ev('czesc1');if(allDone())ev('koniec');
  const weak=Object.entries(M()).filter(([k,r])=>k.startsWith('L'+(i+1)+':')&&r.e).map(([k,r])=>r.topic).slice(0,4),l=L[i];
  $('dlFoot').className='dlfoot';document.querySelector('.dlbar i').style.width='100%';document.querySelector('.dlxp').textContent=`⚡ ${P.xp} XP`;
@@ -374,7 +376,7 @@ const regulamin=()=>`<div class="wrap klesson kdoc"><a class="kback" href="#kurs
  <h3>5. Prawa do treści</h3><p>Treści kursu EKG są chronione prawem autorskim. Możesz z nich korzystać do własnej nauki; kopiowanie i rozpowszechnianie wymaga zgody.</p>
  <h3>6. Zgłoszenia i reklamacje</h3><p>Błędy w treściach zgłaszasz przyciskiem „Zgłoś błąd”. Reklamacje – na adres kontaktowy; odpowiadamy w ciągu 14 dni.</p>
  <h3>7. Postanowienia końcowe</h3><p>Do umowy stosuje się prawo polskie. Konsument może skorzystać z pozasądowych sposobów rozpatrywania sporów.</p></div>`;
-function draw(h){const v=$('v-kurs');if(!v||!ctx)return;const sub=(h||'').split('/')[1]||'';const n=+sub;
+function draw(h){const v=$('v-kurs');if(!v||!ctx)return;mig();const sub=(h||'').split('/')[1]||'';const n=+sub;
  if(n>=1&&n<=L.length){if(!open_(n-1)){location.replace('#kurs');return}cur=n-1;play(cur)}
  else if(sub==='swiadectwo'){v.innerHTML=cert();bindCert()}
  else if(sub==='test'&&window.GRY){const go=()=>GRY.egzamin(K(),ctx.save,go);go()}
@@ -389,5 +391,5 @@ function heroHTML(){const n=L.filter((_,i)=>done(i)).length,nx=L.findIndex((_,i)
  ${n?`<div class="kprog"><span class="sjp"><i style="width:${n/L.length*100}%"></i></span><em>${n} z ${L.length} lekcji</em></div>`:''}
  <div class="row"><a class="pri big" href="${KP}#kurs/${nx<0?'swiadectwo':nx+1}">${nx<0?'Twoje świadectwo':n?'Kontynuuj lekcję '+(nx+1):'Zacznij lekcję 1'} →</a><a class="kghost" href="${KP||'#kurs'}">Cały kurs</a></div></div>
  <svg viewBox="0 0 300 120" aria-hidden="true" class="kwave"><path d="M0 70h60l8-8 8 8h14l6 8 10-58 10 74 8-24h30l14-14 14 14h100" fill="none" stroke="#ffd21f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>`}
-return {xp:n=>{XP(n);ctx&&ctx.save()},init:c=>{ctx=c},draw,heroHTML,ev,L,ZR,AKT,_t:()=>({n:L.length,q:L.reduce((a,l)=>a+l.q.length,0)})};
+return {xp:n=>{XP(n);ctx&&ctx.save()},init:c=>{ctx=c;setTimeout(mig,0);setTimeout(mig,3000)},draw,heroHTML,ev,L,ZR,AKT,_t:()=>({n:L.length,q:L.reduce((a,l)=>a+l.q.length,0)})};
 })();

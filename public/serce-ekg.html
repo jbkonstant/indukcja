@@ -63,6 +63,7 @@ footer{color:var(--mut);font-size:13px;padding:26px 0 34px;max-width:100ch}foote
 [hidden]{display:none!important}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr);gap:18px}#view{height:auto;min-height:0;aspect-ratio:4/5;max-height:calc(var(--vh,1vh)*72);width:100%}.wrap{padding:0 14px}}
 @media(max-width:560px){#paper button{font-size:12px;padding:0 3px;line-height:16px;background:#fff9}#mon{width:120px}.speed button{min-width:32px}}
+.pmk{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13.5px}.pmk li{display:flex;align-items:center;gap:8px;opacity:.55;transition:opacity .3s}.pmk li.on{opacity:1}.pmk b{flex:none;width:20px;height:20px;border-radius:50%;background:#d6293e;color:#fff;font-size:11px;display:grid;place-items:center}.pmk i{font-style:normal;font-size:11.5px;font-weight:700;color:#5b6b6a;margin-left:auto;padding:1px 7px;border:1px solid #d6dcdb;border-radius:9px}
 </style></head><body>
 <div class="wrap"><header><h1>Kurs EKG</h1><nav aria-label="Widok"><button data-tab="serce">Serce</button><button data-tab="pat">Patologie</button><button data-tab="gra">Gra</button></nav></header>
 <main><div class="stage"><div>
@@ -72,10 +73,10 @@ footer{color:var(--mut);font-size:13px;padding:26px 0 34px;max-width:100ch}foote
 <div class="vb"><button data-cut>Przekrój</button><button data-v="f">Przód</button><button data-v="t">Z góry</button></div><div id="tip" role="status"></div></div>
 <div class="time"><button id="play" aria-label="Pauza"></button><input id="seek" type="range" min="0" max="8999" value="0" aria-label="Przewijanie w czasie"><div class="speed" role="group" aria-label="Tempo"></div><div id="phase"></div></div>
 </div><section id="panel" aria-label="Panel"></section></div>
-<section id="ecgc"><div class="h"><span id="ecgt">12 odprowadzeń</span><span>25 mm/s · 10 mm/mV</span></div><div id="paper"><canvas id="ecg" role="img" aria-label="Zapis EKG z 12 odprowadzeń na papierze milimetrowym"></canvas></div></section></main>
+<section id="ecgc"><div class="h"><span id="ecgt">12 odprowadzeń</span><span id="ecgg">25 mm/s · 10 mm/mV</span></div><div id="paper"><canvas id="ecg" role="img" aria-label="Zapis EKG z 12 odprowadzeń na papierze milimetrowym"></canvas></div></section></main>
 <footer>Serce, żebra i obrys tułowia: BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 JP</a>; opracowanie modelu w Blenderze, na tej samej licencji. Tłuszcz nasierdziowy, układ przewodzący i nerwy odtworzono na modelu na podstawie opisów anatomicznych, bo atlas ich nie zawiera; siedem splotów nasierdziowych wg <a href="https://doi.org/10.1002/1097-0185(20000801)259:4%3C353::AID-AR10%3E3.0.CO;2-R">Pauza i wsp. 2000</a>. Zapis EKG pochodzi z modelu matematycznego i służy wyłącznie do nauki.</footer></div>
 <script src="serce-dane.js?v=202612232130"></script>
-<script src="ekg-wzory.js?v=202612250400"></script>
+<script src="ekg-wzory.js?v=202612251330"></script>
 <script>
 {
 'use strict';
@@ -129,7 +130,7 @@ wen:{n:'Blok AV II stopnia, Wenckebach',g:'blok',X:'av',b:every(12,(i,t)=>{const
 mob:{n:'Blok AV II stopnia, Mobitz II',g:'blok',X:'his',b:every(12,(i,t)=>{const p=t+60;return{p,q:i%4==3?null:p+170,k:'n'}}),
  m:'Przewodzenie zawodzi nagle, zwykle poniżej węzła AV. PR przewiedzionych pobudzeń jest stały, a co pewien czas brakuje QRS. Grozi przejściem w blok całkowity.',
  w:'Wektor P pojawia się miarowo także tam, gdzie brakuje wektora komór. W praktyce QRS często bywa szeroki; tu pokazano postać z wąskim QRS.'},
-av3:{n:'Blok AV III stopnia',g:'blok',X:'his',tp:330,b:[...every(14,(i,t)=>({p:t+40,q:null,k:'n'})),...every(6,(i,t)=>({q:t+330,k:'esc'}))],
+av3:{n:'Blok AV III stopnia',g:'blok',X:'his',tp:330,b:[...every(15,(i,t)=>({p:t,q:null,k:'n'})),...every(5,(i,t)=>({q:t+330,k:'esc'}))],
  m:'Żadne pobudzenie z przedsionków nie dociera do komór. Przedsionki biją swoim tempem (tu 93/min), a komory własnym, wolnym rytmem zastępczym (40/min).',
  w:'Wektory P i QRS nie mają ze sobą związku. Ośrodek zastępczy leży w mięśniu komór, więc wektor QRS biegnie powoli i nietypowo: zespół jest szeroki, a T skierowane przeciwnie.'},
 lbbb:{n:'Blok lewej odnogi',g:'komory',X:'lbb',tp:320,b:sinus(11,160,'lbbb'),
@@ -426,7 +427,8 @@ function tip(h,x,y){const e=$('#tip'),g=st.tab=='gra'&&G&&G.task&&!G.fb&&(G.task
 function grid(c,w,h,m){c.fillStyle='#fff8f6';c.fillRect(0,0,w,h);for(const [s,col,lw] of[[1,'#f8dcd8',.6],[5,'#eeaaa3',1]]){if(s*m<2)continue;c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(let x=0;x<=w+.1;x+=s*m){c.moveTo(x,0);c.lineTo(x,h)}for(let y=0;y<=h+.1;y+=s*m){c.moveTo(0,y);c.lineTo(w,y)}c.stroke()}}
 const MOB=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820;
 const fit=(c,w,h)=>{const r=Math.min(MOB?1.5:2,devicePixelRatio||1),a=Math.round(w*r),b=Math.round(h*r);if(c.width!=a||c.height!=b){c.width=a;c.height=b}return r};
-const trace=(c,s,x0,yb,m,ta,tb,w0)=>{c.beginPath();const pxms=m/40,d=Math.max(STEP,.8/pxms);for(let t=ta;;t+=d){if(t>tb)t=tb;const x=x0+(t-w0)*pxms,y=yb-at(s,t)*10*m;t==ta?c.moveTo(x,y):c.lineTo(x,y);if(t>=tb)break}c.stroke()};
+const GV=()=>st.tab=='pat'&&st.pat=='lvh'?5:10;
+const trace=(c,s,x0,yb,m,ta,tb,w0)=>{const gv=GV();c.beginPath();const pxms=m/40,d=Math.max(STEP,.8/pxms);for(let t=ta;;t+=d){if(t>tb)t=tb;const x=x0+(t-w0)*pxms,y=yb-at(s,t)*gv*m;t==ta?c.moveTo(x,y):c.lineTo(x,y);if(t>=tb)break}c.stroke()};
 // Linia bazowa tak, by cały przebieg mieścił się w wierszu
 const base=s=>{let a=1e9,b=-1e9;for(const v of s){if(v<a)a=v;if(v>b)b=v}return cl((a+b)/2*10,-6,6)};
 const WIN=3000,ROW=18,OFF=2.5,ec=$('#ecg'),bg=document.createElement('canvas');let EW=0,EH=0,mmx=1,bases={},labs={};
@@ -442,7 +444,7 @@ function drawE(){
   c.strokeStyle='#10181a';c.lineWidth=EW<560?1.1:1.6;trace(c,s,x0,y,mmx,w0,st.t,w0);c.restore();
   const g=hidden()?0:cl(at(s,st.t)/.7,0,1);labs[l].style.background=g>.05?`rgba(255,210,31,${.35+.65*g})`:'';labs[l].style.boxShadow=g>.3?`0 0 ${12*g}px #ffd21f`:''});
  c.strokeStyle='#0b525899';c.lineWidth=1.5;c.beginPath();for(const x of[cx,cx+cw]){c.moveTo(x,0);c.lineTo(x,EH)}c.stroke();
- marks(c,LEADS,i=>[i>5?cw:0,(i%6+.5)*rh+(OFF+bases[LEADS[i]])*mmx],mmx,w0);
+ marks(c,LEADS,i=>[i>5?cw:0,(i%6+.5)*rh+(OFF+bases[LEADS[i]])*mmx,i%6*rh+OFF*mmx,(i%6+1)*rh+OFF*mmx],mmx,w0);
 }
 
 /* ================= STRZAŁKI: charakterystyczna cecha każdej patologii na zapisie ================= */
@@ -450,22 +452,25 @@ function drawE(){
 const MK={sin:[['II','P','P przed każdym QRS']],tach:[['II','QRS','QRS gęsto: >100/min']],brad:[['II','f','długa przerwa: <60/min']],
  af:[['V1','f','fale f zamiast P'],['II','QRS','RR niemiarowe']],fl:[['II','f','zęby piły – fale F']],av1:[['II','PR','PR > 200 ms']],
  wen:[['II','PR','PR rośnie, potem P bez QRS']],mob:[['II','PR','PR stały, nagle P bez QRS']],av3:[['II','P','P bez związku z QRS']],
- lbbb:[['V1','QRS','szeroki, ujemny QS'],['V6','QRS','szeroki R bez q']],rbbb:[['V1','QRS','rSR′ – „uszy królika”'],['V6','QRS','szerokie S']],
+ lbbb:[['V1','Q78','szeroki, ujemny QS'],['V6','Q100','szeroki R bez q']],rbbb:[['V1','Q100','rSR′ – „uszy królika”'],['V6','Q100','szerokie S']],
  ste_a:[['V2','ST','uniesienie ST'],['III','ST','obniżenie lustrzane']],ste_i:[['III','ST','uniesienie ST'],['aVL','ST','obniżenie lustrzane']],
- lvh:[['V1','QRS','głębokie S'],['V5','QRS','wysokie R']],rvh:[['V1','QRS','wysokie R w V1'],['I','QRS','głębokie S – oś w prawo']],
- hk:[['V3','T','wysoki, spiczasty T']],wpw:[['II','delta','fala delta, krótki PR']],pvc:[['II','QRS','szeroki QRS bez P']],
- vt:[['II','QRS','szerokie QRS, szybko']],vf:[['II','f','chaos – brak QRS']]};
+ lvh:[['V1','Q54','głębokie S'],['V5','Q44','wysokie R']],rvh:[['V1','Q42','wysokie R w V1'],['I','Q54','głębokie S – oś w prawo']],
+ hk:[['V3','Q275','wysoki, spiczasty T']],wpw:[['II','Q20','fala delta, krótki PR']],pvc:[['II','Q68','szeroki QRS bez P']],
+ vt:[['II','Q80','szerokie QRS, szybko']],vf:[['II','f','chaos – brak QRS']]};
 const MOFF={P:b=>b.p!=null?b.p+45:null,PR:b=>b.p!=null?(b.p+90+b.q)/2:null,QRS:b=>b.q+35,ST:b=>b.q+140,T:b=>b.q+(P[st.pat].tp||285),f:b=>b.q-170,delta:b=>b.q+12};
 // znajdź ostatnie już narysowane pobudzenie, przy którym cecha jest widoczna
-function markT(kind,w0){const pt=P[st.pat],f=MOFF[kind];if(pt.vf||!pt.b.length)return st.t-400>w0?st.t-400:null;let best=null;
- const bs=pt.b.filter(b=>kind!=='QRS'||st.pat!=='pvc'||b.k!=='n');
+function markT(kind,w0){const pt=P[st.pat],f=MOFF[kind]||(/^Q\d+$/.test(kind)?(n=>b=>b.q+n)(+kind.slice(1)):null);if(!f)return null;if(pt.vf||!pt.b.length)return st.t-400>w0?st.t-400:null;let best=null;
+ const bs=pt.b.filter(b=>!/^Q/.test(kind)||st.pat!=='pvc'||b.k!=='n');
  for(const b of bs){for(const sh of[0,-LOOP,LOOP]){const bb={...b,p:b.p!=null?b.p+sh:null,q:b.q+sh},tm=f(bb);if(tm==null)continue;if(tm>=w0+80&&tm<=st.t-60&&(best==null||tm>best))best=tm}}return best}
-function arrow(c,x,y,txt,m,up){const L=Math.max(22,m*5.5),d=up?-1:1,y1=y+d*(L+4);c.save();c.strokeStyle='#e5484d';c.fillStyle='#e5484d';c.lineWidth=2.4;
- c.beginPath();c.moveTo(x,y1);c.lineTo(x,y+d*6);c.stroke();c.beginPath();c.moveTo(x,y+d*1);c.lineTo(x-6,y+d*10);c.lineTo(x+6,y+d*10);c.closePath();c.fill();
- c.font='700 12px system-ui,sans-serif';const tw=c.measureText(txt).width+12,tx=Math.max(2,Math.min(x-tw/2,c.canvas.width/(c.getTransform().a||1)-tw-2)),H=c.canvas.height/(c.getTransform().d||1),ty=Math.max(2,Math.min(H-20,up?y1-20:y1+2));
- c.fillStyle='#e5484d';c.beginPath();c.roundRect?c.roundRect(tx,ty,tw,18,9):c.rect(tx,ty,tw,18);c.fill();c.fillStyle='#fff';c.fillText(txt,tx+6,ty+13);c.restore()}
-function marks(c,leads,place,m,w0){if(st.tab!='pat'||hidden())return;for(const [l,kind,txt] of MK[st.pat]||[]){const i=leads.indexOf(l);if(i<0)continue;const tm=markT(kind,w0);if(tm==null)continue;
- const [x0,yb]=place(i),x=x0+(tm-w0)*m/40,v=at(sig.S[l],tm),y=yb-v*10*m;arrow(c,x,y,txt,m,v>=-0.05||kind==='f')}}
+// Oznaczenia cech: czerwone kółko z numerem na zapisie + legenda pod monitorem (nic nie zasłania zapisu).
+function marks(c,leads,place,m,w0){if(st.tab!='pat'||hidden())return;const L=[];
+ (MK[st.pat]||[]).forEach(([l,kind,txt],k)=>{const i=leads.indexOf(l);if(i<0)return;const tm=markT(kind,w0);if(tm==null)return;
+  const [x0,yb,t0,t1]=place(i),x=x0+(tm-w0)*m/40,y=Math.max(t0+13,Math.min(t1-13,yb-at(sig.S[l],tm)*GV()*m)),n=k+1;L.push(n);c.save();
+  c.lineWidth=5;c.strokeStyle='#fff';c.beginPath();c.arc(x,y,10,0,6.283);c.stroke();c.lineWidth=2.6;c.strokeStyle='#d6293e';c.beginPath();c.arc(x,y,10,0,6.283);c.stroke();
+  const W=c.canvas.width/(c.getTransform().a||1),bx=Math.min(x+15,W-10),by=Math.max(10,y-15);c.fillStyle='#d6293e';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(bx,by,9,0,6.283);c.fill();c.stroke();
+  c.fillStyle='#fff';c.font='800 11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n,bx,by+.5);c.restore()});
+ const lg=document.getElementById('pmk');if(lg){const html=(MK[st.pat]||[]).map(([l,,txt],k)=>`<li class="${L.includes(k+1)?'on':''}"><b>${k+1}</b><span>${txt}</span><i>${l}</i></li>`).join('');if(lg.dataset.h!==html){lg.dataset.h=html;lg.innerHTML=html}}
+ const gg=document.getElementById('ecgg');if(gg){const t=`25 mm/s · ${GV()} mm/mV`;if(gg.textContent!==t)gg.textContent=t}}
 /* Duży monitor obok modelu w zakładce Patologie: odprowadzenia z cechą danej patologii */
 function drawPM(){const cv=$('#pm');if(!cv)return;const ls=[...new Set((MK[st.pat]||[]).map(x=>x[0]))];while(ls.length<2)ls.push(ls[0]=='II'?'V1':'II');
  const w=cv.clientWidth,m=w/75,rh=20*m,h=rh*2,r=fit(cv,w,h);cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);grid(c,w,h,m);
@@ -473,7 +478,7 @@ function drawPM(){const cv=$('#pm');if(!cv)return;const ls=[...new Set((MK[st.pa
  ls.forEach((l,i)=>{const yb=(i+.55)*rh+bases[l]*m;c.fillStyle='#5b6b6a';c.font='700 12px system-ui';c.fillText(l,4,i*rh+14);
   c.save();c.beginPath();c.rect(0,i*rh,w,rh);c.clip();c.strokeStyle='#12292b30';c.lineWidth=1.1;trace(c,sig.S[l],0,yb,m,st.t-WIN+60,w0,w0-WIN);c.strokeStyle='#10181a';c.lineWidth=1.8;trace(c,sig.S[l],0,yb,m,w0,st.t,w0);c.restore()});
  const cx=(st.t-w0)*m/40;c.strokeStyle='#0b5258aa';c.lineWidth=1.5;c.beginPath();c.moveTo(cx,0);c.lineTo(cx,h);c.stroke();
- marks(c,ls,i=>[0,(i+.55)*rh+bases[ls[i]]*m],m,w0)}
+ marks(c,ls,i=>[0,(i+.55)*rh+bases[ls[i]]*m,i*rh,(i+1)*rh],m,w0)}
 const mc=$('#monc');
 function drawM(){const w=mc.clientWidth,h=46,r=fit(mc,w,h),c=mc.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);const s=sig.S[st.lead],n=2200,b=bases[st.lead];
  c.strokeStyle='#4dff8e';c.lineWidth=1.8;c.lineJoin='round';c.shadowColor='#2bff7a';c.shadowBlur=7;c.beginPath();for(let x=0;x<=w-5;x+=1){const y=h/2+b*1.25-at(s,st.t-n*(1-x/(w-5)))*12.5;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
@@ -504,7 +509,7 @@ const pn=$('#panel');
 function panel(){
  if(st.tab=='serce'){pn.innerHTML=`<h2>Zdejmij warstwę</h2><p>Najedź na strukturę albo jej dotknij, a zobaczysz nazwę. Przeciągnij, żeby obrócić.</p><div class="lay">${LAY.map(([k,n])=>`<button data-l="${k}" aria-pressed="${st.L[k]}"><span class="li" aria-hidden="true">${LIC[k]}</span>${n}</button>`).join('')}</div><div id="linfo" aria-live="polite"><b>Kliknij warstwę</b>Każda pokazuje albo chowa część serca – i mówi, co z tego wynika dla zapisu EKG.</div>${st.L.vec?`<h3>Oś serca</h3><p style="margin:0"><b id="axf"></b></p><input id="axs" type="range" min="-150" max="180" step="5" value="${st.axis??45}" aria-label="Oś serca w stopniach"><canvas class="strip" id="axc" role="img" aria-label="Odprowadzenia I, aVF i II"></canvas>`:''}`;axis()}
  if(st.tab=='pat'){const GN={rytm:'Rytmy',blok:'Bloki przewodzenia',komory:'Komory',niedo:'Niedokrwienie i elektrolity'};
-  pn.innerHTML=`<h2>Patologie</h2><div id="pmw"><small>Na żywo, zsynchronizowane z sercem · czerwona strzałka pokazuje cechę rozpoznawczą</small><canvas id="pm" role="img" aria-label="Zapis EKG wybranej patologii z zaznaczoną cechą"></canvas></div><div class="pat" role="group" aria-label="Wzorce EKG">${Object.keys(GN).map(g=>`<h4>${GN[g]}</h4><div class="patg">${IDS.filter(i=>P[i].g==g).map(i=>`<button data-pat="${i}" aria-pressed="${i==st.pat}"><span>${P[i].n}</span><canvas data-th="${i}" aria-hidden="true"></canvas></button>`).join('')}</div>`).join('')}</div><div id="pinfo" aria-live="polite"></div>`;
+  pn.innerHTML=`<h2>Patologie</h2><div id="pmw"><small>Na żywo, zsynchronizowane z sercem · numerowane kółka pokazują cechy rozpoznawcze</small><canvas id="pm" role="img" aria-label="Zapis EKG wybranej patologii z zaznaczonymi cechami"></canvas><ol id="pmk" class="pmk" aria-label="Cechy rozpoznawcze"></ol></div><div class="pat" role="group" aria-label="Wzorce EKG">${Object.keys(GN).map(g=>`<h4>${GN[g]}</h4><div class="patg">${IDS.filter(i=>P[i].g==g).map(i=>`<button data-pat="${i}" aria-pressed="${i==st.pat}"><span>${P[i].n}</span><canvas data-th="${i}" aria-hidden="true"></canvas></button>`).join('')}</div>`).join('')}</div><div id="pinfo" aria-live="polite"></div>`;
   thumbs();patInfo();dirty=true}
  if(st.tab=='gra')game()}
 function axis(){const c=$('#axc');if(!c)return;const a=st.axis??45;$('#axf').textContent=mn(a)+'° – '+AXN[axC(a)].replace(/ \(.*/,'').toLowerCase();c._d=()=>drawStatic(c,'sin',['I','aVF','II'],4200,a);c._d()}
@@ -575,11 +580,13 @@ const LVL=[
  f:()=>mix(IDS).slice(0,8).map(id=>{const ot=mix(IDS.filter(i=>i!=id)),s=ot.filter(i=>P[i].g==P[id].g).slice(0,2),o=mix([id,...s,...ot.filter(i=>!s.includes(i)).slice(0,3-s.length)]);return ch('🩺 Dyżur: co pokazuje monitor?',o.map(i=>[P[i].n,i,['II','V1','V6']]),o.indexOf(id),CE[id].join('. ')+'.',{hide:1,ecg:1,pat:id,strip:['II','V1','V6']})})}];
 const LV=LVL;let save=[];try{save=JSON.parse(localStorage.getItem('kursEKG')||'[]');if(!Array.isArray(save))save=[]}catch{}
 let XPT=+(localStorage.getItem('kursEKG-xp')||0)||0;
+// jednorazowe przeliczenie po zmniejszeniu punktacji (× 0,2)
+try{if(!localStorage.getItem('kursEKG-xpv')){XPT=Math.round(XPT*.2);localStorage.setItem('kursEKG-xp',XPT);localStorage.setItem('kursEKG-xpv','2')}}catch{}
 // punkty: lokalnie i wspólnie z kursem w Indukcji
 function xp(n){XPT+=n;try{localStorage.setItem('kursEKG-xp',XPT)}catch{}try{host&&host.KURS&&host.KURS.xp&&host.KURS.xp(n)}catch{}}
 const keep=()=>{try{localStorage.setItem('kursEKG',JSON.stringify(save))}catch{}},hearts=(n,m)=>'♥'.repeat(n)+'♡'.repeat(Math.max(0,m-n));
 function game(){
- if(!G){const nx=LVL.findIndex((_,i)=>!save[i]);pn.innerHTML=`<h2>Od impulsu do rozpoznania</h2><p>${nx<0?'Gra ukończona. Możesz powtórzyć dowolny poziom.':`Dziewięć poziomów, każdy odblokowuje następny. Za każdą dobrą odpowiedź +10 XP, za serię +5, za gwiazdkę +20. Masz już <b class="gxp">⚡ ${XPT} XP</b>.`}</p><div class="lv" style="margin-top:12px">${LVL.map((l,i)=>`<button data-g="lvl" data-i="${i}" ${i&&!save[i-1]?'disabled':''} class="${i==nx?'now':''}"><span>${i+1}</span><span>${l.n}</span><span aria-label="${save[i]?'gwiazdki: '+save[i]+' z 3':i==nx?'następny':i&&!save[i-1]?'zablokowany':''}">${save[i]?'★'.repeat(save[i])+'☆'.repeat(3-save[i]):''}</span></button>`).join('')}</div>${save.length?'<button class="txt" data-g="reset">Zacznij od nowa</button>':''}`;return}
+ if(!G){const nx=LVL.findIndex((_,i)=>!save[i]);pn.innerHTML=`<h2>Od impulsu do rozpoznania</h2><p>${nx<0?'Gra ukończona. Możesz powtórzyć dowolny poziom.':`Dziewięć poziomów, każdy odblokowuje następny. Za każdą dobrą odpowiedź +2 XP, za serię +1, za gwiazdkę +5 – punkty trafiają do Twojego wspólnego XP. Masz już <b class="gxp">⚡ ${XPT} XP</b>.`}</p><div class="lv" style="margin-top:12px">${LVL.map((l,i)=>`<button data-g="lvl" data-i="${i}" ${i&&!save[i-1]?'disabled':''} class="${i==nx?'now':''}"><span>${i+1}</span><span>${l.n}</span><span aria-label="${save[i]?'gwiazdki: '+save[i]+' z 3':i==nx?'następny':i&&!save[i-1]?'zablokowany':''}">${save[i]?'★'.repeat(save[i])+'☆'.repeat(3-save[i]):''}</span></button>`).join('')}</div>${save.length?'<button class="txt" data-g="reset">Zacznij od nowa</button>':''}`;return}
  const l=LVL[G.l];
  if(!G.task){pn.innerHTML=G.end?`<h2>${G.end>0?'Poziom ukończony':'Koniec prób'}</h2>${G.end>0?`<p class="big" style="color:var(--star)" aria-label="gwiazdki: ${G.end} z 3">${'★'.repeat(G.end)}${'☆'.repeat(3-G.end)}</p><p>${G.l<8?`Odblokowano: ${LVL[G.l+1].n}.`:'To był ostatni poziom. Umiesz już opisać EKG krok po kroku.'}</p>`:'<p>Błędy pokazały, co warto powtórzyć. Zadania wylosują się na nowo.</p>'}${G.end>0&&G.l<8?`<button class="go" data-g="lvl" data-i="${G.l+1}">Następny poziom</button>`:`<button class="go" data-g="lvl" data-i="${G.l}">Zagraj jeszcze raz</button>`}<br><button class="txt" data-g="menu">Wszystkie poziomy</button>`:`<div class="top"><span>Poziom ${G.l+1} z 9</span></div><h2 style="margin-top:6px">${l.n}</h2><p>${l.i}</p><button class="go" data-g="start">Zaczynamy</button><br><button class="txt" data-g="menu">Wszystkie poziomy</button>`;return}
  const t=G.task,f=G.fb;
@@ -602,7 +609,7 @@ function beat(c,k,bad){const w=c.clientWidth,m=w/(WV/40),h=w*.62,r=fit(c,w,h),g=
 function startTask(){const l=LVL[G.l],t=G.task=G.q[0];G.fb=G.show=null;setHot(null);tip();layers(l.L);if(t.t=='pick'&&!l.keep)go(0,.1,l.L.el?EZ():l.z);
  if(t.t=='slide'){setPat('sin',t.k==0?-80:50)}else setPat(t.pat||'sin',t.axis??null);
  if(t.pat||t.axis!=null){st.t=0;st.play=true}if(t.ecg)setLead('II');panel();sync();if(innerWidth<861&&(t.t=='choice'||t.t=='wave'||t.t=='slide'))pn.scrollIntoView({block:'start'});else if(innerWidth<861)$('main').scrollIntoView({block:'start'})}
-function answer(ok,x={}){const t=G.task;if(G.fb)return;G.fb={ok,why:t.why||'',...x};G.cb=ok?(G.cb||0)+1:0;try{const F=host&&host.GAME&&host.GAME.SFX;F&&(ok?F.ok():F.bad())}catch{}if(ok)xp(10+(G.cb>=3?5:0));
+function answer(ok,x={}){const t=G.task;if(G.fb)return;G.fb={ok,why:t.why||'',...x};G.cb=ok?(G.cb||0)+1:0;try{const F=host&&host.GAME&&host.GAME.SFX;F&&(ok?F.ok():F.bad())}catch{}if(ok)xp(2+(G.cb>=3?1:0));
  if(ok){G.q.shift();G.done++;if(t.t=='place')G.placed.add(t.k)}else{G.life--;const q=G.q.shift();LVL[G.l].keep||t.t=='slide'?G.q.unshift(q):G.q.push(q)}
  if(t.t=='pick'){const k=t.ok[0];G.show={key:k,n:typeof k=='number'?NM[k]:CK[k]};if(!ok&&t.see)go(t.see,.15);if(t.at!=null&&ok){st.t=(P.sin.b[1].p+t.at)%LOOP;st.sp=.04;st.play=true}hot=null;setHot(G.show)}
  if(t.t=='place'){G.show={key:t.k,n:EN[t.k]};hot=null;setHot(G.show)}
@@ -615,7 +622,7 @@ function gameClick(a,i){i=+i;
  if(a=='reset'){save=[];keep();panel()}
  if(a=='lvl'&&(!i||save[i-1])){G={l:i};st.sp=.25;layers(LVL[i].L);setPat('sin');go(0,.1,LVL[i].L.el?EZ():LVL[i].z);panel();sync()}
  if(a=='start'){const l=LVL[G.l];G.q=l.f();G.n=G.q.length;G.done=0;G.life=G.max=l.h||3;G.placed=new Set();startTask()}
- if(a=='next'){st.sp=.25;if(!G.life){G.task=null;G.end=-1;panel();sync()}else if(!G.q.length){G.task=null;G.end=Math.max(1,3-(G.max-G.life));save[G.l]=Math.max(save[G.l]||0,G.end);xp(G.end*20);keep();layers(LVL[G.l].L);panel();sync()}else startTask()}
+ if(a=='next'){st.sp=.25;if(!G.life){G.task=null;G.end=-1;panel();sync()}else if(!G.q.length){G.task=null;G.end=Math.max(1,3-(G.max-G.life));save[G.l]=Math.max(save[G.l]||0,G.end);xp(G.end*5);keep();layers(LVL[G.l].L);panel();sync()}else startTask()}
  if(a=='ans'){const t=G.task,o=t.o[i];answer(i==t.ok,{i,ex:i!=t.ok&&o[1]?o:null})}
  if(a=='slide'){const t=G.task,k=axC(st.axis);answer(k==t.k,{msg:`To ${AXN[k].replace(/^./,c=>c.toLowerCase())}.`,why:axWhy(st.axis)})}}
 pn.addEventListener('input',e=>{if(e.target.id=='axs'){st.axis=+e.target.value;setSig();axis()}if(e.target.id=='axr'){st.axis=+e.target.value;setSig();$('#axv').textContent=`Oś ${mn(st.axis)}°`;$('#gs')._d()}});
