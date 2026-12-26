@@ -39,7 +39,7 @@ let base=[],sections=[];
 let st={prog:{},own:[],secs:null,cMode:'due',days:{},goal:30,cele:'',path:{},focus:null,cases:{},subj:'anest',bySub:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
 st.days=st.days||{};st.path=st.path||{};st.cases=st.cases||{};st.bySub=st.bySub||{};if(!SUBJ[st.subj])st.subj='anest';
-let syncPush=()=>{};
+let syncPush=()=>{},syncNow=async()=>false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}syncPush()};
 window.KURS&&KURS.init({get st(){return st},save});
 
@@ -396,6 +396,8 @@ function showCase(){
 }
 
 /* ---------- konto i synchronizacja ---------- */
+/* Po wylogowaniu postęp zostaje na koncie, a ta przeglądarka wraca do stanu gościa; gdy zapis na konto się nie uda, lokalny postęp zostaje, żeby nic nie zginęło. */
+const logOut=async()=>{const m=$('fbMsg');if(m)m.textContent='Zapisuję postęp na koncie…';if(await syncNow()){try{localStorage.removeItem(KEY)}catch(e){}}FBA.logout()};
 /* Logowanie poza claude.ai: Firebase (Google). Konfiguracja w firebase-config.js. */
 const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
  const init=()=>P||(P=(async()=>{const C=window.INDUKCJA_FIREBASE;if(!C||!C.apiKey||window.claude)return null;
@@ -461,6 +463,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
   catch(e){set('Brak połączenia','local');acc.title='Nie udało się zapisać na koncie – postęp jest bezpieczny w tej przeglądarce i wyśle się przy następnej okazji';clearTimeout(tm);tm=setTimeout(push,20000)}
   busy=false;if(again){again=false;push()}};
  syncPush=()=>{clearTimeout(tm);tm=setTimeout(push,1500)};
+ syncNow=async()=>{if(!ready)return false;clearTimeout(tm);tm=null;await push();return acc.dataset.state==='sync'};
  const start=async()=>{const to=setTimeout(()=>{if(!ready)set('Łączenie…','local')},10000);
   try{const ch=await pull();clearTimeout(to);ready=true;if(ch)redraw();push()}
   catch(e){clearTimeout(to);window.__syncErr=(e&&(e.code||e.message))||'?';if(!start.re&&/permission/.test(window.__syncErr)&&window.firebase&&firebase.auth&&firebase.auth().currentUser){start.re=1;try{await firebase.auth().currentUser.getIdToken(true)}catch(_){}return start()}set(/permission/.test(window.__syncErr)?'Brak dostępu do bazy':'Łączenie…','local');acc.title='Nie udało się połączyć z kontem – spróbuję ponownie';setTimeout(start,15000)}};
@@ -474,7 +477,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
 $('acct').onclick=()=>{const s=$('acct').dataset.state;
  if(window.TRESCI&&TRESCI.konta===false&&!window.claude){$('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg('konto')}</div><div><small>Konto</small><h2>Postęp zapisuje się w tej przeglądarce</h2></div></div><p class="mlead">Konta i synchronizacja między urządzeniami ruszą wkrótce. Do tego czasu fiszki, ścieżka, wyniki i poziom zostają zapisane na tym urządzeniu – nic nie znika.</p><div class="row" style="margin-top:14px"><button class="pri" type="button" onclick="document.getElementById('modal').classList.add('hide');document.body.style.overflow=''">Rozumiem</button></div>`;$('modal').classList.remove('hide');document.body.style.overflow='hidden';return}
  if(FBA.on()){const u=FBA.user();if(u&&FBA.unv()){$('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg('konto')}</div><div><small>Konto</small><h2>Potwierdź swój e-mail</h2></div></div><p class="mlead">Wysłałem link potwierdzający na <b>${esc(u.email||'')}</b>. Kliknij go w mailu (sprawdź też folder spam), a potem wróć tutaj. Dopiero potwierdzone konto zapisuje postęp.</p><div class="row" style="margin-top:14px"><button class="pri" id="fbChk" type="button">Potwierdziłem</button><button class="sec" id="fbRes" type="button">Wyślij link ponownie</button><button class="lnk" id="fbOut" type="button">Wyloguj się</button></div><p class="note" id="fbMsg"></p>`;
-  $('modal').classList.remove('hide');document.body.style.overflow='hidden';$('fbChk').onclick=()=>{$('fbMsg').textContent='Sprawdzam…';FBA.check().then(t=>{if(t)$('fbMsg').textContent=t})};$('fbRes').onclick=()=>FBA.resend().then(t=>$('fbMsg').textContent=t);$('fbOut').onclick=()=>FBA.logout();return}
+  $('modal').classList.remove('hide');document.body.style.overflow='hidden';$('fbChk').onclick=()=>{$('fbMsg').textContent='Sprawdzam…';FBA.check().then(t=>{if(t)$('fbMsg').textContent=t})};$('fbRes').onclick=()=>FBA.resend().then(t=>$('fbMsg').textContent=t);$('fbOut').onclick=logOut;return}
   $('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg('konto')}</div><div><small>Konto</small><h2>${u?'Postęp zapisuje się na Twoim koncie':'Zaloguj się do Indukcji'}</h2></div></div>
   <p class="mlead">${u?`Zalogowano jako <b>${esc(u.displayName||u.email||'')}</b>. Fiszki, ścieżka nauki, wyniki testów, poziom i seria dni synchronizują się automatycznie na każdym urządzeniu, na którym się zalogujesz.${window.__syncErr?`<br><br><b>Nie mogę połączyć się z bazą</b> (${esc(window.__syncErr)}). ${String(window.__syncErr).includes('permission')?'Sprawdź reguły Firestore – wygląda na to, że nie zostały opublikowane.':''}`:''}`:'Zaloguj się kontem Google – Twój postęp (fiszki, ścieżka, testy, poziom i seria dni) zapisze się na koncie i będzie dostępny na każdym urządzeniu. To, co zrobiłeś do tej pory w tej przeglądarce, zostanie dołączone.'}</p>
   <div class="row" style="margin-top:14px">${u?'<button class="sec" id="fbOut" type="button">Wyloguj się</button>':'<div id="gsiBtn"></div><button class="pri" id="fbIn" type="button">Zaloguj się przez Google</button>'}</div><p class="note" id="fbMsg"></p>
@@ -484,7 +487,7 @@ $('acct').onclick=()=>{const s=$('acct').dataset.state;
   if(u&&window.STATY)STATY.adminLink($('mBody'));
   if($('gsiBtn')&&FBA.gis($('gsiBtn'),t=>$('fbMsg').textContent=t))$('fbIn').remove();
   if($('fbIn'))$('fbIn').onclick=()=>{$('fbMsg').textContent='Otwieram okno logowania Google…';FBA.login().then(m=>{if(m)$('fbMsg').textContent=m})};
-  if($('fbOut'))$('fbOut').onclick=()=>FBA.logout();
+  if($('fbOut'))$('fbOut').onclick=logOut;
   document.querySelectorAll('[data-fbm]').forEach(b=>b.onclick=()=>{const m=b.dataset.fbm,em=$('fbE').value.trim(),pw=$('fbP').value;if(!em){$('fbMsg').textContent='Wpisz adres e-mail.';return}$('fbMsg').textContent='Chwileczkę…';FBA.email(m,em,pw).then(t=>{if(t)$('fbMsg').textContent=t})});
   if($('fbForm'))$('fbForm').onsubmit=e=>{e.preventDefault();document.querySelector('[data-fbm=in]').click()};return}$('mBody').innerHTML=`<div class="mhead"><div class="mic">${ART.svg('konto')}</div><div><small>Konto</small><h2>${s==='sync'?'Postęp zapisuje się na Twoim koncie':'Postęp w tej przeglądarce'}</h2></div></div><p class="mlead">${s==='sync'?'Jesteś zalogowany przez konto Claude. Twoje fiszki, ścieżka nauki, wyniki testów i przypadków synchronizują się automatycznie – otworzysz je na każdym urządzeniu, na którym zalogujesz się tym samym kontem. Dane są prywatne: widzisz je tylko Ty.':'Postęp zapisuje się tylko w tej przeglądarce. Synchronizacja między urządzeniami działa, gdy otworzysz aplikację zalogowany na koncie Claude, które ma do niej dostęp z prawem zapisu. Możesz też przenieść postęp ręcznie: zakładka „Własne” → „Kopia zapasowa”.'}</p><div class="panel" style="margin-top:14px"><b>Tryb edycji treści</b><p class="note" style="margin:0">Pozwala poprawiać fiszki i sekcje „Pogłęb”. Zmiany właściciela aplikacji widzą wszyscy użytkownicy; zmiany innych osób zapisują się tylko w ich przeglądarce.</p><div class="row"><button class="pri" id="editOn">${editMode?'Wyłącz tryb edycji':'Włącz tryb edycji'}</button></div></div>`;$('editOn').onclick=()=>{editMode=!editMode;closeModal();drawEditBar();route()};$('modal').classList.remove('hide');$('mClose').focus()};
 
