@@ -26,7 +26,7 @@ const SUBJ={
 if(window.TRESCI&&!TRESCI.pelna)for(const k in SUBJ)if(!TRESCI.publiczne.includes(k))delete SUBJ[k];
 let S=SUBJ.anest,PATH=S.PATH,LESSONS=S.LESSONS,NUMX=S.NUMX,WINTRO=S.WINTRO,GLOSS=S.GLOSS,TERMS=S.TERMS,CASES=S.CASES,LESSON_FIGS=S.FIGS;
 // uchwyt dla testów end-to-end (tylko odczyt)
-window.__ind={subjs:()=>Object.keys(SUBJ),subj:()=>S.id,path:()=>S.PATH.slice(),cases:()=>(S.CASES||[]).length,bank:()=>!!LEKSRC[S.id]};
+window.__ind={pathOf:id=>SUBJ[id]?SUBJ[id].PATH.slice():[],nameOf:id=>SUBJ[id]?SUBJ[id].name:id,subjs:()=>Object.keys(SUBJ),subj:()=>S.id,path:()=>S.PATH.slice(),cases:()=>(S.CASES||[]).length,bank:()=>!!LEKSRC[S.id]};
 const DECKS={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -419,7 +419,7 @@ const FBA=(()=>{let P=null,fb=null;const V='10.12.2',load=src=>new Promise((ok,n
   email:(mode,em,pw)=>{if(!fb)return Promise.resolve('Logowanie jeszcze się nie wczytało – spróbuj za chwilę.');const a=fb.auth;
    const p=mode==='new'?a.createUserWithEmailAndPassword(em,pw).then(c=>c.user.sendEmailVerification(VURL())):mode==='reset'?a.sendPasswordResetEmail(em).then(()=>'sent'):a.signInWithEmailAndPassword(em,pw);
    return p.then(r=>{if(r==='sent')return 'Wysłałem link do ustawienia nowego hasła na '+em+'.';location.reload();return ''}).catch(e=>{const c=(e&&e.code)||'';return ({'auth/invalid-email':'Niepoprawny adres e-mail.','auth/missing-password':'Wpisz hasło.','auth/weak-password':'Hasło musi mieć co najmniej 6 znaków.','auth/email-already-in-use':'To konto już istnieje – zaloguj się.','auth/invalid-credential':'Zły e-mail lub hasło.','auth/wrong-password':'Złe hasło.','auth/user-not-found':'Nie ma takiego konta – załóż je.','auth/too-many-requests':'Za dużo prób – spróbuj za kilka minut.','auth/operation-not-allowed':'Logowanie e-mailem nie jest jeszcze włączone w Firebase.'})[c]||('Nie udało się ('+(c||'nieznany błąd')+').')})},
-  logout:async()=>{const f=await init();if(f){await f.auth.signOut();location.reload()}},user:()=>fb&&fb.user}})();window.FBA=FBA;
+  logout:async()=>{const f=await init();if(f){await f.auth.signOut();location.reload()}},user:()=>fb&&fb.user,db:()=>fb&&fb.db}})();window.FBA=FBA;
 (async()=>{
  const acc=$('acct');
  const set=(t,c)=>{acc.querySelector('span').textContent=t;acc.dataset.state=c};
@@ -481,6 +481,7 @@ $('acct').onclick=()=>{const s=$('acct').dataset.state;
   ${u?'':`<details class="fbem"><summary>albo zaloguj się e-mailem</summary><form id="fbForm" class="form2" style="margin-top:10px"><label>E-mail<input type="email" id="fbE" autocomplete="email" required></label><label>Hasło (min. 6 znaków)<input type="password" id="fbP" autocomplete="current-password"></label></form>
   <div class="row" style="margin-top:10px"><button class="pri" type="button" data-fbm="in">Zaloguj się</button><button class="sec" type="button" data-fbm="new">Załóż konto</button><button class="lnk" type="button" data-fbm="reset">Nie pamiętam hasła</button></div></details>`}`;
   $('modal').classList.remove('hide');document.body.style.overflow='hidden';
+  if(u&&window.STATY)STATY.adminLink($('mBody'));
   if($('gsiBtn')&&FBA.gis($('gsiBtn'),t=>$('fbMsg').textContent=t))$('fbIn').remove();
   if($('fbIn'))$('fbIn').onclick=()=>{$('fbMsg').textContent='Otwieram okno logowania Google…';FBA.login().then(m=>{if(m)$('fbMsg').textContent=m})};
   if($('fbOut'))$('fbOut').onclick=()=>FBA.logout();
