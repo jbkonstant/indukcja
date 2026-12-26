@@ -25,6 +25,8 @@ const SUBJ={
 };
 if(window.TRESCI&&!TRESCI.pelna)for(const k in SUBJ)if(!TRESCI.publiczne.includes(k))delete SUBJ[k];
 let S=SUBJ.anest,PATH=S.PATH,LESSONS=S.LESSONS,NUMX=S.NUMX,WINTRO=S.WINTRO,GLOSS=S.GLOSS,TERMS=S.TERMS,CASES=S.CASES,LESSON_FIGS=S.FIGS;
+// uchwyt dla testów end-to-end (tylko odczyt)
+window.__ind={subjs:()=>Object.keys(SUBJ),subj:()=>S.id,path:()=>S.PATH.slice(),cases:()=>(S.CASES||[]).length,bank:()=>!!LEKSRC[S.id]};
 const DECKS={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -686,6 +688,8 @@ function setSubject(id,keepView){
  const b=st.bySub[id]||{};st.secs=b.secs||null;st.focus=b.focus||null;
  const d=DECKS[id];sections=d?d.sections:[];base=d?effCards(id):[];lk=null;
  buildLinks();curLesson=null;cc=null;cur=null;recent=[];weak=false;
+ // test rozpoczęty w innym przedmiocie nie może przejść do nowego
+ if(!$('qRun').classList.contains('hide')||!$('qEnd').classList.contains('hide')){qs=[];$('qRun').classList.add('hide');$('qEnd').classList.add('hide');$('qSetup').classList.remove('hide')}
  document.documentElement.dataset.subject=id;
  $('heroH').textContent=S.hero;$('subjName').textContent=S.name;$('footSrc').textContent=S.src;
  if(!window.KURS_PAGE)document.title='Indukcja – '+S.name.toLowerCase()+' w fiszkach';$('tmLek').textContent=lekLab();$('tmLek').hidden=!LEKSRC[S.id];

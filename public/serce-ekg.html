@@ -288,6 +288,7 @@ function glowAt(t){
 const L0={fat:true,mus:true,cor:true,ves:true,val:true,ner:false,cond:false,el:true,vec:false};
 const st={tab:'serce',pat:'sin',lead:'II',t:0,play:true,sp:.25,yaw:0,pitch:.08,zoom:.64,L:{...L0},cut:false,pole:false,axis:null};
 let sig=sigOf('sin'),dirty=true,tw=null,hot=null,G=null;
+window.__hp={pats:()=>Object.keys(P),sig:()=>sig};
 const hidden=()=>!!(st.tab=='gra'&&G&&G.task&&G.task.hide&&!G.fb);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const M=new Float32Array(9);
