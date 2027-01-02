@@ -47,6 +47,7 @@ input,select,textarea{border:1px solid var(--line);border-radius:10px;background
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>.figart:has(svg.tb){background:#fff;border:1px solid #dfe6e9}.il.fig.tb{background:#fff;padding:8px;border-radius:12px;max-width:640px;margin:0 auto}</style>
+<style>.fzs{display:block;margin:8px 0;font-size:15px}.fzs input{width:100%}.fzb{gap:6px;flex-wrap:wrap;margin:8px 0}.fzb .sec{font-size:13px;padding:6px 12px}.fzt{display:inline-block;padding:4px 10px;border-radius:10px;background:var(--bg,#eef3f2);margin:0 6px 6px 0;font-weight:600;font-size:14px}.fzt.hi{background:#f5c9c3;color:#8e2c20}.fzt.md{background:#fff3c4;color:#7a5a10}</style>
 </head>
 <body>
 
@@ -632,44 +633,47 @@ body.onhome #acct{margin-left:auto}
 #fEdit{margin:10px auto 0;display:none}body.editing #fEdit{display:flex}
 .prow{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:520px}
 </style>
-<footer><div class="wrap"><span class="fsub">Indukcja · treści opracowane na podstawie <span id="footSrc">notatek „Anestezjologia – notatki”</span>. </span>Materiał do nauki – nie zastępuje aktualnych wytycznych ani decyzji klinicznych.</div></footer>
+<footer><div class="wrap"><span class="fsub">Indukcja · treści opracowane na podstawie <span id="footSrc">notatek „Anestezjologia – notatki”</span>. </span>Materiał do nauki – nie zastępuje aktualnych wytycznych ani decyzji klinicznych.<a id="kawa" class="kawa" hidden target="_blank" rel="noopener">☕ Postaw mi kawę</a></div></footer>
 <div class="modal hide" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mcard"><button class="mclose" id="mClose" aria-label="Zamknij">✕</button><div id="mBody"></div></div></div>
 <div class="pop hide" id="pop" role="status"><b id="popK"></b><span id="popV"></span><small id="popD"></small><button id="popX" aria-label="Zamknij">✕</button><a href="#" id="popMore">Pełne wyjaśnienie →</a></div>
 
-<script src="art.js?v=202612312324" defer></script>
-<script src="glossary.js?v=202612312324" defer></script>
-<script src="terms.js?v=202612312324" defer></script>
-<script src="figs.js?v=202612312324" defer></script>
-<script src="learn.js?v=202612312324" defer></script>
-<script src="explain.js?v=202612312324" defer></script>
-<script src="cases.js?v=202612312324" defer></script>
-<script src="psych.js?v=202612312324" defer></script>
-<script src="onko.js?v=202612312324" defer></script>
-<script src="nukl.js?v=202612312324" defer></script>
-<script src="neuro.js?v=202612312324" defer></script>
-<script src="zak.js?v=202612312324" defer></script>
-<script src="immu.js?v=202612312324" defer></script>
-<script src="immu-figs.js?v=202612312324" defer></script>
-<script src="sadowa.js?v=202612312324" defer></script>
-<script src="photos.js?v=202612312324" defer></script>
-<script src="deep-anest.js?v=202612312324" defer></script>
-<script src="deep-psych.js?v=202612312324" defer></script>
-<script src="fmt-anest.js?v=202612312324" defer></script>
-<script src="fmt-psych.js?v=202612312324" defer></script>
-<script src="fmt-onko.js?v=202612312324" defer></script>
-<script src="anest-extra.js?v=202612312324" defer></script>
-<script src="graph.js?v=202612312324" defer></script>
-<script src="tresci.js?v=202612312324" defer></script>
-<script src="firebase-config.js?v=202612312324" defer></script>
-<script src="game.js?v=202612312324" defer></script>
-<script src="ekg-wzory.js?v=202612312324" defer></script>
-<script src="ekg.js?v=202612312324" defer></script>
-<script src="gry.js?v=202612312324" defer></script>
-<script src="kurs.js?v=202612312324" defer></script>
-<script src="czytanie.js?v=202612312324" defer></script>
-<script src="app.js?v=202612312324" defer></script>
-<script src="staty.js?v=202612312324" defer></script>
-<script src="assistant.js?v=202612312324" defer></script>
+<script src="art.js?v=202701020232" defer></script>
+<script src="glossary.js?v=202701020232" defer></script>
+<script src="terms.js?v=202701020232" defer></script>
+<script src="figs.js?v=202701020232" defer></script>
+<script src="learn.js?v=202701020232" defer></script>
+<script src="explain.js?v=202701020232" defer></script>
+<script src="cases.js?v=202701020232" defer></script>
+<script src="psych.js?v=202701020232" defer></script>
+<script src="onko.js?v=202701020232" defer></script>
+<script src="nukl.js?v=202701020232" defer></script>
+<script src="neuro.js?v=202701020232" defer></script>
+<script src="zak.js?v=202701020232" defer></script>
+<script src="immu.js?v=202701020232" defer></script>
+<script src="immu-figs.js?v=202701020232" defer></script>
+<script src="fizjo.js?v=202701020232" defer></script>
+<script src="fizjo-figs.js?v=202701020232" defer></script>
+<script src="fizjo-wid.js?v=202701020232" defer></script>
+<script src="sadowa.js?v=202701020232" defer></script>
+<script src="photos.js?v=202701020232" defer></script>
+<script src="deep-anest.js?v=202701020232" defer></script>
+<script src="deep-psych.js?v=202701020232" defer></script>
+<script src="fmt-anest.js?v=202701020232" defer></script>
+<script src="fmt-psych.js?v=202701020232" defer></script>
+<script src="fmt-onko.js?v=202701020232" defer></script>
+<script src="anest-extra.js?v=202701020232" defer></script>
+<script src="graph.js?v=202701020232" defer></script>
+<script src="tresci.js?v=202701020232" defer></script>
+<script src="firebase-config.js?v=202701020232" defer></script>
+<script src="game.js?v=202701020232" defer></script>
+<script src="ekg-wzory.js?v=202701020232" defer></script>
+<script src="ekg.js?v=202701020232" defer></script>
+<script src="gry.js?v=202701020232" defer></script>
+<script src="kurs.js?v=202701020232" defer></script>
+<script src="czytanie.js?v=202701020232" defer></script>
+<script src="app.js?v=202701020232" defer></script>
+<script src="staty.js?v=202701020232" defer></script>
+<script src="assistant.js?v=202701020232" defer></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#oSec,#oQ,#oA,#sQ').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 
 <style>
@@ -713,6 +717,7 @@ body.tapped .tap{display:none}
 .subjpick.big .sj{min-height:210px}
 .subjpick.big .sjgo{position:absolute;right:18px;bottom:18px;margin:0;width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:18px}
 .subjpick.big .sj em{font-size:13px}
+footer .kawa{display:inline-flex;margin-left:12px;padding:4px 12px;border-radius:99px;background:#fbd85d;color:#3b2a06;font-weight:700;text-decoration:none}footer .kawa[hidden]{display:none}
 footer{background:none;border-top:1px solid var(--line);color:var(--mute);font-size:12px;padding:16px 0 70px}
 body.onhome footer{background:var(--t);border-color:#ffffff1a;color:#9fc9c3}
 .cols.noq{grid-template-columns:minmax(0,1fr)}.cols.noq>div:first-child{display:none}

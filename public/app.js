@@ -16,6 +16,8 @@ const SUBJ={
   PATH:ZAK.PATH,LESSONS:ZAK.LESSONS,NUMX:ZAK.NUMX,WINTRO:ZAK.WINTRO,GLOSS:ZAK.GLOSS,TERMS:ZAK.TERMS,CASES:ZAK.CASES,FIGS:ZAK.FIGS,forCard:ZAK.forCard}}:{}),
  ...(window.IMMU?{immu:{id:'immu',name:'Immunologia',sub:'odporność wrodzona i nabyta, nadwrażliwość, niedobory, przeszczepy, immunoterapia',deck:'immu.json',icon:'imm_shield',hero:'Immunologia, która ma sens.',collage:['imm_ab','imm_cell','imm_comp','imm_mhc','imm_shield','imm_target'],src:'podręczników Abbasa, Janewaya i Gołąba oraz wytycznych IUIS, EAACI i ESMO',
   PATH:IMMU.PATH,BRANCH:IMMU.BRANCH,LESSONS:IMMU.LESSONS,NUMX:IMMU.NUMX,WINTRO:IMMU.WINTRO,GLOSS:IMMU.GLOSS,TERMS:IMMU.TERMS,CASES:IMMU.CASES,FIGS:IMMU.FIGS,forCard:IMMU.forCard}}:{}),
+ ...(window.FIZJO?{fizjo:{id:'fizjo',name:'Fizjologia',sub:'neuron, mięśnie, zmysły, serce, krążenie, oddychanie, krew, nerki i równowaga kwasowo-zasadowa',deck:'fizjo.json',icon:'fz_neuron',hero:'Fizjologia, którą widać.',collage:['fz_neuron','heart','lungs','kidney','fz_eye','fz_ph'],src:'podręczników fizjologii: Konturka, Guytona i Halla, Borona, Ganonga, Kandela i Westa',
+  PATH:FIZJO.PATH,LESSONS:FIZJO.LESSONS,NUMX:FIZJO.NUMX,WINTRO:FIZJO.WINTRO,GLOSS:FIZJO.GLOSS,TERMS:FIZJO.TERMS,CASES:FIZJO.CASES,FIGS:FIZJO.FIGS,forCard:FIZJO.forCard}}:{}),
  ...(window.NUKL?{nukl:{id:'nukl',name:'Medycyna nuklearna',sub:'radiofarmaceutyki, scyntygrafia, PET i terapia izotopowa',deck:'nukl.json',icon:'n_trefoil',hero:'Medycyna nuklearna, która świeci jasno.',collage:['n_atom','n_camera','n_thyroid','heart','n_bone','n_pet'],src:'wytycznych EANM, SNMMI i ATA oraz podręczników medycyny nuklearnej',
   PATH:NUKL.PATH,LESSONS:NUKL.LESSONS,NUMX:NUKL.NUMX,WINTRO:NUKL.WINTRO,GLOSS:NUKL.GLOSS,TERMS:NUKL.TERMS,CASES:NUKL.CASES,FIGS:NUKL.FIGS,forCard:NUKL.forCard}}:{}),
  ...(window.LARYNG?{laryng:{id:'laryng',name:'Laryngologia',sub:'ucho, nos, gardło, krtań i ślinianki',deck:'laryng.json',icon:'l_ear',hero:'Laryngologia, która trafia do ucha.',collage:['l_ear','l_fork','l_nose','l_tonsil','l_larynx','l_saliva'],src:'notatek „Laryngologia – notatki”',
@@ -695,6 +697,7 @@ function setSubject(id,keepView){
  // test rozpoczęty w innym przedmiocie nie może przejść do nowego
  if(!$('qRun').classList.contains('hide')||!$('qEnd').classList.contains('hide')){qs=[];$('qRun').classList.add('hide');$('qEnd').classList.add('hide');$('qSetup').classList.remove('hide')}
  document.documentElement.dataset.subject=id;
+ {const k=(window.TRESCI||{}).kawa,e=$('kawa');if(e&&/^https:\/\/[^\s"<>]+$/.test(k||'')){e.href=k;e.hidden=false}}
  $('heroH').textContent=S.hero;$('subjName').textContent=S.name;$('footSrc').textContent=S.src;
  if(!window.KURS_PAGE)document.title='Indukcja – '+S.name.toLowerCase()+' w fiszkach';$('tmLek').textContent=lekLab();$('tmLek').hidden=!LEKSRC[S.id];
  save();if(!keepView)route();
