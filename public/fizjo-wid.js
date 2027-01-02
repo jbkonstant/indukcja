@@ -438,5 +438,198 @@ W.f_ab={t:'Gazometria krok po kroku – zinterpretuj wynik',f(el){
   el.querySelector('#aR').textContent=dx;el.querySelector('#aS').innerHTML=st.map(s=>`<li>${s}</li>`).join('')};
  pick(el,'aB',i=>{['aC','aH','aN','aL'].forEach((id,k)=>el.querySelector('#'+id).value=PR[i][k]);draw()});el.querySelectorAll('input').forEach(i=>i.oninput=draw);draw()}};
 
+/* ---------- dodatkowe widżety fizjologii ---------- */
+W.f_npump={t:'Pompa sodowo-potasowa i transport przez błonę',f(el){
+ const M=[['pompa Na⁺/K⁺-ATPaza','pierwotnie czynny','3 Na⁺ na zewnątrz, 2 K⁺ do środka na 1 ATP – tworzy gradienty i niewielki prąd elektrogenny (ok. −3 do −5 mV). Hamuje ją digoksyna.'],
+  ['wymiennik Na⁺/Ca²⁺','wtórnie czynny (antyport)','Wykorzystuje gradient sodu: 3 Na⁺ do środka, 1 Ca²⁺ na zewnątrz. Po zahamowaniu pompy sodowej (digoksyna) działa słabiej, w komórce zostaje więcej Ca²⁺ – stąd dodatni efekt inotropowy.'],
+  ['kotransporter SGLT','wtórnie czynny (symport)','Glukoza wchodzi razem z sodem wbrew własnemu gradientowi: SGLT2 w kanaliku proksymalnym (cel flozyn), SGLT1 w jelicie.'],
+  ['dyfuzja ułatwiona (GLUT)','bierna','Transport zgodny z gradientem przez białko nośnikowe, bez ATP; GLUT4 w mięśniach i tkance tłuszczowej zależy od insuliny.'],
+  ['kanał jonowy','bierna','Przepływ jonów zgodnie z gradientem elektrochemicznym, bardzo szybki; bramkowany napięciem, ligandem lub rozciągnięciem.'],
+  ['osmoza przez akwaporyny','bierna','Woda przechodzi tam, gdzie wyższa osmolalność; AQP2 w cewce zbiorczej jest wbudowywana pod wpływem wazopresyny.']];
+ el.innerHTML=btns('npM',M.map(m=>m[0]))+`<p class="big" id="npR"></p><p class="note" id="npN"></p>`;
+ const X=cv(el,540,230),ink=css('--ink'),mu=css('--mute');let k=0,t=0;pick(el,'npM',i=>{k=i;t=0});
+ loop(el,dt=>{t=(t+dt*.6)%1;X.clearRect(0,0,540,230);
+  X.fillStyle='#f3c7bf';X.fillRect(0,95,540,42);X.fillStyle='#fbe4df';X.fillRect(0,103,540,26);
+  txt(X,'na zewnątrz',8,40,mu,11);txt(X,'wnętrze komórki',8,206,mu,11);
+  const prot=(x,w,col)=>{X.fillStyle=col[0]||col;X.strokeStyle=col[1]||mu;X.lineWidth=2;X.beginPath();X.roundRect(x-w/2,88,w,56,8);X.fill();X.stroke()};
+  const ion=(x,y,lab,col)=>{dot(X,x,y,9,col);txt(X,lab,x,y+3.5,'#fff',8.5,'center','700')};
+  if(k===0){prot(270,70,[C.Yl,C.Y]);txt(X,'ATP',270,82,C.Y,10,'center','700');
+   for(let i=0;i<3;i++){const y=116-t*80;ion(240+i*12,Math.max(36,y),'Na',C.R)}
+   for(let i=0;i<2;i++){const y=116+t*80;ion(292+i*12,Math.min(196,y),'K',C.T)}
+   txt(X,'3 Na⁺ →',160,50,C.R,11,'right','700');txt(X,'← 2 K⁺',160,190,C.T,11,'right','700')}
+  else if(k===1){prot(270,70,[C.Tl,C.T]);
+   for(let i=0;i<3;i++)ion(246+i*14,116+t*70,'Na',C.R);ion(292,116-t*70,'Ca',C.B);
+   txt(X,'gradient Na⁺ napędza wyrzut Ca²⁺',380,60,ink,10.5,'center','700')}
+  else if(k===2){prot(270,70,[C.Bl,C.B]);ion(250,116+t*70,'Na',C.R);ion(290,116+t*70,'Glu',C.O);
+   txt(X,'glukoza wbrew gradientowi',390,60,ink,10.5,'center','700')}
+  else if(k===3){prot(270,70,[C.Ol,C.O]);ion(270,116+t*70,'Glu',C.O);txt(X,'zgodnie z gradientem',390,60,mu,10.5,'center')}
+  else if(k===4){prot(250,16,[C.Pl,C.P]);prot(290,16,[C.Pl,C.P]);
+   for(let i=0;i<5;i++)ion(270,40+((t*160+i*32)%160),'Na',C.R);txt(X,'kanał – bardzo szybki przepływ',400,60,mu,10.5,'center')}
+  else{prot(270,44,[C.Kl,C.K]);for(let i=0;i<4;i++)dot(X,258+i*8,40+((t*150+i*30)%150),5,C.T);txt(X,'woda idzie za osmolalnością',400,60,mu,10.5,'center')}
+  el.querySelector('#npR').textContent=M[k][0]+' – transport '+M[k][1];el.querySelector('#npN').textContent=M[k][2]})}};
+
+W.f_endo={t:'Sprzężenie zwrotne hormonalne: oś podwzgórze–przysadka–tarczyca',f(el){
+ const S=[['zdrowa','Prawidłowa oś: TRH → TSH → T4 i T3; wolne hormony hamują podwzgórze i przysadkę (ujemne sprzężenie zwrotne).'],
+  ['niedoczynność pierwotna','Uszkodzona tarczyca (np. choroba Hashimoto): mało T4, brak hamowania → TSH bardzo wysokie. To najczęstsza postać – dlatego przesiewowo oznacza się TSH.'],
+  ['nadczynność pierwotna','Tarczyca produkuje za dużo hormonów (choroba Gravesa-Basedowa, wole guzkowe toksyczne): TSH zahamowane do wartości nieoznaczalnych, fT4 wysokie.'],
+  ['niedoczynność wtórna','Uszkodzona przysadka: TSH niskie lub prawidłowe mimo niskiego fT4 – samo TSH nie wystarcza do rozpoznania.'],
+  ['leczenie lewotyroksyną','Zbyt duża dawka daje obraz jak w nadczynności (TSH zahamowane); dawkę dobiera się właśnie według TSH.']];
+ el.innerHTML=btns('enS',['zdrowa','niedoczynność pierwotna','nadczynność pierwotna','niedoczynność wtórna','za duża dawka L-tyroksyny'])+`<p class="big" id="enR"></p><div id="enL" class="mk-res"></div><p class="note" id="enN"></p>`;
+ const X=cv(el,540,250),ink=css('--ink'),mu=css('--mute');let k=0,t=0;pick(el,'enS',i=>{k=i;t=0});
+ loop(el,dt=>{t+=dt;X.clearRect(0,0,540,250);
+  const V=[[1,1,1],[1,3.2,.15],[.2,.05,3],[.3,.25,.3],[.2,.05,2.6]][k];
+  const gl=(x,y,w,h,lab,col,lvl)=>{X.fillStyle=col[0];X.strokeStyle=col[1];X.lineWidth=2;X.beginPath();X.roundRect(x,y,w,h,10);X.fill();X.stroke();txt(X,lab,x+w/2,y+h/2+4,ink,10.5,'center','700')};
+  gl(40,20,130,44,'podwzgórze',[C.Pl,C.P]);gl(40,100,130,44,'przysadka',[C.Tl,C.T]);gl(40,184,130,46,'tarczyca',[C.Bl,C.B]);
+  const flow=(y1,y2,val,lab,col)=>{const on=val>.2;X.strokeStyle=on?col:'#dde3e5';X.lineWidth=Math.max(1.5,Math.min(8,val*3.2));X.beginPath();X.moveTo(105,y1);X.lineTo(105,y2);X.stroke();
+   if(on)for(let i=0;i<Math.ceil(val*3);i++){const p=((t*.6+i/3)%1);dot(X,105,y1+(y2-y1)*p,4+val,col)}
+   txt(X,lab,118,(y1+y2)/2+4,on?col:mu,10.5,'left','700')};
+  flow(64,100,V[0],'TRH',C.P);flow(144,184,V[1],'TSH',C.T);
+  X.strokeStyle=V[2]>.2?C.O:'#dde3e5';X.lineWidth=Math.max(1.5,Math.min(8,V[2]*2.6));X.beginPath();X.moveTo(180,206);X.lineTo(300,206);X.lineTo(300,42);X.lineTo(180,42);X.stroke();
+  txt(X,'fT4, fT3',312,120,V[2]>.2?C.O:mu,11,'left','700');
+  if(V[2]>.2){txt(X,'hamowanie',312,138,mu,9.5,'left');for(let i=0;i<3;i++){const p=((t*.4+i/3)%1);const px2=p<.5?180+(120)*(p*2):300,py2=p<.5?206:206-(164)*((p-.5)*2);dot(X,px2,py2,5,C.O)}}
+  const lab=[['TSH',['w normie','↑↑','↓↓ (nieoznaczalne)','↓ lub w normie','↓↓']],['fT4',['w normie','↓','↑','↓','↑ lub górna granica']],['objawy',['–','zmęczenie, przyrost masy, zaparcia, nietolerancja zimna, bradykardia','chudnięcie, kołatania, potliwość, drżenie, nietolerancja ciepła','jak w niedoczynności + objawy z innych osi','jak w nadczynności, ryzyko migotania przedsionków i osteoporozy']]];
+  el.querySelector('#enL').innerHTML=lab.map(([n,v])=>`<div class="mk-row"><span>${n}</span><b>${v[k]}</b></div>`).join('');
+  el.querySelector('#enR').textContent=S[k][0][0].toUpperCase()+S[k][0].slice(1);el.querySelector('#enN').textContent=S[k][1]})}};
+
+W.f_gluc={t:'Regulacja glikemii: insulina i glukagon',f(el){
+ el.innerHTML=btns('glS',['zdrowa osoba','cukrzyca typu 1','cukrzyca typu 2','długi wysiłek'])+`<div class="row fzb"><button class="pri" id="glE">Zjedz posiłek</button><button class="sec" id="glR0">Od nowa</button></div><p class="big" id="glR"></p><p class="note" id="glN"></p>`;
+ const X=cv(el,540,250),ink=css('--ink'),mu=css('--mute');let k=0,t=0,H=[],meal=-99;
+ const reset=()=>{t=0;H=[];meal=-99};pick(el,'glS',i=>{k=i;reset()});
+ el.querySelector('#glE').onclick=()=>{meal=t};el.querySelector('#glR0').onclick=reset;
+ loop(el,dt=>{t+=dt*6;/* minuty */
+  const since=t-meal;
+  const base=[90,190,135,78][k];
+  const absorb=since>0&&since<120?Math.exp(-Math.pow((since-35)/30,2)):0;
+  const ins=[1,0,.45,.7][k];
+  const peak=[60,150,115,50][k];
+  const g=base+absorb*peak*(k===1?1.25:1)-(k===3?Math.min(18,t/12):0);
+  const i2=ins*(18+absorb*70*(k===2?.9:1));
+  const gn=g<80?18:g>140?3:8;
+  H.push([t,g,i2,gn]);if(H.length>900)H.shift();
+  X.clearRect(0,0,540,250);const px=m=>50+m*1.6,py=v=>210-v*.62;
+  axes(X,50,210,530,14,'minuty','mg/dl',mu);[0,60,120,180,240].forEach(m=>txt(X,m,px(m),226,mu,10,'center'));
+  [70,100,140,200].forEach(v=>txt(X,v,44,py(v)+4,mu,9.5,'right'));
+  X.fillStyle='rgba(75,143,53,.10)';X.fillRect(px(0),py(100),px(300)-px(0),py(70)-py(100));
+  line(X,H.map(h=>[px(h[0]),py(h[1])]),C.R,2.6);
+  line(X,H.map(h=>[px(h[0]),py(60+h[2]*1.6)]),C.T,2);
+  line(X,H.map(h=>[px(h[0]),py(60+h[3]*1.6)]),C.O,2,[5,4]);
+  txt(X,'glikemia',px(0)+6,py(H.length?H[H.length-1][1]:base)-8,C.R,11,'left','700');
+  txt(X,'insulina',360,36,C.T,10.5,'left','700');txt(X,'glukagon',440,36,C.O,10.5,'left','700');
+  if(meal>-90)line(X,[[px(meal),14],[px(meal),210]],mu,1,[4,4]);
+  const cur=H.length?H[H.length-1][1]:base;
+  const D=[['Zdrowa osoba','Po posiłku glikemia rośnie do ok. 140 mg/dl i wraca do normy w 2 godziny: insulina hamuje wątrobową produkcję glukozy i wprowadza ją do mięśni i tkanki tłuszczowej (GLUT4), a glukagon jest zahamowany.'],
+   ['Cukrzyca typu 1','Brak insuliny (autoimmunologiczne zniszczenie komórek β): glikemia na czczo wysoka, po posiłku rośnie jeszcze bardziej i nie wraca do normy. Glukagon nie jest hamowany, nasila glukoneogenezę i ketogenezę – ryzyko kwasicy ketonowej. Leczenie to insulinoterapia.'],
+   ['Cukrzyca typu 2','Insulinooporność i upośledzone wydzielanie insuliny: wydzielanie jest opóźnione i nadmierne, glikemia poposiłkowa długo pozostaje podwyższona. Leczenie zaczyna się od zmiany stylu życia i metforminy.'],
+   ['Długi wysiłek','Mięśnie zużywają glukozę, w części niezależnie od insuliny (GLUT4 uruchamiany przez skurcz). Glikemia powoli spada, glukagon i katecholaminy pobudzają glikogenolizę i glukoneogenezę. U osoby leczonej insuliną to sytuacja ryzyka hipoglikemii.']];
+  el.querySelector('#glR').textContent=`Glikemia ${cur.toFixed(0)} mg/dl`+(cur<70?' – hipoglikemia':cur>180?' – hiperglikemia':'');
+  el.querySelector('#glN').textContent=D[k][1]})}};
+
+W.f_temp={t:'Termoregulacja: gorączka, przegrzanie i wychłodzenie',f(el){
+ el.innerHTML=btns('tpS',['ciepły dzień','wysiłek','gorączka (pirogeny)','podanie leku przeciwgorączkowego','zimno'])+`<p class="big" id="tpR"></p><p class="note" id="tpN"></p>`;
+ const X=cv(el,540,240),ink=css('--ink'),mu=css('--mute');let k=0,t=0,T=36.8,set=37,H=[];
+ pick(el,'tpS',i=>{k=i;t=0;H=[]});
+ loop(el,dt=>{t+=dt;
+  const target=[37,37,39.2,37,37][k];set+=(target-set)*Math.min(1,dt*(k===3?1.2:.5));
+  const load=[0.2,1.4,0,0,-1.1][k];
+  T+=((set-T)*.5+load*.12)*dt;H.push([t,T,set]);if(H.length>600)H.shift();
+  X.clearRect(0,0,540,240);const px=s=>50+s*12,py=v=>200-(v-35)*38;
+  axes(X,50,200,530,14,'czas (s)','°C',mu);[35,36,37,38,39,40].forEach(v=>txt(X,v,44,py(v)+4,mu,9.5,'right'));
+  line(X,H.map(h=>[px(h[0]),py(h[2])]),C.O,2,[6,4]);line(X,H.map(h=>[px(h[0]),py(h[1])]),C.R,2.6);
+  txt(X,'nastawa podwzgórza',360,40,C.O,10.5,'left','700');txt(X,'temperatura ciała',360,58,C.R,10.5,'left','700');
+  const mech=k===2&&T<set-.15?'dreszcze i skurcz naczyń skóry – organizm „grzeje” do nowej nastawy':T>set+.1?'rozszerzenie naczyń skóry i pocenie – oddawanie ciepła':T<set-.1?'skurcz naczyń, dreszcze, piloerekcja – oszczędzanie i wytwarzanie ciepła':'równowaga: produkcja ciepła = utrata ciepła';
+  const D=['Skóra oddaje ciepło przez promieniowanie, przewodzenie, konwekcję i parowanie potu. W wysokiej wilgotności parowanie jest mniej skuteczne – stąd groźne udary cieplne.',
+   'Podczas wysiłku produkcja ciepła rośnie kilkakrotnie; skóra się rozszerza, pot paruje, temperatura rdzenia ustala się nieco wyżej.',
+   'Pirogeny (LPS, IL-1, IL-6, TNF-α) pobudzają wytwarzanie PGE₂ w podwzgórzu i podnoszą NASTAWĘ. Dopóki temperatura nie dogoni nastawy, chory odczuwa zimno i ma dreszcze – to różni gorączkę od przegrzania, w którym nastawa jest prawidłowa.',
+   'Leki przeciwgorączkowe (paracetamol, NLPZ) hamują cyklooksygenazę i obniżają nastawę; temperatura spada przez rozszerzenie naczyń i pocenie. W udarze cieplnym są nieskuteczne – tam trzeba chłodzić fizycznie.',
+   'W zimnie zmniejsza się przepływ skórny, pojawiają się dreszcze (do 5 razy większa produkcja ciepła) i termogeneza bezdrżeniowa (brunatna tkanka tłuszczowa, zwłaszcza u noworodków).'];
+  el.querySelector('#tpR').textContent=`Temperatura ${T.toFixed(1)}°C · nastawa ${set.toFixed(1)}°C – ${mech}`;
+  el.querySelector('#tpN').textContent=D[k]})}};
+
+W.f_ecgstrip={t:'Rozpoznaj rytm: EKG krok po kroku',f(el){
+ const R=[['rytm zatokowy',75,1,0,''],['bradykardia zatokowa',45,1,0,''],['tachykardia zatokowa',130,1,0,''],['migotanie przedsionków',110,0,1,''],['blok AV I°',70,1,0,'pq'],['blok AV II° typu Mobitz I',60,1,0,'wenck'],['blok AV III°',38,1,0,'complete'],['częstoskurcz komorowy',180,0,0,'vt']];
+ el.innerHTML=btns('esR',R.map(r=>r[0]))+`<p class="big" id="esR2"></p><p class="note" id="esN"></p>`;
+ const X=cv(el,540,230),ink=css('--ink'),mu=css('--mute');let k=0,t=0;pick(el,'esR',i=>{k=i;t=0});
+ loop(el,dt=>{t+=dt;X.clearRect(0,0,540,230);
+  for(let x=0;x<=540;x+=10)line(X,[[x,10],[x,190]],x%50===0?'#f3b9b0':'#fbe2de',x%50===0?1:.6);
+  for(let y=10;y<=190;y+=10)line(X,[[0,y],[540,y]],y%50===0?'#f3b9b0':'#fbe2de',y%50===0?1:.6);
+  const r=R[k],hr=r[1],base=120,mmPerS=72;/* 25 mm/s → 50 px/s przy 2 px/mm */
+  const beats=[];const rr=60/hr;
+  if(r[4]==='vt'){const pts=[];for(let x=0;x<540;x+=2){const ph=((x/mmPerS)+t)%(60/180);const v=Math.sin(ph/(60/180)*6.283)*40;pts.push([x,base-v])}line(X,pts,'#1f2a30',2.2);}
+  else{const pts=[];let drop=0;
+   for(let x=0;x<540;x+=1){const time=x/mmPerS+t*1;let y=base;
+    const n=Math.floor(time/rr),ph=time-n*rr;
+    let pq=r[4]==='pq'?.26:.16;
+    if(r[4]==='wenck')pq=.16+((n%4)*.07);
+    const skip=(r[4]==='wenck'&&n%4===3);
+    if(r[2]){const pt=ph-.02;if(pt>0&&pt<.09)y-=16*Math.sin(pt/.09*3.14)}
+    if(r[3]){y-=3*Math.sin(time*40)+2*Math.sin(time*67)}
+    const q=ph-pq;
+    if(!skip&&r[4]!=='complete'&&q>0&&q<.1){y+= q<.02?10*(q/.02):q<.05?-90*((q-.02)/.03):28*(1-(q-.05)/.05)}
+    if(r[4]==='complete'){const vr=60/38;const nv=Math.floor(time/vr),pv=time-nv*vr;if(pv>0&&pv<.14){y+=pv<.03?10:pv<.08?-70*((pv-.03)/.05):24*(1-(pv-.08)/.06)}}
+    const tw=ph-pq-.22;if(!skip&&tw>0&&tw<.18)y-=22*Math.sin(tw/.18*3.14);
+    pts.push([x,y])}
+   line(X,pts,'#1f2a30',2.2)}
+  txt(X,'25 mm/s · 10 mm/mV',534,206,mu,10,'right');
+  const D=[['Rytm zatokowy 60–100/min','Przed każdym zespołem QRS jest załamek P, odstęp PQ stały 0,12–0,20 s, QRS wąskie.'],
+   ['Bradykardia zatokowa < 60/min','Prawidłowa u sportowców i we śnie; wymaga uwagi przy objawach, po lekach (β-blokery) i w niedoczynności tarczycy.'],
+   ['Tachykardia zatokowa > 100/min','Odpowiedź na gorączkę, ból, hipowolemię, niedokrwistość, nadczynność tarczycy – szuka się przyczyny, a nie „leczy” samego rytmu.'],
+   ['Migotanie przedsionków','Brak załamków P (fala f), rytm komór całkowicie niemiarowy. Przedsionki nie kurczą się skutecznie – zastój krwi i ryzyko zatorowości.'],
+   ['Blok przedsionkowo-komorowy I°','Odstęp PQ > 0,20 s, ale każdy załamek P jest przewiedziony – zwykle bezobjawowy.'],
+   ['Blok AV II° typu Mobitz I (periodyka Wenckebacha)','PQ wydłuża się z uderzenia na uderzenie, aż jeden załamek P nie zostaje przewiedziony. Blok w węźle AV, zwykle łagodny.'],
+   ['Blok AV III° (całkowity)','Przedsionki i komory pracują niezależnie; rytm zastępczy jest wolny. Wskazanie do stymulacji serca.'],
+   ['Częstoskurcz komorowy','Szerokie zespoły QRS, szybki rytm, brak załamków P. Stan zagrożenia życia – przy braku tętna defibrylacja.']];
+  el.querySelector('#esR2').textContent=D[k][0];el.querySelector('#esN').textContent=D[k][1]})}};
+
+W.f_resp={t:'Mechanika oddychania: ciśnienia i objętości',f(el){
+ el.innerHTML=btns('rsM',['spokojny oddech','głęboki wdech','wysiłek (oddech wymuszony)','odma opłucnowa'])+`<p class="big" id="rsR"></p><p class="note" id="rsN"></p>`;
+ const X=cv(el,540,250),ink=css('--ink'),mu=css('--mute');let k=0,t=0;pick(el,'rsM',i=>{k=i;t=0});
+ loop(el,dt=>{t+=dt;X.clearRect(0,0,540,250);
+  const T=[4,6,2,4][k],ph=(t%T)/T,insp=ph<.45;
+  const amp=[1,2.6,2,0][k];
+  const v=k===3?0:(insp?Math.sin(ph/.45*1.57):Math.cos((ph-.45)/.55*1.57))*amp;
+  const Ppl=k===3?0:-5-v*3.2,Palv=k===3?0:(insp?-1.2*Math.sin(ph/.45*3.14):1.2*Math.sin((ph-.45)/.55*3.14));
+  X.fillStyle='#f7fbfd';X.strokeStyle='#c9d3d8';X.lineWidth=2;X.beginPath();X.roundRect(40,20,250,190,16);X.fill();X.stroke();
+  const lung=(x,sc,collapsed)=>{X.fillStyle=collapsed?'#e9ecee':'#d8e8f8';X.strokeStyle=collapsed?'#9aa6ab':C.T;X.lineWidth=2;X.beginPath();X.ellipse(x,110,(collapsed?22:42)*sc,(collapsed?34:62)*sc,0,0,6.283);X.fill();X.stroke()};
+  const sc=1+v*.07;lung(105,sc,k===3);lung(225,sc,0);
+  line(X,[[165,24],[165,60]],mu,5);line(X,[[130,60],[200,60]],mu,4);
+  const dia=190+(k===3?0:v*10);X.strokeStyle='#b9533f';X.lineWidth=5;X.beginPath();X.moveTo(50,dia);X.quadraticCurveTo(165,dia+(insp&&k!==3?6:20),280,dia);X.stroke();txt(X,'przepona',165,226,mu,10,'center');
+  if(k===3){X.fillStyle='rgba(0,0,0,.08)';X.beginPath();X.ellipse(105,110,60,86,0,0,6.283);X.fill();txt(X,'powietrze w jamie opłucnej',105,210,C.R,10,'center','700')}
+  const bar=(x,lab,val,min,max,col)=>{const h=140,y0=40;X.strokeStyle=mu;X.lineWidth=1;line(X,[[x,y0],[x,y0+h]],mu,1);
+   const py=v2=>y0+h-(v2-min)/(max-min)*h;line(X,[[x-14,py(0)],[x+14,py(0)]],'#c9d3d8',1);
+   X.fillStyle=col;X.fillRect(x-12,Math.min(py(0),py(val)),24,Math.abs(py(val)-py(0)));
+   txt(X,lab,x,y0+h+18,ink,10,'center','700');txt(X,val.toFixed(1),x,y0+h+32,col,10.5,'center','700')};
+  bar(355,'opłucnowe',Ppl,-12,4,C.T);bar(470,'pęcherzykowe',Palv,-12,4,C.R);
+  txt(X,'ciśnienia (cmH₂O)',412,32,mu,10,'center');
+  const D=[['Spokojny oddech','Wdech jest czynny: przepona i mięśnie międzyżebrowe zewnętrzne zwiększają objętość klatki, ciśnienie opłucnowe spada z −5 do ok. −8 cmH₂O, ciśnienie pęcherzykowe staje się ujemne i powietrze wpływa. Wydech jest bierny – dzięki sprężystości płuc.'],
+   ['Głęboki wdech','Większy ruch przepony i mięśnie dodatkowe (mostkowo-obojczykowo-sutkowe, pochyłe) – ciśnienie opłucnowe spada jeszcze bardziej, objętość oddechowa rośnie.'],
+   ['Oddech wymuszony','Wydech staje się czynny: mięśnie brzucha i międzyżebrowe wewnętrzne podnoszą ciśnienie opłucnowe powyżej zera. U chorych z obturacją sprzyja to zapadaniu się oskrzeli (dlatego wydychają przez zasznurowane usta).'],
+   ['Odma opłucnowa','Powietrze w jamie opłucnej znosi podciśnienie – płuco zapada się, bo nie ma co utrzymać go rozprężonym. W odmie prężnej ciśnienie rośnie, przesuwa śródpiersie i upośledza powrót żylny: konieczne natychmiastowe odbarczenie.']];
+  el.querySelector('#rsR').textContent=D[k][0]+(k===3?'':` · ciśnienie opłucnowe ${Ppl.toFixed(1)} cmH₂O`);
+  el.querySelector('#rsN').textContent=D[k][1]})}};
+
+W.f_diur={t:'Diuretyki: gdzie działają i jakie dają skutki',f(el){
+ const D=[['acetazolamid','kanalik proksymalny','hamuje anhydrazę węglanową – utrata HCO₃⁻','kwasica metaboliczna, hipokaliemia; jaskra, choroba wysokościowa'],
+  ['flozyny (SGLT2)','kanalik proksymalny','blokują kotransporter sodowo-glukozowy','glukozuria, ochrona nerek i serca; zakażenia układu moczowo-płciowego, euglikemiczna kwasica ketonowa'],
+  ['diuretyki pętlowe','grube ramię wstępujące','blokują NKCC2 – najsilniejsze działanie moczopędne','hipokaliemia, hipomagnezemia, hipokalcemia, zasadowica, ototoksyczność'],
+  ['tiazydy','kanalik dalszy','blokują NCC','hipokaliemia, hiponatremia, hiperkalcemia (zmniejszają kalciurię – stąd w kamicy wapniowej), hiperurykemia, hiperglikemia'],
+  ['antagoniści aldosteronu','cewka zbiorcza','blokują receptor mineralokortykoidowy','oszczędzają potas: hiperkaliemia; spironolakton – ginekomastia'],
+  ['mannitol','cała kanalik + pętla','diuretyk osmotyczny','obrzęk mózgu, jaskra; ryzyko przewodnienia i obrzęku płuc'],
+  ['antagoniści wazopresyny','cewka zbiorcza','blokują receptor V2','akwareza – wydalanie samej wody; w hiponatremii z SIADH']];
+ el.innerHTML=btns('dcK',D.map(d=>d[0]))+`<p class="big" id="dcR"></p><div id="dcL" class="mk-res"></div><p class="note" id="dcN"></p>`;
+ const X=cv(el,540,250),ink=css('--ink'),mu=css('--mute');let k=0;
+ const draw=()=>{X.clearRect(0,0,540,250);
+  X.strokeStyle='#2f6fb0';X.lineWidth=12;X.lineCap='round';X.beginPath();
+  X.moveTo(90,36);X.lineTo(170,36);X.lineTo(200,150);X.lineTo(230,190);X.lineTo(270,150);X.lineTo(300,36);X.lineTo(400,36);X.stroke();
+  X.strokeStyle='#cf7a26';X.lineWidth=14;X.beginPath();X.moveTo(400,36);X.lineTo(400,220);X.stroke();
+  X.fillStyle='#f5c9c3';X.strokeStyle='#b23a2c';X.lineWidth=2;X.beginPath();X.arc(60,36,22,0,6.283);X.fill();X.stroke();txt(X,'kłębuszek',60,74,mu,9.5,'center');
+  const lab=(x,y,s,on)=>{txt(X,s,x,y,on?C.R:mu,on?10.5:9.5,'center',on?'700':'')};
+  const POS={'kanalik proksymalny':[130,22],'grube ramię wstępujące':[300,128],'kanalik dalszy':[340,22],'cewka zbiorcza':[470,120],'cała kanalik + pętla':[230,232]};
+  Object.entries(POS).forEach(([n,[x,y]])=>lab(x,y,n.replace('cała kanalik + pętla','kanalik i pętla'),D[k][1]===n));
+  const RP={'kanalik proksymalny':[130,40],'grube ramię wstępujące':[252,160],'kanalik dalszy':[330,44],'cewka zbiorcza':[400,130],'cała kanalik + pętla':[230,170]};const [cx2,cy2]=RP[D[k][1]];X.strokeStyle=C.R;X.lineWidth=3;X.setLineDash([6,4]);X.beginPath();X.arc(cx2,cy2,34,0,6.283);X.stroke();X.setLineDash([]);
+  txt(X,'mocz →',430,238,mu,10,'center');
+  el.querySelector('#dcR').textContent=D[k][0]+' – '+D[k][1];
+  el.querySelector('#dcL').innerHTML=[['mechanizm',D[k][2]]].map(([a,b])=>`<div class="mk-row"><span>${a}</span><b>${b}</b></div>`).join('');
+  el.querySelector('#dcN').textContent='Skutki i zastosowanie: '+D[k][3]+'.'};
+ pick(el,'dcK',i=>{k=i;draw()});draw()}};
 Object.assign(WIDGETS,W);
 })();
